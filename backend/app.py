@@ -20,7 +20,7 @@ ASK = {"product": "Which product is being ordered?", "qty": "How many pieces in 
 NUM = {"qty", "price", "transport", "advance"}
 MONTH = "jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec"
 now = lambda: datetime.now(timezone.utc).isoformat(timespec="seconds")
-NUMBER = r"[+-]?\d(?:[\d,]*\d)?(?:\.\d+)?"
+NUMBER = r"[+-]?\d(?:[\d,]*\d)?(?:\.\d+)?(?!\w|[.,]\d)"
 UNCLEAR = r"\b(?:unknown|not sure|unsure|tbd|not decided|not confirmed|maybe|don't know)\b"
 
 
@@ -60,6 +60,8 @@ def parse_val(k, raw):
     if len(matches) != 1:
         return None
     token = matches[0].group()
+    if matches[0].start() and raw[matches[0].start() - 1].isalnum():
+        return None
     if len(token) > 24 or not re.fullmatch(r"[+]?\d+(?:\.\d+)?|[+]?(?:\d{1,3}(?:,\d{3})+|\d{1,2}(?:,\d{2})*,\d{3})(?:\.\d+)?", token):
         return None
     try:
@@ -104,13 +106,15 @@ def extract(t):
                 hint.setdefault("conflicts", {})[k] = "Different values were spoken. " + ASK[k]
 
     tr = rf"transport(?:\s+charges?)?\s*(?:is|of|:)?\s*(?:rs\.?|₹)?\s*({NUMBER})"
-    hit("transport", tr, lambda m: parse_val("transport", m.group(1)))
-    if "transport" not in f:
-        hit("transport", r"(?:free|no)\s+transport|transport\s+(?:is\s+)?(?:free|included)|transport\s+(?:ucchita|uchita|ಉಚಿತ)", lambda m: 0)
+    free_tr = r"(?:free|no)\s+transport|transport\s+(?:is\s+)?(?:free|included)|transport\s+(?:ucchita|uchita|ಉಚಿತ)"
+    hit("transport", rf"{tr}|{free_tr}", lambda m: parse_val("transport", m.group(1)) if m.group(1) else 0)
     t2 = re.sub(tr, " ", t, flags=re.I)
-    m = re.search(rf"({NUMBER})\s+((?:[a-z]+\s+)?(?:shirts?|sarees?|kurtas?|pants?|jeans|dupattas?|towels?|t-?shirts?|pieces?|pcs|ಶರ್ಟ್(?:ಗಳು)?))", t, re.I)
-    if m:
+    quantities = list(re.finditer(rf"({NUMBER})\s+((?:[a-z]+\s+)?(?:shirts?|sarees?|kurtas?|pants?|jeans|dupattas?|towels?|t-?shirts?|pieces?|pcs|ಶರ್ಟ್(?:ಗಳು)?))", t, re.I))
+    if quantities:
+        m = quantities[0]
         f["qty"], f["product"], ev["qty"], ev["product"] = parse_val("qty", m.group(1)), m.group(2).strip(), m.group(0), m.group(0)
+        if len({str(parse_val("qty", match.group(1))) for match in quantities}) > 1:
+            hint.setdefault("conflicts", {})["qty"] = "Different quantities were spoken. " + ASK["qty"]
     prices = list(re.finditer(rf"(?:\brs\.?|₹|\brupees?)\s*({NUMBER})|({NUMBER})\s*(?:rupaye|rupayi|rupai|rupees|ರೂಪಾಯಿ)", t2, re.I))
     if prices:
         m = prices[0]
@@ -119,7 +123,7 @@ def extract(t):
         if len(set(map(str, values))) > 1:
             hint.setdefault("conflicts", {})["price"] = "Multiple prices were spoken. " + ASK["price"]
     hit("advance", rf"({NUMBER})\s*(?:%|percent)|\b(?:half|aadha|adha|ardha)\b|ಅರ್ಧ", lambda m: parse_val("advance", m.group(1)) if m.group(1) else 50)
-    hit("delivery", rf"\b(\d{{1,2}}(?:st|nd|rd|th)?\s+(?:{MONTH})[a-z]*(?:\s+\d{{4}})?|\d{{1,2}}[/-]\d{{1,2}}(?:[/-]\d{{2,4}})?)")
+    hit("delivery", rf"(?<![\w/-])(\d{{4}}-\d{{2}}-\d{{2}}|\d{{1,2}}(?:st|nd|rd|th)?\s+(?:{MONTH})[a-z]*(?:\s+\d{{4}})?|\d{{1,2}}[/-]\d{{1,2}}(?:[/-]\d{{2,4}})?)(?![\w/-])")
     m = re.search(r"\b(monday|tuesday|wednesday|thursday|friday|saturday|sunday|tomorrow|kal)\b", t, re.I)
     if m and "delivery" not in f:
         hint["delivery"] = m.group(1)

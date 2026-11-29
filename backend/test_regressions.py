@@ -27,6 +27,38 @@ def order(api, text=COMPLETE):
     return o
 
 
+@pytest.mark.parametrize('original,replacement,field,value', [
+    ('50 shirts', '50 shirts, no make that 60 shirts', 'qty', '60'),
+    ('Transport Rs. 500.25', 'Transport Rs. 500.25, actually transport free', 'transport', 'free'),
+    ('Transport Rs. 500.25', 'Transport free, actually transport Rs. 500.25', 'transport', '500.25'),
+])
+def test_spoken_conflicts_block_approval_until_resolved(api, original, replacement, field, value):
+    o = order(api, COMPLETE.replace(original, replacement))
+    assert any(q['k'] == field and q.get('conflict') for q in o['questions'])
+    assert approve(api, o['links']['buyer']).status_code == 409
+    resolved = api.post(f"/api/orders/{o['id']}/answer", json={'field': field, 'value': value}).json()
+    assert resolved['version'] == 2
+    assert not resolved['questions']
+    assert approve(api, o['links']['buyer']).status_code == 200
+
+
+@pytest.mark.parametrize('date,expected', [('2026-12-05', '2026-12-05'), ('2026-02-31', None)])
+def test_transcript_iso_date_is_never_partially_extracted(api, date, expected):
+    o = order(api, COMPLETE.replace('5 December 2026', date))
+    assert o['fields'].get('delivery') == expected
+    assert any(q['k'] == 'delivery' for q in o['questions']) == (expected is None)
+
+
+@pytest.mark.parametrize('value', ['1k', '500abc', 'abc500', '350.75k'])
+def test_numeric_suffixes_are_rejected_without_changing_order(api, value):
+    o = order(api)
+    path = f"/api/orders/{o['id']}"
+    assert api.post(path + '/answer', json={'field': 'price', 'value': value}).status_code == 422
+    assert api.get(path).json()['version'] == o['version']
+    transcript = order(api, COMPLETE.replace('350.75 each', value + ' each'))
+    assert 'price' not in transcript['fields']
+
+
 def test_decimal_prices_full_advance_address_and_readback(api):
     o = order(api)
     assert o['status'] == 'awaiting_approval'
