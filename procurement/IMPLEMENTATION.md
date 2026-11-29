@@ -1,0 +1,7 @@
+# Implementation plan and architecture
+
+The original Python/FastAPI + SQLite order confirmation app remains intact. The new procurement app is isolated in `procurement/` with React/Vite/Tailwind, Express/Socket.IO, JWT/bcrypt, Zod, and a MySQL adapter. Node's built-in SQLite adapter provides an explicitly labelled local demonstration and test mode. MySQL transactions lock orders and inventory rows; local SQLite transactions serialize writers. Money uses integer paise; no LLM money arithmetic.
+
+Implementation phases: (1) inspect existing source and baseline tests; (2) relational schema, migration, illustrative seed and organization access; (3) editable Wispr-compatible inputs and conservative catalog extraction with interchangeable providers; (4) availability, atomic FEFO reservations and explicit confirmation; (5) batch verification, packing events and discrepancy notifications; (6) immutable verified invoices and dispatch reconciliation; (7) authenticated versioned parcel manifests, receipt discrepancies and disputes; (8) outstanding exact-SKU recovery and record-derived analytics; (9) regression, domain/API tests, frontend build and documentation.
+
+The local procurement application is independent of the legacy app. No legacy records are migrated or deleted. Live provider, physical scanner and MySQL verification are reported separately from in-process tests. See README and docs for supported boundaries.

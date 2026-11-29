@@ -1,5 +1,9 @@
 # DealProof
 
+## Pharmacy procurement MVP
+
+The new React/Express/MySQL procurement application is in [procurement/](procurement/README.md). It preserves this original Python prototype and adds catalog extraction, retailer review, reservations, batch packing checks, packed-only invoices, authenticated parcels, delivery disputes and exact-SKU shortage recovery. See its [setup instructions](procurement/README.md), [demo](procurement/docs/DEMO.md) and [verification report](procurement/docs/VERIFICATION.md).
+
 Voice-first order confirmation for small Indian businesses (theme: Livelihoods and small business).
 A spoken order becomes a structured record that the buyer and the seller each approve on their own link.
 Any change creates a new immutable version and invalidates earlier approvals.
