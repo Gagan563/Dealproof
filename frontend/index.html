@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>DealProof – voice-first order confirmation</title>
+<style>
+:root{--bg:#f6f7fb;--card:#fff;--fg:#1b2140;--mut:#5d6585;--bd:#d9dcea;--ac:#27348b;--acf:#fff;--ok:#16794a;--okb:#e1f4ea;--wn:#9a5b00;--wnb:#fff1d6;--bad:#b3261e;--badb:#fde7e5;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0f1226;--card:#181c36;--fg:#e8eaf8;--mut:#a1a8cc;--bd:#2c3260;--ac:#8d9bff;--acf:#0f1226;--ok:#6fdca4;--okb:#12362a;--wn:#ffc766;--wnb:#3a2d10;--bad:#ff9a92;--badb:#3d1a18}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0f1226;--card:#181c36;--fg:#e8eaf8;--mut:#a1a8cc;--bd:#2c3260;--ac:#8d9bff;--acf:#0f1226;--ok:#6fdca4;--okb:#12362a;--wn:#ffc766;--wnb:#3a2d10;--bad:#ff9a92;--badb:#3d1a18}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 "Segoe UI",system-ui,-apple-system,"Noto Sans","Noto Sans Devanagari","Noto Sans Kannada",sans-serif}
+main{max-width:760px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:26px;margin:0 0 2px;letter-spacing:-.01em}h2{font-size:16px;margin:0 0 8px}
+.sub{color:var(--mut);margin:0 0 14px}
+section{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:14px;margin:0 0 14px}
+.mode{display:inline-block;background:var(--wnb);color:var(--wn);border-radius:6px;padding:2px 8px;font-size:13px;font-weight:600}
+textarea,input,select{width:100%;font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:8px}
+textarea{min-height:84px;resize:vertical}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.row>input{flex:1 1 180px;width:auto}.row>select{width:auto}
+button,a.btn{font:inherit;cursor:pointer;border:1px solid var(--ac);background:var(--ac);color:var(--acf);border-radius:8px;padding:7px 12px;text-decoration:none;display:inline-block}
+button.ghost,a.ghost{background:transparent;color:var(--ac)}
+button:disabled{opacity:.45;cursor:not-allowed}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+.tbl{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:480px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--bd);vertical-align:top}th{color:var(--mut);font-weight:600;font-size:13px}
+.ev{color:var(--mut);font-size:13px}.miss{color:var(--bad);font-weight:600}
+.tag{display:inline-block;border-radius:6px;padding:1px 8px;font-size:12px;font-weight:600}
+.t-ok{background:var(--okb);color:var(--ok)}.t-wn{background:var(--wnb);color:var(--wn)}.t-bad{background:var(--badb);color:var(--bad)}
+.q{border-left:4px solid var(--wn);padding:6px 10px;margin:8px 0;background:var(--wnb);border-radius:0 8px 8px 0}
+.q.c{border-color:var(--bad);background:var(--badb)}
+.stamp{border:3px solid var(--ok);color:var(--ok);display:inline-block;padding:4px 14px;border-radius:6px;font-weight:800;transform:rotate(-3deg);margin:4px 0}
+.hist li{margin:4px 0}.inv{text-decoration:line-through;color:var(--mut)}
+pre{white-space:pre-wrap;background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:8px;margin:8px 0 0;font:inherit}
+.note{color:var(--mut);font-size:13px}
+.field-help{margin:5px 0;color:var(--mut);font-size:13px}.field-error{margin:5px 0 0}.field-error:empty{display:none}
+input[aria-invalid="true"]{border-color:var(--bad)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<h1>DealProof</h1>
+<p class="sub">Speak the order. Buyer and seller confirm the same version. If it changes, both confirm again.</p>
+<p><span class="mode" id="mode">Checking mode…</span></p>
+<div class="row"><button class="ghost" id="tabo" type="button">Order</button><button class="ghost" id="tabb" type="button">Benchmark</button><button class="ghost" id="newo" type="button">New order</button></div>
+<p class="miss" id="err" role="alert"></p>
+<div id="app"></div>
+<p class="note">A confirmed record helps reduce disputes. It is not a guarantee of payment or a legally enforceable contract.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const LBL={product:"Product",qty:"Quantity",price:"Unit price (Rs.)",transport:"Transport (Rs.)",advance:"Advance (%)",delivery:"Delivery date",address:"Delivery address",balance:"Balance due"};
+const HELP={product:"For example: blue shirts",qty:"For example: 50",price:"For example: 350.75",transport:"For example: 500, or free",advance:"Enter 0–100%, or half",delivery:"Choose a date below, or type 5 December 2026 or 05/12/2026.",address:"Enter the full delivery address",balance:"For example: on delivery, in 15 days, immediately, or 05/12/2026."};
+const drafts=new Map();
+function draftKey(id){return cur?cur.id+":"+id:id}
+function keepDrafts(){for(const k in LBL){const el=$("a-"+k);if(el)drafts.set(draftKey(el.id),el.value)}for(const id of ["fix","editfield","editvalue"]){const el=$(id);if(el)drafts.set(draftKey(id),el.value)}}
+function restoreDrafts(){for(const k in LBL){const el=$("a-"+k);if(el)el.value=drafts.get(draftKey(el.id))||""}for(const id of ["fix","editfield","editvalue"]){const el=$(id),v=drafts.get(draftKey(id));if(el&&v!==undefined)el.value=v}}
+async function saveAnswer(k){const input=$("a-"+k),error=$("error-"+k);keepDrafts();error.textContent="";input.setAttribute("aria-invalid","false");try{if(!input.value.trim())throw new Error("Enter an answer. "+HELP[k]);const v=await api("/orders/"+cur.id+"/answer",{field:k,value:input.value});drafts.delete(draftKey(input.id));input.value="";render(v)}catch(e){error.textContent=e.message;input.setAttribute("aria-invalid","true");input.focus()}}
+const SAMPLES=["Send 50 blue shirts, 30 medium and 20 large, at Rs. 350 each. Delivery Monday. Half payment now.","50 shirts bhej do, 350 rupaye ek, delivery 5 December, aadha paisa abhi. Transport free.","Send 50 shirts, 30 medium and 30 large at Rs. 350 each. Transport Rs. 500. Advance 50%. Delivery to Gandhi Market, Bengaluru on 5 December. Balance in 15 days."];
+const TOK=new URLSearchParams(location.search).get("t");let links=null,cur=null,ownerToken="",approvalVersion=null,language="en-IN";
+function readSaved(){try{const rows=JSON.parse(localStorage.getItem("dealproof.orders")||"[]");return Array.isArray(rows)?rows.filter(x=>x&&typeof x.id==="string"&&typeof x.owner_token==="string"):[]}catch{return []}}
+let saved=readSaved();
+function remember(o){saved=[{id:o.id,owner_token:ownerToken},...saved.filter(x=>x.id!==o.id)];try{localStorage.setItem("dealproof.orders",JSON.stringify(saved))}catch{$("err").textContent="Browser storage is unavailable. Keep this tab open to retain editing access."}}
+async function openSaved(index){const item=saved[index];if(!item)return;ownerToken=item.owner_token;const v=await api("/orders/"+encodeURIComponent(item.id));links=v.links;render(v)}
+async function api(p,b){const headers={};if(!TOK&&ownerToken)headers.Authorization="Bearer "+ownerToken;if(b!==undefined)headers["Content-Type"]="application/json";const r=await fetch("/api"+p,{headers,...(b===undefined?{}:{method:"POST",body:JSON.stringify(b)})});const j=await r.json();if(!r.ok)throw new Error(typeof j.detail==="string"?j.detail:"Request failed");return j}
+const run=async fn=>{$("err").textContent="";try{await fn()}catch(e){$("err").textContent=e.message}};
+const tag=(k,t)=>'<span class="tag t-'+k+'">'+t+'</span>';
+const STAT={incomplete:["bad","incomplete"],awaiting_approval:["wn","awaiting approval"],confirmed:["ok","confirmed by both"]};
+function table(v){let h='<div class="tbl"><table><tr><th>Field</th><th>Value</th><th>Evidence</th></tr>';
+ for(const k in LBL){const has=k in v.fields;h+='<tr><td>'+LBL[k]+'</td><td>'+(has?esc(v.fields[k]):'<span class="miss">missing</span>')+'</td><td class="ev">'+(has&&v.evidence[k]?"“"+esc(v.evidence[k])+"”":"")+'</td></tr>'}
+ h+='</table></div>';const m=v.money;
+ if(m){h+='<p><b>Goods</b> Rs. '+m.goods+' &nbsp; <b>Transport</b> '+(m.final?"Rs. "+m.transport:"not confirmed")+' &nbsp; <b>Grand total</b> Rs. '+m.grand+(m.final?"":" + transport")+' '+tag(m.final?"ok":"wn",m.final?"final":"provisional")+'</p>';
+  if(m.advance)h+='<p><b>Advance ('+v.fields.advance+'% of grand total)</b> Rs. '+m.advance+(m.final?"":" + "+v.fields.advance+"% of transport")+'</p>'}
+ return h}
+function head(v){const s=STAT[v.status];return '<h2>Order '+esc(v.id)+', version '+v.version+' '+tag(s[0],s[1])+'</h2>'+(v.status==="confirmed"?'<div class="stamp">CONFIRMED v'+v.version+'</div>':'')+(v.history.some(x=>!x.valid&&x.approved.length)?'<div class="q c"><b>Earlier approvals are no longer valid.</b> The order changed, so buyer and seller must both approve version '+v.version+'.</div>':'')}
+function start(){keepDrafts();cur=null;links=null;ownerToken="";$("app").innerHTML='<section><h2>1. Say or type the order</h2><textarea id="src" aria-label="Order text" placeholder="Dictate with Wispr Flow into this box, use Dictate, or type."></textarea><div class="row"><select id="lang" aria-label="Dictation language"><option value="en-IN">English (India)</option><option value="hi-IN">Hindi</option><option value="kn-IN">Kannada</option></select><button class="ghost" data-mic="src" type="button">Dictate</button><button id="go" type="button">Create order</button></div><div class="row"><span class="note">Samples:</span><button class="ghost" data-s="0" type="button">English, missing terms</button><button class="ghost" data-s="1" type="button">Hinglish</button><button class="ghost" data-s="2" type="button">Contradiction</button></div><p class="note" id="micmsg"></p></section>'+(saved.length?'<section><h2>Saved orders on this browser</h2>'+saved.map((o,i)=>'<p><button class="ghost" data-open="'+i+'" type="button">Open order '+esc(o.id)+'</button></p>').join("")+'</section>':"")}
+function render(v){keepDrafts();cur=v;language=($("lang")||{}).value||language;
+ let h='<section>'+head(v)+table(v)+'</section><section><h2>2. Questions</h2>';
+ if(!v.questions.length)h+='<p class="note">Nothing missing or conflicting.</p>';
+ for(const q of v.questions){const k=q.k;h+='<form data-answer="'+k+'" class="q'+(q.conflict?" c":"")+'"><label for="a-'+k+'">'+esc(q.t)+'</label><p class="field-help" id="help-'+k+'">'+HELP[k]+'</p>'+(k==="delivery"?'<div class="row"><label for="date-delivery">Choose delivery date</label><input type="date" id="date-delivery" data-fill="a-delivery" aria-label="Choose delivery date"></div>':k==="balance"?'<div class="row"><select id="balance-choice" data-fill="a-balance" aria-label="Common balance payment terms"><option value="">Choose payment terms or type below</option><option>on delivery</option><option>in 7 days</option><option>in 15 days</option><option>in 30 days</option><option>immediately</option><option>paid</option></select></div>':'')+'<div class="row"><input id="a-'+k+'" type="text" aria-label="Answer for '+LBL[k]+'" aria-describedby="help-'+k+' error-'+k+'" placeholder="'+esc(HELP[k])+'"><button class="ghost" data-mic="a-'+k+'" type="button">Dictate</button><button type="submit">Save answer</button></div><p class="miss field-error" id="error-'+k+'" role="alert"></p></form>'}
+ h+='<details><summary>Edit any order field</summary><div class="row"><select id="editfield" aria-label="Field to edit">'+Object.entries(LBL).map(([k,v])=>'<option value="'+k+'">'+v+'</option>').join('')+'</select><input id="editvalue" aria-label="New field value"><button id="editb" type="button">Save field</button></div></details><div class="row"><input id="fix" aria-label="Spoken correction" placeholder="Correct it, for example: make it 60 or price 400"><button class="ghost" data-mic="fix" type="button">Dictate</button><button id="fixb" type="button">Apply correction</button></div></section>';
+ h+='<section><h2>3. Separate confirmations</h2><div class="row">';
+ for(const r of ["buyer","seller"]){const u=location.origin+"/?t="+links[r];h+='<div style="flex:1 1 220px"><b>'+r[0].toUpperCase()+r.slice(1)+' link</b><br>'+(v.approvals[r]?tag("ok","Approved v"+v.version):tag("wn","Not approved"))+'<br><a href="'+u+'" target="_blank" rel="noopener">Open '+r+' page</a></div>'}
+ h+='</div><p class="note">Each party approves on their own link. Refresh after they approve.</p><div class="row"><button id="refresh" class="ghost" type="button">Refresh status</button></div></section>';
+ h+='<section><h2>4. Read back and share</h2><div class="row"><button id="rbb" type="button">Read order aloud</button>'+(v.status==="confirmed"?'<button id="vrf" class="ghost" type="button">Verify record</button>':'')+'<a class="btn ghost" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent(v.summary)+'">Share on WhatsApp</a></div><pre>'+esc(v.summary)+'</pre><p class="note" id="rbn"></p></section>';
+ h+='<section><h2>Version history</h2><ol class="hist">'+v.history.map(x=>'<li class="'+(!x.valid&&x.approved.length?"inv":"")+'">v'+x.n+': '+esc(x.why)+(x.approved.length?' (approved by '+x.approved.join(" and ")+(x.valid?"":", now invalid")+')':'')+'</li>').join("")+'</ol></section>';
+ $("app").innerHTML=h;$("app").dataset.lang=language;restoreDrafts()}
+async function loadTok(){const v=await api("/t/"+TOK);approvalVersion=v.version;
+ $("app").innerHTML='<section><p><b>You are the '+v.role+'.</b> Check the order, then approve this exact version.</p>'+head(v)+table(v)+'<pre>'+esc(v.summary)+'</pre>'+(v.approvals[v.role]?'<p>'+tag("ok","You approved version "+v.version)+'</p>':'<button id="ap" '+(v.questions.length?"disabled":"")+' type="button">Approve version '+v.version+' as '+v.role+'</button>'+(v.questions.length?'<p class="note">The order still has open questions. Ask the sender to finish them.</p>':''))+'<div class="row"><button id="refresh" class="ghost" type="button">Refresh status</button></div></section>'}
+async function bench(){keepDrafts();const b=await api("/benchmark"),M=["product","quantity","unit_price","missing_fields","conflict_detection","arithmetic","exact_match"];
+ let h='<section><h2>Benchmark '+tag("wn","keyless, development cases")+'</h2><p class="note">'+esc(b.note)+'</p><p class="note">Mode: '+b.mode+'. Cases: '+b.cases+'. Run at '+esc(b.timestamp)+'. Live LLM results: '+esc(b.live_llm)+'. Not measured here: '+esc(b.not_measured.join(", "))+'.</p><div class="tbl"><table><tr><th>Language</th><th>Cases</th>'+M.map(m=>'<th>'+m.replace(/_/g," ")+'</th>').join("")+'</tr>';
+ for(const [l,r] of [...Object.entries(b.per_language),["all",b.overall]])h+='<tr><td>'+esc(l)+'</td><td>'+r.cases+'</td>'+M.map(m=>'<td>'+r[m]+'/'+r.cases+'</td>').join("")+'</tr>';
+ h+='</table></div>'+(b.failures.length?'<p class="note">Failing: '+b.failures.map(f=>esc(f.id)+" ("+f.failed.join(", ")+")").join("; ")+'</p>':'')+'</section>';$("app").innerHTML=h}
+function mic(id){const SR=window.SpeechRecognition||window.webkitSpeechRecognition,msg=$("micmsg")||{};
+ if(!SR){$("err").textContent="Browser dictation is not available here. Use Wispr Flow or type instead.";return}
+ const r=new SR();r.lang=($("lang")||{}).value||language;r.interimResults=false;
+ r.onresult=e=>{const el=$(id);el.value=(el.value?el.value+" ":"")+e.results[0][0].transcript};
+ r.onerror=e=>{$("err").textContent="Dictation failed ("+e.error+"). Use Wispr Flow or type instead."};try{r.start()}catch(e){$("err").textContent="Dictation could not start. Type instead."}}
+function speak(){const l=($("lang")||{value:language}).value,t=cur.readback;
+ if(!("speechSynthesis" in window)){$("rbn").textContent="Speech output is not available here. Read the text above.";return}
+ $("rbn").textContent=speechSynthesis.getVoices().some(x=>x.lang.toLowerCase().startsWith(l.slice(0,2)))?"":"No voice installed for this language, so only the text is shown.";
+ const u=new SpeechSynthesisUtterance(t);u.lang=l;speechSynthesis.cancel();speechSynthesis.speak(u)}
+document.addEventListener("change",e=>{const id=e.target.dataset.fill;if(id&&$(id)){const input=$(id);input.value=e.target.value;drafts.set(draftKey(id),input.value)}});
+document.addEventListener("submit",e=>{const k=e.target.dataset.answer;if(!k)return;e.preventDefault();run(()=>saveAnswer(k))});
+document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b||b.type==="submit")return;
+ run(async()=>{
+  if(b.id==="go"){const o=await api("/orders",{text:$("src").value});ownerToken=o.owner_token;links=o.links;remember(o);render(o)}
+  else if(b.dataset.open!==undefined)await openSaved(Number(b.dataset.open));
+  else if(b.id==="newo")start();
+  else if(b.dataset.s)$("src").value=SAMPLES[b.dataset.s];
+  else if(b.dataset.mic)mic(b.dataset.mic);
+  else if(b.id==="editb")render(await api("/orders/"+cur.id+"/answer",{field:$("editfield").value,value:$("editvalue").value}));
+  else if(b.id==="fixb")render(await api("/orders/"+cur.id+"/correct",{text:$("fix").value}));
+  else if(b.id==="rbb")speak();
+  else if(b.id==="vrf"){const r=await api("/orders/"+cur.id+"/receipt");$("rbn").textContent=r.stored?(r.matches?"Record matches the digest made at confirmation. ":"MISMATCH: the record changed after confirmation. ")+"SHA-256 "+r.digest.slice(0,16)+"… "+r.note:r.note}
+  else if(b.id==="tabb")await bench();
+  else if(b.id==="tabo"){if(TOK)await loadTok();else if(cur)render(cur);else start()}
+  else if(b.id==="ap"){try{await api("/t/"+TOK+"/approve",{version:approvalVersion})}catch(e){await loadTok();throw e}await loadTok()}
+  else if(b.id==="refresh"){if(TOK)await loadTok();else render(await api("/orders/"+cur.id))}
+ })});
+fetch("/api/mode").then(r=>r.json()).then(m=>{$("mode").textContent=(m.mode==="ai"?"AI mode: ":"Keyless mode: rule-based extraction. ")+m.ai+" ("+m.key+")"}).catch(()=>{$("mode").textContent="Backend not reachable"});
+if(TOK){$("newo").hidden=true;run(loadTok)}else if(saved.length){run(async()=>{try{await openSaved(0)}catch(e){start();throw e}})}else start();
+</script>
+</body>
+</html>

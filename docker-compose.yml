@@ -1,0 +1,12 @@
+services:
+  dealproof:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      - GROQ_API_KEY=${GROQ_API_KEY:-}
+      - GROQ_MODEL=${GROQ_MODEL:-llama-3.3-70b-versatile}
+    volumes:
+      - dealproof-data:/data
+volumes:
+  dealproof-data:

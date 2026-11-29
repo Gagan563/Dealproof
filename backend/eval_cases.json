@@ -1,0 +1,196 @@
+[
+ {
+  "id": "en-1",
+  "lang": "en",
+  "text": "Send 50 blue shirts at Rs. 350 each. Transport Rs. 500. Advance 50%. Delivery to Gandhi Market, Bengaluru on 5 December. Balance in 15 days.",
+  "expect": {
+   "product": "blue shirts",
+   "qty": 50,
+   "price": 350,
+   "goods": "17500.00",
+   "missing": [],
+   "conflict": false
+  }
+ },
+ {
+  "id": "en-2",
+  "lang": "en",
+  "text": "Send 50 blue shirts, 30 medium and 20 large, at Rs. 350 each. Delivery Monday. Half payment now.",
+  "expect": {
+   "product": "blue shirts",
+   "qty": 50,
+   "price": 350,
+   "goods": "17500.00",
+   "missing": [
+    "transport",
+    "delivery",
+    "address",
+    "balance"
+   ],
+   "conflict": false
+  }
+ },
+ {
+  "id": "en-3",
+  "lang": "en",
+  "text": "Send 50 shirts, 30 medium and 30 large at Rs. 350 each. Transport Rs. 500. Advance 50%. Delivery to Gandhi Market, Bengaluru on 5 December. Balance in 15 days.",
+  "expect": {
+   "product": "shirts",
+   "qty": 50,
+   "price": 350,
+   "goods": "17500.00",
+   "missing": [],
+   "conflict": true
+  }
+ },
+ {
+  "id": "en-4",
+  "lang": "en",
+  "text": "Please send 120 kurtas at 420 rupees each. 25% advance. Transport free.",
+  "expect": {
+   "product": "kurtas",
+   "qty": 120,
+   "price": 420,
+   "goods": "50400.00",
+   "missing": [
+    "delivery",
+    "address",
+    "balance"
+   ],
+   "conflict": false
+  }
+ },
+ {
+  "id": "en-5",
+  "lang": "en",
+  "text": "Send 200 towels at Rs. 90 each, advance 30 percent, transport Rs. 800, delivery on 12/12, balance in 10 days. Address: Shop 4 MG Road.",
+  "expect": {
+   "product": "towels",
+   "qty": 200,
+   "price": 90,
+   "goods": "18000.00",
+   "missing": [],
+   "conflict": false
+  }
+ },
+ {
+  "id": "hi-1",
+  "lang": "hinglish",
+  "text": "50 shirts bhej do, 350 rupaye ek, delivery 5 December, aadha paisa abhi. Transport free.",
+  "expect": {
+   "product": "shirts",
+   "qty": 50,
+   "price": 350,
+   "goods": "17500.00",
+   "missing": [
+    "address",
+    "balance"
+   ],
+   "conflict": false
+  }
+ },
+ {
+  "id": "hi-2",
+  "lang": "hinglish",
+  "text": "Mujhe 80 sarees chahiye, 600 rupaye ek, aadha advance, transport Rs. 400, delivery 20 December ko.",
+  "expect": {
+   "product": "sarees",
+   "qty": 80,
+   "price": 600,
+   "goods": "48000.00",
+   "missing": [
+    "address",
+    "balance"
+   ],
+   "conflict": false
+  }
+ },
+ {
+  "id": "hi-3",
+  "lang": "hinglish",
+  "text": "100 shirts bhej do, 60 medium aur 60 large, 300 rupaye ek.",
+  "expect": {
+   "product": "shirts",
+   "qty": 100,
+   "price": 300,
+   "goods": "30000.00",
+   "missing": [
+    "transport",
+    "advance",
+    "delivery",
+    "address",
+    "balance"
+   ],
+   "conflict": true
+  }
+ },
+ {
+  "id": "kg-1",
+  "lang": "kanglish",
+  "text": "Namge 40 shirts beku, 350 rupayi ondu, ardha advance, transport ucchita.",
+  "expect": {
+   "product": "shirts",
+   "qty": 40,
+   "price": 350,
+   "goods": "14000.00",
+   "missing": [
+    "delivery",
+    "address",
+    "balance"
+   ],
+   "conflict": false
+  }
+ },
+ {
+  "id": "kg-2",
+  "lang": "kanglish",
+  "text": "Naale 60 pants kalsi, 500 rupayi ondu, 20 percent advance.",
+  "expect": {
+   "product": "pants",
+   "qty": 60,
+   "price": 500,
+   "goods": "30000.00",
+   "missing": [
+    "transport",
+    "delivery",
+    "address",
+    "balance"
+   ],
+   "conflict": false
+  }
+ },
+ {
+  "id": "kn-1",
+  "lang": "kannada",
+  "text": "50 ಶರ್ಟ್, 350 ರೂಪಾಯಿ, ಅರ್ಧ advance, transport ucchita.",
+  "expect": {
+   "product": "ಶರ್ಟ್",
+   "qty": 50,
+   "price": 350,
+   "goods": "17500.00",
+   "missing": [
+    "delivery",
+    "address",
+    "balance"
+   ],
+   "conflict": false
+  }
+ },
+ {
+  "id": "kn-2",
+  "lang": "kannada",
+  "text": "ವಿಳಾಸ: ಗಾಂಧಿ ಮಾರ್ಕೆಟ್, ಬೆಂಗಳೂರು. 30 ಶರ್ಟ್, 400 ರೂಪಾಯಿ, ಬಾಕಿ 10 ದಿನ.",
+  "expect": {
+   "product": "ಶರ್ಟ್",
+   "qty": 30,
+   "price": 400,
+   "goods": "12000.00",
+   "missing": [
+    "transport",
+    "advance",
+    "delivery"
+   ],
+   "conflict": false
+  }
+ }
+]
