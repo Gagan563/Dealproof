@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import { io } from "socket.io-client";
 import "./style.css";
+import VoiceField from "./VoiceField.jsx";
 const demo =
   "I need twenty strips of Dolo 650, ten strips of Azithral 500, five bottles of Benadryl 100 ml, thirty strips of Cetirizine 10 mg and fifteen strips of Pantop 40. Deliver tomorrow morning. Inform me immediately if anything is unavailable.";
 const money = (n) =>
@@ -21,9 +22,10 @@ function App() {
       return null;
     }
   });
+  const [wisprAvailable, setWisprAvailable] = useState(false);
   const [view, setView] = useState("overview"),
     [error, setError] = useState(""),
-    [busy, setBusy] = useState(false),
+    [working, setBusy] = useState(false),
     [notice, setNotice] = useState("");
   const [catalog, setCatalog] = useState([]),
     [suppliers, setSuppliers] = useState([]),
@@ -73,6 +75,28 @@ function App() {
     if (!res.ok) throw Error(data.error || "Request failed");
     return data;
   }
+  const [voiceInProgress, setVoiceInProgress] = useState(false);
+  const busy = working || voiceInProgress;
+  const voiceConfig = {
+    token: session?.token,
+    wisprAvailable,
+    disabled: working,
+    onRecordingChange: setVoiceInProgress,
+  };
+  useEffect(() => {
+    if (!session) return;
+    let current = true;
+    api("/voice")
+      .then((result) => {
+        if (current) setWisprAvailable(result.wispr_available);
+      })
+      .catch(() => {
+        if (current) setWisprAvailable(false);
+      });
+    return () => {
+      current = false;
+    };
+  }, [session]);
   async function task(fn) {
     setBusy(true);
     setError("");
@@ -403,8 +427,7 @@ function App() {
             </p>
           </details>
           <p className="footnote">
-            Use installed Wispr Flow in editable text fields. No Wispr API is
-            required.
+            Dictate orders with Wispr Flow after signing in.
           </p>
         </section>
       </main>
@@ -618,6 +641,7 @@ function App() {
                 </div>
                 <button
                   className="secondary"
+                  disabled={busy}
                   onClick={() => {
                     setTranscript(demo);
                     setExtraction(null);
@@ -648,26 +672,21 @@ function App() {
                     ))}
                   </select>
                 </label>
-                <label>
-                  Order transcript
-                  <textarea
-                    rows="5"
-                    value={transcript}
-                    maxLength={10000}
-                    placeholder="I need twenty strips of Dolo 650…"
-                    onChange={(e) => {
-                      setTranscript(e.target.value);
-                      setExtraction(null);
-                      setLines([]);
-                      setAvailability(null);
-                      setReviewed(false);
-                    }}
-                  />
-                </label>
+                <VoiceField
+                  {...voiceConfig}
+                  label="Order transcript"
+                  rows={5}
+                  value={transcript}
+                  placeholder="I need twenty strips of Dolo 650…"
+                  onChange={(value) => {
+                    setTranscript(value);
+                    setExtraction(null);
+                    setLines([]);
+                    setAvailability(null);
+                    setReviewed(false);
+                  }}
+                />
                 <div className="field-footer">
-                  <span>
-                    Focus here and use Wispr Flow, or type your order.
-                  </span>
                   <button
                     disabled={busy || !transcript.trim()}
                     onClick={() => task(extractOrder)}
@@ -1007,14 +1026,16 @@ function App() {
                       physical product. Quantities are absolute totals for each
                       reservation.
                     </p>
-                    <label>
-                      Dictate a packing exception
-                      <textarea
-                        value={voice}
-                        onChange={(e) => setVoice(e.target.value)}
-                        placeholder="Only three bottles of Benadryl are physically available. Two bottles are missing from this order."
-                      />
-                    </label>
+                    <VoiceField
+                      {...voiceConfig}
+                      label="Packing exception"
+                      value={voice}
+                      onChange={(value) => {
+                        setVoice(value);
+                        setProposal(null);
+                      }}
+                      placeholder="Only three bottles of Benadryl are physically available."
+                    />
                     <button
                       className="secondary"
                       disabled={busy || !voice.trim()}
@@ -1048,7 +1069,11 @@ function App() {
                             const rs = selected.reservations.filter(
                               (r) => r.order_item_id === item?.id,
                             );
-                            if (rs.length !== 1 || proposal.quantity === null) {
+                            if (
+                              rs.length !== 1 ||
+                              proposal.quantity === null ||
+                              proposal.unit !== item?.unit
+                            ) {
                               setError(
                                 "Select the exact batch and quantity manually; proposal is ambiguous.",
                               );
@@ -1351,14 +1376,14 @@ function App() {
                         onChange={(e) => setUnexpected(e.target.value)}
                       />
                     </label>
-                    <label>
-                      Delivery discrepancy notes — dictate with Wispr Flow
-                      <textarea
-                        value={notes}
-                        onChange={(e) => setNotes(e.target.value)}
-                        placeholder="Describe any missing, damaged or unexpected products. Review the counts above."
-                      />
-                    </label>
+                    <VoiceField
+                      {...voiceConfig}
+                      label="Delivery discrepancy notes"
+                      value={notes}
+                      maxLength={2000}
+                      onChange={setNotes}
+                      placeholder="Describe any missing, damaged or unexpected products."
+                    />
                     <button
                       disabled={busy}
                       onClick={() =>
@@ -1424,16 +1449,20 @@ function App() {
               {admin && (
                 <section className="panel">
                   <h2>Approve an inventory count</h2>
-                  <label>
-                    Dictate a physical count
-                    <textarea
-                      value={voice}
-                      onChange={(e) => setVoice(e.target.value)}
-                      placeholder="Fifty strips of Dolo are physically available"
-                    />
-                  </label>
+                  <VoiceField
+                    {...voiceConfig}
+                    label="Physical inventory count"
+                    value={voice}
+                    onChange={(value) => {
+                      setVoice(value);
+                      setProposal(null);
+                      setAdjustQty("");
+                    }}
+                    placeholder="Fifty strips of Dolo 650 are physically available."
+                  />
                   <button
                     className="secondary"
+                    disabled={busy || !voice.trim()}
                     onClick={() =>
                       task(async () => {
                         const p = await api("/inventory-preview", {

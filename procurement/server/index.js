@@ -1,4 +1,5 @@
 import "dotenv/config";
+import { randomBytes } from "node:crypto";
 import { existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import express from "express";
@@ -6,7 +7,8 @@ import { database } from "./db.js";
 import { createRuntime } from "./runtime.js";
 import { seed } from "./seed.js";
 import { cancel } from "./service.js";
-const secret = process.env.JWT_SECRET;
+const secret = process.env.JWT_SECRET ||
+  (process.env.GENERATE_DEMO_JWT_SECRET === "true" ? randomBytes(32).toString("hex") : "");
 if (!secret || secret.length < 32)
   throw Error("Set JWT_SECRET (32+ characters) in .env before starting.");
 const db = await database();
@@ -56,7 +58,7 @@ const timer = setInterval(async () => {
   }
 }, 60000);
 timer.unref();
-server.listen(Number(process.env.PORT || 3000), "127.0.0.1", () =>
+server.listen(Number(process.env.PORT || 3000), process.env.BIND_HOST || "127.0.0.1", () =>
   console.log(
     `DealProof procurement: http://localhost:${process.env.PORT || 3000} (${db.mysql ? "MySQL" : "SQLite demo"})`,
   ),

@@ -860,3 +860,28 @@ footer {
     font-size: 0.65rem;
   }
 }
+
+.voice-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 0.65rem;
+}
+.voice-controls .voice-language {
+  margin: 0;
+}
+.voice-help,
+.voice-status {
+  font-size: 0.875rem;
+  color: #536c7a;
+  margin: 0.5rem 0;
+}
+.voice-status:empty {
+  margin: 0;
+}
+.voice-field textarea {
+  margin-top: 0.25rem;
+}
+.field-footer > button {
+  margin-left: auto;
+}

@@ -453,12 +453,10 @@ test("HTTP auth, Zod validation, explicit confirmation and invoice/QR authentica
   try {
     const client = request(c.app);
     assert.equal((await client.get("/api/orders")).status, 401);
-    const auth = await client
-      .post("/api/login")
-      .send({
-        email: "retailer@dealproof.demo",
-        password: "DealProof-demo-2026!",
-      });
+    const auth = await client.post("/api/login").send({
+      email: "retailer@dealproof.demo",
+      password: "DealProof-demo-2026!",
+    });
     assert.equal(auth.status, 200);
     const token = auth.body.token;
     const post = (b) =>
@@ -480,12 +478,10 @@ test("HTTP auth, Zod validation, explicit confirmation and invoice/QR authentica
     );
     const result = await post(input());
     assert.equal(result.status, 200, result.body.error);
-    const receiver = await client
-      .post("/api/login")
-      .send({
-        email: "receiver@dealproof.demo",
-        password: "DealProof-demo-2026!",
-      });
+    const receiver = await client.post("/api/login").send({
+      email: "receiver@dealproof.demo",
+      password: "DealProof-demo-2026!",
+    });
     assert.equal(
       (
         await client
@@ -565,12 +561,10 @@ test(
       const port = runtime.server.address().port;
       const url = `http://127.0.0.1:${port}`;
       const client = request(runtime.app);
-      const login = await client
-        .post("/api/login")
-        .send({
-          email: "retailer@dealproof.demo",
-          password: "DealProof-demo-2026!",
-        });
+      const login = await client.post("/api/login").send({
+        email: "retailer@dealproof.demo",
+        password: "DealProof-demo-2026!",
+      });
       bad = socketClient(url, {
         auth: { token: "invalid" },
         reconnection: false,
@@ -614,3 +608,99 @@ test(
     }
   },
 );
+
+test("spoken order commands and stock counts respect exact strength and sale unit", async () => {
+  const catalog = await S.catalog(template);
+  const { exceptionProposal } = await import("../server/extraction.js");
+  const order = fallbackExtract(
+    "Send 20 strips of Dolo 650. Deliver tomorrow.",
+    catalog,
+  );
+  assert.equal(order.items[0].product_id, "p1");
+  assert.equal(order.items[0].quantity, 20);
+  assert.equal(order.delivery_preference, "Deliver tomorrow");
+  assert.equal(
+    fallbackExtract("1,500 strips of Dolo 650", catalog).items[0].quantity,
+    null,
+  );
+  const count = (utterance) => exceptionProposal(utterance, catalog);
+  assert.equal(
+    count("Fifty strips of Dolo 650 are physically available.").product_id,
+    "p1",
+  );
+  assert.equal(
+    count("Fifty strips of Dolo are physically available.").product_id,
+    null,
+  );
+  assert.equal(
+    count("Fifty tablets of Dolo 650 are physically available.").quantity,
+    null,
+  );
+  assert.equal(
+    count("Zero strips of Dolo 650 are physically available.").quantity,
+    0,
+  );
+});
+
+test("Wispr microphone route requires authentication and returns a transcript without placing an order", async () => {
+  const wav = Buffer.alloc(46);
+  wav.write("RIFF", 0);
+  wav.writeUInt32LE(38, 4);
+  wav.write("WAVEfmt ", 8);
+  wav.writeUInt32LE(16, 16);
+  wav.writeUInt16LE(1, 20);
+  wav.writeUInt16LE(1, 22);
+  wav.writeUInt32LE(16000, 24);
+  wav.writeUInt32LE(32000, 28);
+  wav.writeUInt16LE(2, 32);
+  wav.writeUInt16LE(16, 34);
+  wav.write("data", 36);
+  wav.writeUInt32LE(2, 40);
+  let calls = 0;
+  const client = request(
+    createApp(template, {
+      secret,
+      wisprKey: "test-key",
+      wisprFetch: async (url, options) => {
+        calls++;
+        assert.equal(url, "https://platform-api.wisprflow.ai/api/v1/dash/api");
+        assert.equal(options.headers.Authorization, "Bearer test-key");
+        assert.deepEqual(JSON.parse(options.body), {
+          audio: wav.toString("base64"),
+          language: ["hi"],
+        });
+        return {
+          ok: true,
+          json: async () => ({ text: "Twenty strips of Dolo 650" }),
+        };
+      },
+    }),
+  );
+  const login = await client.post("/api/login").send({
+    email: "retailer@dealproof.demo",
+    password: "DealProof-demo-2026!",
+  });
+  const token = login.body.token;
+  const transcribe = (body) =>
+    client
+      .post("/api/voice/transcribe?language=hi")
+      .set("Content-Type", "audio/wav")
+      .send(body);
+  await transcribe(wav).expect(401);
+  await transcribe(Buffer.from("not a recording"))
+    .auth(token, { type: "bearer" })
+    .expect(422);
+  await transcribe(wav).auth(token, { type: "bearer" }).expect(200, {
+    transcript: "Twenty strips of Dolo 650",
+    provider: "wispr-flow",
+  });
+  assert.equal(calls, 1);
+  await client
+    .get("/api/orders")
+    .auth(token, { type: "bearer" })
+    .expect(200, []);
+  await request(createApp(template, { secret, wisprKey: "" }))
+    .get("/api/voice")
+    .auth(token, { type: "bearer" })
+    .expect(200, { wispr_available: false });
+});

@@ -1,5 +1,6 @@
 import { z } from "zod";
 const words = {
+  zero: 0,
   one: 1,
   two: 2,
   three: 3,
@@ -115,6 +116,37 @@ function editDistance(a, b) {
   }
   return row[b.length];
 }
+function matchingProducts(segment, catalog) {
+  let candidates = catalog.filter((p) =>
+    [p.name, ...p.aliases].some((a) => contains(segment, a)),
+  );
+  const explicitMeasures = [
+    ...segment.matchAll(/\b(\d+(?:\.\d+)?)\s*(mg|mcg|ml|g)\b/gi),
+  ].map((m) => measure(m[0]));
+  if (explicitMeasures.length)
+    candidates = candidates.filter((p) =>
+      explicitMeasures.every(
+        (m) => measure(p.strength) === m || measure(p.pack_size) === m,
+      ),
+    );
+  else {
+    candidates = candidates.filter((product) => {
+      const bareStrength = [product.name, ...product.aliases]
+        .map((name) =>
+          segment.match(
+            new RegExp("(?<![a-z0-9])" + esc(name) + "\\s+(\\d+)\\b", "i"),
+          ),
+        )
+        .find(Boolean);
+      return (
+        !bareStrength ||
+        parseFloat(product.strength) === Number(bareStrength[1]) ||
+        parseFloat(product.pack_size) === Number(bareStrength[1])
+      );
+    });
+  }
+  return candidates;
+}
 export function fallbackExtract(text, catalog) {
   const result = {
     items: [],
@@ -123,11 +155,16 @@ export function fallbackExtract(text, catalog) {
     requires_review: true,
   };
   const segments = text
-    .split(/[,;\n!]+|(?<!\d)\.|\.(?!\d)|\band\b/gi)
+    .split(/[;\n!]+|(?<!\d)[,.]|[,.](?!\d)|\band\b/gi)
     .map((s) => s.trim())
     .filter(Boolean);
   for (const segment of segments) {
-    if (/^(?:deliver|delivery|send)\b/i.test(segment)) {
+    if (
+      /^(?:deliver|delivery)\b/i.test(segment) ||
+      (/^send\b/i.test(segment) &&
+        !matchingProducts(segment, catalog).length &&
+        !new RegExp(unitPattern + "\\b", "i").test(segment))
+    ) {
       result.delivery_preference = segment;
       continue;
     }
@@ -151,9 +188,7 @@ export function fallbackExtract(text, catalog) {
         );
       continue;
     }
-    let candidates = catalog.filter((p) =>
-      [p.name, ...p.aliases].some((a) => contains(segment, a)),
-    );
+    const candidates = matchingProducts(segment, catalog);
     const removing = /\b(?:remove|cancel|delete)\b/i.test(segment);
     if (removing) {
       const ids = new Set(candidates.map((p) => p.id));
@@ -161,34 +196,16 @@ export function fallbackExtract(text, catalog) {
         result.items = result.items.filter(
           (i) =>
             !ids.has(i.product_id) &&
-            !candidates.some((p) => p.name === i.product_name),
+            (i.product_id ||
+              !candidates.some((p) => p.name === i.product_name)),
         );
       else
         result.additional_instructions.push("Unresolved removal: " + segment);
       continue;
     }
-    const explicitMeasures = [
-      ...segment.matchAll(/\b(\d+(?:\.\d+)?)\s*(mg|mcg|ml|g)\b/gi),
-    ].map((m) => measure(m[0]));
-    if (explicitMeasures.length)
-      candidates = candidates.filter((p) =>
-        explicitMeasures.every(
-          (m) => measure(p.strength) === m || measure(p.pack_size) === m,
-        ),
-      );
-    else {
-      const bare = segment.match(/\b([A-Za-z]+)\s+(\d+)\b/);
-      if (bare && candidates.length)
-        candidates = candidates.filter(
-          (p) =>
-            !p.strength ||
-            parseFloat(p.strength) === Number(bare[2]) ||
-            parseFloat(p.pack_size) === Number(bare[2]),
-        );
-    }
     const qtyMatch = segment.match(
       new RegExp(
-        "(?<![\\w.\\-])(" + num + ")\\s*(" + unitPattern + ")\\b",
+        "(?<![\\w.,\\-])(" + num + ")\\s*(" + unitPattern + ")\\b",
         "i",
       ),
     );
@@ -196,7 +213,7 @@ export function fallbackExtract(text, catalog) {
       unit = qtyMatch ? units[qtyMatch[2].toLowerCase()] : "";
     if (
       qtyMatch &&
-      /(?:[\d.\-]|\bminus|\bnegative)$/.test(
+      /(?:[\d.,\-]|\bminus|\bnegative)$/.test(
         segment.slice(0, qtyMatch.index).trim(),
       )
     )
@@ -352,17 +369,31 @@ export async function extract(
   }
 }
 export function exceptionProposal(text, catalog) {
-  const p = catalog.filter((p) => contains(text, p.name));
-  const m = text.match(
-    new RegExp(
-      "(?:only\\s+)?(" + num + ")\\s+(" + unitPattern + ")\\s+(?:of\\s+)?",
-      "i",
-    ),
+  const countPattern = new RegExp(
+    "(?<![\\w.,\\-])(" + num + ")\\s+(" + unitPattern + ")\\b",
+    "i",
   );
+  const segments = text.split(/[;!?\n]+|(?<!\d)\.|\.(?!\d)/);
+  const matches = segments.flatMap((segment) => {
+    const products = matchingProducts(segment, catalog);
+    const count = segment.match(countPattern);
+    if (!products.length || !count) return [];
+    const negative = /(?:[\d.,\-]|\bminus|\bnegative)$/i.test(
+      segment.slice(0, count.index).trim(),
+    );
+    const quantity = negative ? null : number(count[1]);
+    const unit = units[count[2].toLowerCase()];
+    const product = products.length === 1 ? products[0] : null;
+    const validQuantity =
+      quantity !== null && quantity >= 0 && quantity <= 1000000;
+    return [{ product, quantity: validQuantity ? quantity : null, unit }];
+  });
+  const match = matches.length === 1 ? matches[0] : null;
   return {
-    product_id: p.length === 1 ? p[0].id : null,
-    quantity: m ? number(m[1]) : null,
-    unit: m ? units[m[2].toLowerCase()] : "",
+    product_id: match?.product?.id ?? null,
+    quantity:
+      match?.product?.unit === match?.unit ? (match?.quantity ?? null) : null,
+    unit: match?.unit ?? "",
     requires_review: true,
     transcript: text,
   };

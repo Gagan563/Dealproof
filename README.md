@@ -8,9 +8,9 @@ Voice-first order confirmation for small Indian businesses (theme: Livelihoods a
 A spoken order becomes a structured record that the buyer and the seller each approve on their own link.
 Any change creates a new immutable version and invalidates earlier approvals.
 
-## Run (no API keys needed)
-    docker compose up --build
-Open http://localhost:8000. Designed to start from a clean clone without a `.env` file.
+## Run the demos
+
+From the repository root, run `docker compose up`. Open [pharmacy procurement](http://localhost:3000) or the [original order confirmation app](http://localhost:8000). Both start with demo data or local storage and no API keys. The [procurement guide](procurement/README.md) lists the demo logins, environment variables and Wispr Flow setup.
 
 ## Test
     pip install -r requirements-dev.txt

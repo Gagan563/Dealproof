@@ -7,6 +7,7 @@ import PDFDocument from "pdfkit";
 import QRCode from "qrcode";
 import { extract, exceptionProposal } from "./extraction.js";
 import * as S from "./service.js";
+import { maxWavBytes, transcribeWithWispr } from "./wispr.js";
 const quantity = z.number().int().min(0).max(1000000);
 const text = z.string().trim().min(1).max(10000);
 const key = z.string().min(1).max(100);
@@ -33,7 +34,10 @@ const confirmSchema = z
     (v) => new Set(v.items.map((i) => i.product_id)).size === v.items.length,
     "Duplicate product lines",
   );
-export function createApp(db, { secret, io } = {}) {
+export function createApp(
+  db,
+  { secret, io, wisprKey = process.env.WISPR_API_KEY?.trim(), wisprFetch } = {},
+) {
   if (!secret || secret.length < 32)
     throw Error("JWT_SECRET must have at least 32 characters");
   const app = express();
@@ -121,6 +125,27 @@ export function createApp(db, { secret, io } = {}) {
       next(e);
     }
   });
+  app.get(
+    "/api/voice",
+    route(async () => ({ wispr_available: Boolean(wisprKey) })),
+  );
+  app.post(
+    "/api/voice/transcribe",
+    rateLimit({
+      windowMs: 60000,
+      limit: 8,
+      keyGenerator: (req) => req.actor.id,
+    }),
+    (req, res, next) => {
+      if (!req.is("audio/wav"))
+        return next(new S.Fault(415, "Send an audio/wav recording."));
+      next();
+    },
+    express.raw({ type: "audio/wav", limit: maxWavBytes, inflate: false }),
+    route(async (req) =>
+      transcribeWithWispr(req.body, req.query.language, wisprKey, wisprFetch),
+    ),
+  );
   app.get(
     "/api/me",
     route(async (req) => req.actor),
@@ -462,18 +487,16 @@ export function createApp(db, { secret, io } = {}) {
     const status =
       e instanceof z.ZodError ? 422 : e.status || e.statusCode || 500;
     if (status === 500) console.error(e);
-    res
-      .status(status)
-      .json({
-        error:
-          status === 500
-            ? "Internal server error"
-            : e instanceof z.ZodError
-              ? e.issues
-                  .map((i) => `${i.path.join(".")}: ${i.message}`)
-                  .join("; ")
-              : e.message,
-      });
+    res.status(status).json({
+      error:
+        status === 500
+          ? "Internal server error"
+          : e instanceof z.ZodError
+            ? e.issues
+                .map((i) => `${i.path.join(".")}: ${i.message}`)
+                .join("; ")
+            : e.message,
+    });
   });
   return app;
 }

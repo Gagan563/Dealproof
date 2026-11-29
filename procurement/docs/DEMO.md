@@ -2,7 +2,7 @@
 
 Use a freshly seeded local demonstration database. The source catalog and stock are illustrative. No real goods are purchased or reserved outside this app.
 
-1. Start the app as described in README; sign in as `retailer@dealproof.demo`. Choose **Try the pharmacy demo**, or **New voice order → Load demo transcript**. The transcript requests Dolo 650: 20 strips; Azithral 500: 10 strips; Benadryl 100 ml: 5 bottles; Cetirizine 10 mg: 30 strips; Pantop 40: 15 strips.
+1. Start the app as described in README; sign in as `retailer@dealproof.demo`. Choose **New voice order → Dictate with Wispr Flow** and hold your Flow shortcut while saying: “Send twenty strips of Dolo 650, ten strips of Azithral 500, five bottles of Benadryl 100 ml, thirty strips of Cetirizine 10 mg and fifteen strips of Pantop 40. Deliver tomorrow morning.” Release and review the transcript. With approved API access, you can also use **Record with Wispr Flow**. **Load demo transcript** is available to reset the example. The transcript requests Dolo 650: 20 strips; Azithral 500: 10 strips; Benadryl 100 ml: 5 bottles; Cetirizine 10 mg: 30 strips; Pantop 40: 15 strips.
 2. Extract and review exact catalog variants, quantities and units. The default mode says deterministic fallback. Check availability. Requested value is **INR 4,000**. Azithral has zero supply. Explicitly accept partial fulfilment and confirm the review checkbox, then confirm/reserve. The persistent shortage notification is created in the same transaction.
 3. Sign out; sign in as `packer@dealproof.demo`. Open the order. Enter each physical barcode and batch, or use a supported camera barcode. Demonstration identifiers:
 

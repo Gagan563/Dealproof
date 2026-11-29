@@ -10,6 +10,8 @@ JSON under `/api`. All routes except login and health require `Authorization: Be
 | GET /catalog | Shared exact catalog and aliases |
 | GET /wholesalers | Connected supplier organizations |
 | GET /inventory?wholesaler_id=w1 | Catalog inventory; warehouse users restricted to own organization |
+| GET /voice | Returns whether the server is configured for Wispr Flow API transcription |
+| POST /voice/transcribe | Accepts mono PCM 16 kHz `audio/wav` up to 45 seconds. Optional query parameter `language=en\|hi\|kn`. Returns an editable transcript. Requires an approved server API key. |
 | POST /extract | Retailer: `{transcript}` → validated extraction, mode, warnings |
 | POST /availability | `{wholesaler_id,items:[{product_id,quantity,unit}]}` → eligible availability and price |
 | POST /orders | Retailer confirmation and atomic reservation; schema below |
