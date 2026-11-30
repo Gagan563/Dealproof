@@ -640,7 +640,7 @@ class Recognition {
     });
   }
 }
-test("microphone mock: multiple sentences, interim, duplicate finals, stop, base text and bounded restart", () => {
+test("microphone mock: multiple sentences, interim, duplicate finals, stop, base text and bounded restart", async () => {
   Recognition.instances = [];
   let text = "existing typed",
     interim = "",
@@ -681,12 +681,13 @@ test("microphone mock: multiple sentences, interim, duplicate finals, stop, base
   );
   assert.equal(text, "existing typed Dolo 650 twenty strips");
   first.onend();
+  await new Promise((resolve) => setTimeout(resolve, 270));
   assert.equal(Recognition.instances.length, 2);
   Recognition.instances[1].result([["another sentence", true]]);
   assert.equal(text, "existing typed Dolo 650 twenty strips another sentence");
   run.stop();
   assert.equal(Recognition.instances.length, 2);
-  assert.equal(phase, "idle");
+  assert.equal(phase, "stopped");
   run.dispose();
   const bounded = createSpeechSession({
     Recognition,
@@ -698,7 +699,10 @@ test("microphone mock: multiple sentences, interim, duplicate finals, stop, base
     onError: () => {},
   });
   bounded.start();
-  for (let i = 0; i < 5; i++) Recognition.instances.at(-1).onend();
+  for (let i = 0; i < 5; i++) {
+    Recognition.instances.at(-1).onend();
+    await new Promise((resolve) => setTimeout(resolve, 270));
+  }
   assert.equal(Recognition.instances.length, 5);
   bounded.dispose();
 });
@@ -802,3 +806,50 @@ test(
     }
   },
 );
+
+test("distributor voice preview is read-only; eight confirmed strips produce 24000 paise and require current-version acceptance", async () => {
+  const c = await fixture();
+  try {
+    let order = await submit(c);
+    const snapshot = async () =>
+      Object.fromEntries(
+        await Promise.all(
+          [
+            "orders",
+            "order_items",
+            "inventory",
+            "reservations",
+            "voice_receipt_events",
+            "notifications",
+          ].map(async (table) => [
+            table,
+            await c.db.all(`SELECT * FROM ${table}`),
+          ]),
+        ),
+      );
+    const before = await snapshot();
+    const result = (
+      await c
+        .call("u2", "post", `/orders/${order.id}/voice-adjustment`, {
+          transcript: "Only eight strips of Dolo 650 are available.",
+          language_mode: "en",
+        })
+        .expect(200)
+    ).body;
+    assert.equal(result.product_id, "p1");
+    assert.equal(result.quantity, 8);
+    assert.deepEqual(await snapshot(), before);
+    order = await propose(c, order, result.quantity);
+    assert.equal(order.total_paise, 24000);
+    assert.equal(order.items[0].shortage, 12);
+    assert.equal(order.status, "awaiting_acceptance");
+    await c
+      .call("u1", "post", `/orders/${order.id}/accept`, action(1))
+      .expect(409);
+    await c
+      .call("u1", "post", `/orders/${order.id}/accept`, action(order.version))
+      .expect(200);
+  } finally {
+    await c.db.close();
+  }
+});

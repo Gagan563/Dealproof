@@ -339,6 +339,217 @@ Object.assign(kn, {
   notification_read: "ತೋರಿಸಿದ ಸೂಚನೆಗಳನ್ನು ಓದಲಾಗಿದೆ ಎಂದು ಗುರುತಿಸಿ",
   tax_note: "ತೆರಿಗೆ: INR 0.00 (ಉದಾಹರಣೆ)",
 });
+
+const ledgerLabels = {
+  en: {
+    language: "Speaking Language",
+    purchase_order: "Purchase order",
+    medicine_name: "Medicine",
+    strength_pack: "Strength / pack size",
+    sku: "SKU",
+    confirm_quantity: "Confirm quantity",
+    unit_price_rupees: "Unit price",
+    requested_estimate: "Requested amount (estimate)",
+    confirmed_subtotal: "Confirmed subtotal",
+    tax: "Tax",
+    unavailable_items: "Unavailable medicines",
+    proposed_payable: "Proposed payable amount",
+    agreed_payable: "Agreed payable amount",
+    proposal_estimate_notice:
+      "Preview only. Stock and the authoritative payable amount are validated when you confirm. Unavailable quantities are excluded.",
+    invalid_proposal:
+      "Enter valid whole quantities and prices with at most two decimal places.",
+    quantity_stock_warning:
+      "The quantity exceeds the request or current availability. Review before confirming.",
+    stock_loading: "Checking stock…",
+    stock_load_error:
+      "Could not load current stock. Refresh before confirming.",
+    voice_adjustment: "Adjust quantities by voice",
+    adjustment_transcript: "Quantity adjustment",
+    adjustment_example:
+      'Example: "Only eight strips of Dolo 650 are available."',
+    previous_quantity: "Previous quantity",
+    preview_only:
+      "Preview only — no inventory or transaction has changed. Review the ledger and confirm below.",
+    acceptance_required:
+      "Changed terms require the retailer to accept this exact order version before dispatch.",
+    confirm_available: "Confirm Available Quantities",
+    reject_order: "Reject Order",
+    summary_readback: "Order summary and read-back",
+    original_transcript_notes: "Original transcript and notes",
+    order_history: "Order History",
+    order_reference: "Full order reference",
+    mic_state_ready: "Ready",
+    mic_state_requesting_permission: "Requesting microphone access…",
+    mic_state_listening: "Listening…",
+    mic_state_processing: "Processing…",
+    mic_state_stopped: "Stopped",
+    mic_state_unsupported: "Microphone recognition unsupported",
+    mic_state_permission_denied: "Permission denied",
+    mic_state_recognition_error: "Recognition error",
+    mic_unsupported:
+      "Speech recognition is unavailable in this browser. Use Wispr Flow or type your transcript.",
+    mic_secure_context:
+      "Microphone recognition requires HTTPS or localhost. Use a secure address, Wispr Flow or typed input.",
+    mic_no_speech:
+      "No speech was recognized. Check your microphone and recognition language, then try again.",
+    mic_no_device:
+      "No usable microphone was found. Check the system input device and browser permission.",
+    mic_network:
+      "The browser speech service could not connect. Check the connection, or use typed input or Wispr Flow.",
+    mic_language:
+      "This speech recognition language is unavailable in this browser. Choose another speaking language or type.",
+    mic_timeout:
+      "Recognition did not start. Check the browser's microphone permission and system input device, then try again.",
+    mic_start_failed:
+      "The browser could not start recognition. Check microphone permissions or use typed input.",
+    mic_text_limit:
+      "Transcript limit reached. Stop listening and review the text.",
+  },
+  hi: {
+    language: "बोलने की भाषा",
+    purchase_order: "खरीद ऑर्डर",
+    medicine_name: "दवा",
+    strength_pack: "शक्ति / पैक आकार",
+    sku: "SKU",
+    confirm_quantity: "पुष्ट मात्रा",
+    unit_price_rupees: "प्रति इकाई मूल्य",
+    requested_estimate: "माँगी गई राशि (अनुमान)",
+    confirmed_subtotal: "पुष्ट उप-योग",
+    tax: "कर",
+    unavailable_items: "अनुपलब्ध दवाएँ",
+    proposed_payable: "प्रस्तावित देय राशि",
+    agreed_payable: "सहमत देय राशि",
+    proposal_estimate_notice:
+      "केवल पूर्वावलोकन। पुष्टि पर स्टॉक और देय राशि जाँचे जाएँगे। अनुपलब्ध मात्रा का शुल्क नहीं है।",
+    invalid_proposal:
+      "पूर्ण संख्या में मात्रा और अधिकतम दो दशमलव वाला मूल्य दर्ज करें।",
+    quantity_stock_warning:
+      "मात्रा माँग या उपलब्ध स्टॉक से अधिक है। पुष्टि से पहले जाँचें।",
+    stock_loading: "स्टॉक जाँचा जा रहा है…",
+    stock_load_error: "स्टॉक लोड नहीं हुआ। पुष्टि से पहले फिर खोलें।",
+    voice_adjustment: "बोलकर मात्रा बदलें",
+    adjustment_transcript: "मात्रा में बदलाव",
+    adjustment_example: 'उदाहरण: "Dolo 650, आठ स्ट्रिप उपलब्ध"।',
+    previous_quantity: "पिछली मात्रा",
+    preview_only:
+      "केवल पूर्वावलोकन — स्टॉक या लेनदेन नहीं बदला है। जाँचकर नीचे पुष्टि करें।",
+    acceptance_required:
+      "बदली शर्तों पर भेजने से पहले खुदरा विक्रेता को यही संस्करण स्वीकार करना होगा।",
+    confirm_available: "उपलब्ध मात्रा की पुष्टि करें",
+    reject_order: "ऑर्डर अस्वीकार करें",
+    summary_readback: "ऑर्डर सारांश और आवाज़",
+    original_transcript_notes: "मूल प्रतिलेख और टिप्पणियाँ",
+    order_history: "ऑर्डर इतिहास",
+    order_reference: "पूरा ऑर्डर संदर्भ",
+    mic_state_ready: "तैयार",
+    mic_state_requesting_permission: "माइक्रोफ़ोन की अनुमति की प्रतीक्षा…",
+    mic_state_listening: "सुन रहे हैं…",
+    mic_state_processing: "प्रक्रिया जारी है…",
+    mic_state_stopped: "रुका हुआ",
+    mic_state_unsupported: "आवाज़ पहचान उपलब्ध नहीं",
+    mic_state_permission_denied: "अनुमति नहीं मिली",
+    mic_state_recognition_error: "आवाज़ पहचान में त्रुटि",
+    mic_unsupported:
+      "इस ब्राउज़र में आवाज़ पहचान उपलब्ध नहीं है। Wispr Flow या टाइपिंग इस्तेमाल करें।",
+    mic_secure_context:
+      "माइक्रोफ़ोन के लिए HTTPS या localhost चाहिए। सुरक्षित पता या टाइपिंग इस्तेमाल करें।",
+    mic_no_speech: "आवाज़ पहचानी नहीं गई। माइक्रोफ़ोन और बोलने की भाषा जाँचें।",
+    mic_no_device: "माइक्रोफ़ोन उपलब्ध नहीं है। सिस्टम इनपुट और अनुमति जाँचें।",
+    mic_network:
+      "ब्राउज़र की आवाज़ सेवा से संपर्क नहीं हुआ। कनेक्शन जाँचें या टाइप करें।",
+    mic_language:
+      "यह बोलने की भाषा उपलब्ध नहीं है। दूसरी भाषा चुनें या टाइप करें।",
+    mic_timeout:
+      "आवाज़ पहचान शुरू नहीं हुई। ब्राउज़र की अनुमति और माइक्रोफ़ोन जाँचें।",
+    mic_start_failed:
+      "आवाज़ पहचान शुरू नहीं हो सकी। अनुमति जाँचें या टाइप करें।",
+    mic_text_limit: "पाठ की सीमा पूरी हुई। सुनना बंद करके पाठ जाँचें।",
+  },
+  kn: {
+    language: "ಮಾತನಾಡುವ ಭಾಷೆ",
+    purchase_order: "ಖರೀದಿ ಆರ್ಡರ್",
+    medicine_name: "ಔಷಧಿ",
+    strength_pack: "ಸಾಮರ್ಥ್ಯ / ಪ್ಯಾಕ್ ಗಾತ್ರ",
+    sku: "SKU",
+    confirm_quantity: "ದೃಢಪಡಿಸುವ ಪ್ರಮಾಣ",
+    unit_price_rupees: "ಘಟಕದ ಬೆಲೆ",
+    requested_estimate: "ಕೋರಿದ ಮೊತ್ತ (ಅಂದಾಜು)",
+    confirmed_subtotal: "ದೃಢೀಕೃತ ಉಪಮೊತ್ತ",
+    tax: "ತೆರಿಗೆ",
+    unavailable_items: "ಲಭ್ಯವಿಲ್ಲದ ಔಷಧಿಗಳು",
+    proposed_payable: "ಪ್ರಸ್ತಾವಿತ ಪಾವತಿ ಮೊತ್ತ",
+    agreed_payable: "ಒಪ್ಪಿದ ಪಾವತಿ ಮೊತ್ತ",
+    proposal_estimate_notice:
+      "ಮುನ್ನೋಟ ಮಾತ್ರ. ದೃಢೀಕರಣದ ವೇಳೆ ದಾಸ್ತಾನು ಮತ್ತು ಮೊತ್ತ ಪರಿಶೀಲಿಸಲಾಗುತ್ತದೆ. ಲಭ್ಯವಿಲ್ಲದ ಪ್ರಮಾಣಕ್ಕೆ ಶುಲ್ಕವಿಲ್ಲ.",
+    invalid_proposal:
+      "ಪೂರ್ಣ ಸಂಖ್ಯೆಯ ಪ್ರಮಾಣ ಮತ್ತು ಗರಿಷ್ಠ ಎರಡು ದಶಮಾಂಶದ ಬೆಲೆ ನಮೂದಿಸಿ.",
+    quantity_stock_warning:
+      "ಪ್ರಮಾಣವು ಕೋರಿಕೆ ಅಥವಾ ಲಭ್ಯ ದಾಸ್ತಾನಿಗಿಂತ ಹೆಚ್ಚಿದೆ. ದೃಢೀಕರಣಕ್ಕೂ ಮೊದಲು ಪರಿಶೀಲಿಸಿ.",
+    stock_loading: "ದಾಸ್ತಾನು ಪರಿಶೀಲಿಸುತ್ತಿದೆ…",
+    stock_load_error:
+      "ದಾಸ್ತಾನು ಲೋಡ್ ಆಗಲಿಲ್ಲ. ದೃಢೀಕರಣಕ್ಕೂ ಮೊದಲು ಮತ್ತೆ ತೆರೆಯಿರಿ.",
+    voice_adjustment: "ಮಾತಿನ ಮೂಲಕ ಪ್ರಮಾಣ ಬದಲಿಸಿ",
+    adjustment_transcript: "ಪ್ರಮಾಣ ಬದಲಾವಣೆ",
+    adjustment_example: 'ಉದಾಹರಣೆ: "Dolo 650, ಎಂಟು ಸ್ಟ್ರಿಪ್ ಲಭ್ಯ".',
+    previous_quantity: "ಹಿಂದಿನ ಪ್ರಮಾಣ",
+    preview_only:
+      "ಮುನ್ನೋಟ ಮಾತ್ರ — ದಾಸ್ತಾನು ಅಥವಾ ವ್ಯವಹಾರ ಬದಲಾಗಿಲ್ಲ. ಪರಿಶೀಲಿಸಿ ಕೆಳಗೆ ದೃಢೀಕರಿಸಿ.",
+    acceptance_required:
+      "ಬದಲಾದ ಷರತ್ತುಗಳಿಗೆ ಕಳುಹಿಸುವ ಮೊದಲು ಚಿಲ್ಲರೆ ವ್ಯಾಪಾರಿ ಇದೇ ಆವೃತ್ತಿಯನ್ನು ಒಪ್ಪಬೇಕು.",
+    confirm_available: "ಲಭ್ಯ ಪ್ರಮಾಣ ದೃಢೀಕರಿಸಿ",
+    reject_order: "ಆರ್ಡರ್ ತಿರಸ್ಕರಿಸಿ",
+    summary_readback: "ಆರ್ಡರ್ ಸಾರಾಂಶ ಮತ್ತು ಧ್ವನಿ",
+    original_transcript_notes: "ಮೂಲ ಪ್ರತಿಲಿಪಿ ಮತ್ತು ಟಿಪ್ಪಣಿಗಳು",
+    order_history: "ಆರ್ಡರ್ ಇತಿಹಾಸ",
+    order_reference: "ಪೂರ್ಣ ಆರ್ಡರ್ ಉಲ್ಲೇಖ",
+    mic_state_ready: "ಸಿದ್ಧ",
+    mic_state_requesting_permission: "ಮೈಕ್ರೊಫೋನ್ ಅನುಮತಿಗಾಗಿ ಕಾಯುತ್ತಿದೆ…",
+    mic_state_listening: "ಕೇಳುತ್ತಿದೆ…",
+    mic_state_processing: "ಪ್ರಕ್ರಿಯೆಯಲ್ಲಿದೆ…",
+    mic_state_stopped: "ನಿಲ್ಲಿಸಲಾಗಿದೆ",
+    mic_state_unsupported: "ಧ್ವನಿ ಗುರುತಿಸುವಿಕೆ ಲಭ್ಯವಿಲ್ಲ",
+    mic_state_permission_denied: "ಅನುಮತಿ ನಿರಾಕರಿಸಲಾಗಿದೆ",
+    mic_state_recognition_error: "ಧ್ವನಿ ಗುರುತಿಸುವಿಕೆಯಲ್ಲಿ ದೋಷ",
+    mic_unsupported:
+      "ಈ ಬ್ರೌಸರ್‌ನಲ್ಲಿ ಧ್ವನಿ ಗುರುತಿಸುವಿಕೆ ಲಭ್ಯವಿಲ್ಲ. Wispr Flow ಅಥವಾ ಟೈಪಿಂಗ್ ಬಳಸಿ.",
+    mic_secure_context:
+      "ಮೈಕ್ರೊಫೋನ್‌ಗೆ HTTPS ಅಥವಾ localhost ಬೇಕು. ಸುರಕ್ಷಿತ ವಿಳಾಸ ಅಥವಾ ಟೈಪಿಂಗ್ ಬಳಸಿ.",
+    mic_no_speech:
+      "ಮಾತು ಗುರುತಿಸಲಾಗಿಲ್ಲ. ಮೈಕ್ರೊಫೋನ್ ಮತ್ತು ಮಾತನಾಡುವ ಭಾಷೆ ಪರಿಶೀಲಿಸಿ.",
+    mic_no_device:
+      "ಮೈಕ್ರೊಫೋನ್ ಲಭ್ಯವಿಲ್ಲ. ಸಿಸ್ಟಂ ಇನ್‌ಪುಟ್ ಮತ್ತು ಅನುಮತಿ ಪರಿಶೀಲಿಸಿ.",
+    mic_network:
+      "ಬ್ರೌಸರ್ ಧ್ವನಿ ಸೇವೆಗೆ ಸಂಪರ್ಕವಾಗಲಿಲ್ಲ. ಸಂಪರ್ಕ ಪರಿಶೀಲಿಸಿ ಅಥವಾ ಟೈಪ್ ಮಾಡಿ.",
+    mic_language: "ಈ ಮಾತನಾಡುವ ಭಾಷೆ ಲಭ್ಯವಿಲ್ಲ. ಬೇರೆ ಭಾಷೆ ಆರಿಸಿ ಅಥವಾ ಟೈಪ್ ಮಾಡಿ.",
+    mic_timeout:
+      "ಧ್ವನಿ ಗುರುತಿಸುವಿಕೆ ಆರಂಭವಾಗಲಿಲ್ಲ. ಅನುಮತಿ ಮತ್ತು ಮೈಕ್ರೊಫೋನ್ ಪರಿಶೀಲಿಸಿ.",
+    mic_start_failed:
+      "ಧ್ವನಿ ಗುರುತಿಸುವಿಕೆ ಪ್ರಾರಂಭಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ಅನುಮತಿ ಪರಿಶೀಲಿಸಿ ಅಥವಾ ಟೈಪ್ ಮಾಡಿ.",
+    mic_text_limit: "ಪಠ್ಯದ ಮಿತಿ ತಲುಪಿದೆ. ಕೇಳುವುದನ್ನು ನಿಲ್ಲಿಸಿ ಪಠ್ಯ ಪರಿಶೀಲಿಸಿ.",
+  },
+};
+ledgerLabels.en.mic_no_results =
+  "The microphone started, but the browser has returned no recognized speech. Check the speaking language and browser speech service; try Chrome or Wispr Flow. You can stop and keep typing.";
+ledgerLabels.hi.mic_no_results =
+  "माइक्रोफ़ोन शुरू हुआ, लेकिन ब्राउज़र ने पहचाना हुआ पाठ नहीं लौटाया। भाषा जाँचें या Chrome, Wispr Flow या टाइपिंग आज़माएँ।";
+ledgerLabels.kn.mic_no_results =
+  "ಮೈಕ್ರೊಫೋನ್ ಆರಂಭವಾಯಿತು, ಆದರೆ ಬ್ರೌಸರ್ ಗುರುತಿಸಿದ ಪಠ್ಯ ನೀಡಿಲ್ಲ. ಭಾಷೆ ಪರಿಶೀಲಿಸಿ ಅಥವಾ Chrome, Wispr Flow ಅಥವಾ ಟೈಪಿಂಗ್ ಪ್ರಯತ್ನಿಸಿ.";
+ledgerLabels.hi.stop_audio = "आवाज़ बंद करें";
+ledgerLabels.kn.stop_audio = "ಧ್ವನಿ ನಿಲ್ಲಿಸಿ";
+Object.assign(english, ledgerLabels.en);
+Object.assign(hi, ledgerLabels.hi);
+Object.assign(kn, ledgerLabels.kn);
+Object.assign(hinglish, ledgerLabels.hi, {
+  language: "Bolne ki bhasha",
+  confirm_available: "Available quantity confirm karein",
+  reject_order: "Order reject karein",
+});
+Object.assign(kanglish, ledgerLabels.kn, {
+  language: "Maatanaaduva bhaashe",
+  confirm_available: "Available quantity confirm maadi",
+  reject_order: "Order reject maadi",
+});
 // Mixed modes intentionally retain native-script fallback for secondary labels.
 for (const [key, value] of Object.entries(hi))
   if (!(key in hinglish)) hinglish[key] = value;
