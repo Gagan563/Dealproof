@@ -1,3 +1,5 @@
+import { inflateSync } from "node:zlib";
+import { appendVoiceEvent } from "../server/voice-receipts.js";
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import request from "supertest";
@@ -530,6 +532,39 @@ test("HTTP auth, Zod validation, explicit confirmation and invoice/QR authentica
       .auth(token, { type: "bearer" });
     assert.equal(pdf.status, 200);
     assert.match(pdf.headers["content-type"], /pdf/);
+    const [anchor] = await c.db.all(
+      "SELECT head_hash FROM invoice_chain_anchors WHERE invoice_id=?",
+      [dispatched.invoice.id],
+    );
+    const events = (await S.voiceReceipt(c.db, c.retailer, dispatched.id)).events;
+    assert.equal(anchor.head_hash, events.find(e => e.event_kind === "invoiced").event_hash);
+    const manifest = JSON.parse(dispatched.parcel.manifest);
+    assert.equal(manifest[0].chain_head, anchor.head_hash);
+    const bytes = pdf.body.toString("latin1");
+    // PDF streams are binary. Their declared length avoids treating a compressed
+    // checksum byte such as CR as part of the endstream newline.
+    const streams = [...bytes.matchAll(/\/Length (\d+)\s[\s\S]*?stream\r?\n/g)];
+    const text = streams.map((match) => {
+      const start = match.index + match[0].length;
+      try {
+        return inflateSync(pdf.body.subarray(start, start + Number(match[1]))).toString();
+      } catch {
+        return "";
+      }
+    }).join("");
+    const hexText = [...text.matchAll(/<([0-9a-f]+)>/gi)]
+      .map(([, hex]) => Buffer.from(hex, "hex").toString()).join("");
+    assert.ok(hexText.includes(anchor.head_hash), "PDF contains the full issued head");
+    // A database writer can replace history, but cannot change an already downloaded PDF.
+    await c.db.run("DELETE FROM voice_receipt_events WHERE order_id=?", [dispatched.id]);
+    await c.db.run("DELETE FROM voice_receipt_heads WHERE order_id=?", [dispatched.id]);
+    await c.db.transaction(d => appendVoiceEvent(
+      d, dispatched.id, c.retailer.id, "confirmed", { rewritten: true },
+    ));
+    const rewritten = await S.voiceReceipt(c.db, c.retailer, dispatched.id);
+    assert.equal(rewritten.status, "intact");
+    assert.notEqual(rewritten.events.at(-1).event_hash, anchor.head_hash);
+    assert.ok(hexText.includes(anchor.head_hash));
     const qr = await client
       .get(`/api/orders/${result.body.id}/qr`)
       .auth(token, { type: "bearer" });
