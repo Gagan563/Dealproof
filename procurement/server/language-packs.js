@@ -24,6 +24,7 @@ export function languageMetadata() {
       nativeSpeakerVerified,
       readAloudTested,
       exampleTranscript,
+      demoTranscript,
     }) => ({
       id,
       displayName,
@@ -35,6 +36,7 @@ export function languageMetadata() {
       nativeSpeakerVerified,
       readAloudTested,
       exampleTranscript,
+      demoTranscript,
       readiness: nativeSpeakerVerified
         ? "Verified"
         : fixtureCount
@@ -89,6 +91,8 @@ function compile(pack) {
   for (const term of pack.corrections) set(term, "actually");
   for (const [term, strength] of Object.entries(pack.strengthSpeech))
     set(term, String(strength));
+  for (const [phrase, intent] of Object.entries(pack.deliveryPhrases ?? {}))
+    set(phrase, intent);
   const aliases = new Map();
   for (const [brand, scripts] of Object.entries(catalogAliases.products)) {
     for (const script of pack.scriptsHandled) {

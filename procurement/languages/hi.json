@@ -746,5 +746,10 @@
     "ghata",
     "rina"
   ],
-  "exampleTranscript": "डोलो ६५०, दस स्ट्रिप"
+  "exampleTranscript": "डोलो ६५०, दस स्ट्रिप",
+  "demoTranscript": "मुझे चाहिए बीस स्ट्रिप डोलो ६५०, दस स्ट्रिप एज़िथ्रल ५००, पाँच बोतल बेनाड्रिल १०० ml, तीस स्ट्रिप सेटिरिज़िन १० mg, पंद्रह स्ट्रिप पैंटॉप ४०. कल सुबह डिलीवरी करें. अगर कोई सामान उपलब्ध नहीं है तो तुरंत बताएं.",
+  "deliveryPhrases": {
+    "कल सुबह डिलीवरी करें": "deliver tomorrow morning",
+    "अगर कोई सामान उपलब्ध नहीं है तो तुरंत बताएं": "inform me immediately if anything is unavailable"
+  }
 }

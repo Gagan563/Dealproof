@@ -720,5 +720,10 @@
     "மைனஸ்",
     "எதிர்மறை"
   ],
-  "exampleTranscript": "Dolo 650, pathu strip"
+  "exampleTranscript": "Dolo 650, pathu strip",
+  "demoTranscript": "Enakku venum irubadhu strips Dolo 650, pathu strips Azithral 500, aindhu bottles Benadryl 100 ml, muppadhu strips Cetirizine 10 mg, pathinaindhu strips Pantop 40. Naalai kaalaila deliver pannunga. Edhaavadhu available illaina udane sollunga.",
+  "deliveryPhrases": {
+    "Naalai kaalaila deliver pannunga": "deliver tomorrow morning",
+    "Edhaavadhu available illaina udane sollunga": "inform me immediately if anything is unavailable"
+  }
 }

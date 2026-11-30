@@ -196,6 +196,10 @@ nav button span {
   gap: 1rem;
   margin: 1.5rem 0 2rem;
 }
+.demo-order-picker {
+  flex-shrink: 0;
+  min-width: 12rem;
+}
 .eyebrow {
   font-size: 0.7rem;
   font-weight: 750;

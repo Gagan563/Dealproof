@@ -3,8 +3,6 @@ import { createRoot } from "react-dom/client";
 import { io } from "socket.io-client";
 import "./style.css";
 import VoiceField from "./VoiceField.jsx";
-const demo =
-  "I need twenty strips of Dolo 650, ten strips of Azithral 500, five bottles of Benadryl 100 ml, thirty strips of Cetirizine 10 mg and fifteen strips of Pantop 40. Deliver tomorrow morning. Inform me immediately if anything is unavailable.";
 const correctionExample = "Dolo ke das strips bhejo… nahi, barah.";
 const money = (n) =>
   new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR" }).format(
@@ -431,9 +429,11 @@ function App() {
     setRequestKey(crypto.randomUUID());
     setView("new");
   }
-  function loadEnglishDemo(wholesaler = "w1") {
-    setLanguageMode("en");
-    newOrder(demo, wholesaler);
+  function loadDemoOrder(mode, wholesaler = "w1") {
+    const pack = languagePacks.find(({ id }) => id === mode);
+    if (!pack?.demoTranscript) return;
+    setLanguageMode(pack.id);
+    newOrder(pack.demoTranscript, wholesaler);
   }
   async function extractOrder(baseOrderId) {
     const result = await api("/extract", {
@@ -960,7 +960,8 @@ function App() {
                   {retailer && (
                     <button
                       className="secondary"
-                      onClick={() => loadEnglishDemo()}
+                      disabled={!languagePacks.some(({ id, demoTranscript }) => id === "en" && demoTranscript)}
+                      onClick={() => loadDemoOrder("en")}
                     >
                       Try the pharmacy demo
                     </button>
@@ -1031,25 +1032,28 @@ function App() {
                     DealProof heard before confirming.
                   </p>
                 </div>
-                <button
-                  className="secondary"
-                  disabled={busy}
-                  onClick={() => loadEnglishDemo(supplier)}
-                >
-                  Load English demo order
-                </button>
+                <label className="demo-order-picker">
+                  Demo order language
+                  <select
+                    disabled={busy || !languagePacks.length}
+                    value=""
+                    onChange={(e) => loadDemoOrder(e.target.value, supplier)}
+                  >
+                    <option value="" disabled>Choose a sample order</option>
+                    {languagePacks.filter(({ demoTranscript }) => demoTranscript).map((pack) => (
+                      <option value={pack.id} key={pack.id}>{pack.displayName}</option>
+                    ))}
+                  </select>
+                </label>
               </div>
               <section className="panel">
                 <VoiceField
                   {...voiceConfig}
                   label="Order transcript"
-                  rows={2}
+                  rows={transcript.length > 140 ? 5 : 2}
                   compact
                   value={transcript}
-                  placeholder={
-                    selectedLanguage?.exampleTranscript ??
-                    "Speak or enter an order"
-                  }
+                  placeholder="Speak or paste your order"
                   onChange={(value, source) => {
                     setOrderSource(source);
                     setTranscript(value);
@@ -1102,19 +1106,6 @@ function App() {
                   {languageControl}
                 </details>
                 <div className="field-footer">
-                  {!transcript.trim() &&
-                    selectedLanguage?.exampleTranscript && (
-                      <button
-                        type="button"
-                        className="secondary"
-                        disabled={busy}
-                        onClick={() =>
-                          newOrder(selectedLanguage.exampleTranscript, supplier)
-                        }
-                      >
-                        Use {selectedLanguage.displayName} example
-                      </button>
-                    )}
                   <button
                     disabled={busy || !transcript.trim()}
                     onClick={() => task(extractOrder)}

@@ -710,5 +710,10 @@
     "మైనస్",
     "రుణ"
   ],
-  "exampleTranscript": "Dolo 650, padi strip"
+  "exampleTranscript": "Dolo 650, padi strip",
+  "demoTranscript": "Naaku kaavali iravai strips Dolo 650, padi strips Azithral 500, aidu bottles Benadryl 100 ml, muppai strips Cetirizine 10 mg, padihenu strips Pantop 40. Repu udayam deliver cheyandi. Edaina available lekapothe ventane cheppandi.",
+  "deliveryPhrases": {
+    "Repu udayam deliver cheyandi": "deliver tomorrow morning",
+    "Edaina available lekapothe ventane cheppandi": "inform me immediately if anything is unavailable"
+  }
 }

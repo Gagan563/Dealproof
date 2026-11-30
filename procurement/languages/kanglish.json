@@ -715,5 +715,10 @@
     "ಮೈನಸ್",
     "runa"
   ],
-  "exampleTranscript": "Dolo 650, hattu strip"
+  "exampleTranscript": "Dolo 650, hattu strip",
+  "demoTranscript": "Nanage beku ippattu strips Dolo 650, hattu strips Azithral 500, aidu bottles Benadryl 100 ml, moovattu strips Cetirizine 10 mg, hadinaidu strips Pantop 40. Naale beligge deliver maadi. Yavudadru available illa andre takshana tilisi.",
+  "deliveryPhrases": {
+    "Naale beligge deliver maadi": "deliver tomorrow morning",
+    "Yavudadru available illa andre takshana tilisi": "inform me immediately if anything is unavailable"
+  }
 }

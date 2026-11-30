@@ -746,5 +746,10 @@
     "ghata",
     "rina"
   ],
-  "exampleTranscript": "Dolo 650, das strip"
+  "exampleTranscript": "Dolo 650, das strip",
+  "demoTranscript": "Mujhe chahiye bees strips Dolo 650, das strips Azithral 500, paanch bottles Benadryl 100 ml, tees strips Cetirizine 10 mg, pandrah strips Pantop 40. Kal subah deliver karo. Agar koi item available nahi hai to turant batao.",
+  "deliveryPhrases": {
+    "Kal subah deliver karo": "deliver tomorrow morning",
+    "Agar koi item available nahi hai to turant batao": "inform me immediately if anything is unavailable"
+  }
 }
