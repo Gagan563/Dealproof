@@ -1,5 +1,9 @@
 import { randomUUID, createHash } from "node:crypto";
 import { lock } from "./db.js";
+import { appendVoiceEvent, verifyVoiceEvents } from "./voice-receipts.js";
+import { getPack, normalizeUnicode } from "./language-packs.js";
+import { extractLocalized, localizedStrength } from "./localized-extraction.js";
+import { reorderDraft } from "./reorder.js";
 export const id = () => randomUUID();
 export const now = () => new Date().toISOString();
 export const hash = (v) =>
@@ -130,6 +134,79 @@ export async function preview(db, wid, items) {
     };
   });
 }
+export async function voiceReceipt(db, actor, oid) {
+  return db.transaction(async (d) => {
+    await access(d, actor, oid, true);
+    return verifyVoiceEvents(d, oid);
+  });
+}
+async function recordDraft(db, actor, oid, input) {
+  const metadata = input.voice;
+  const pack = getPack(metadata?.language_mode);
+  await appendVoiceEvent(db, oid, actor.id, "transcript_captured", {
+    raw_text: input.transcript,
+    language_mode: pack?.id ?? null,
+    source: metadata?.source ?? "pasted",
+  });
+  if (!pack) return;
+  const products = await catalog(db);
+  let draft = extractLocalized(input.transcript, products, pack);
+  if (metadata.base_order_id) {
+    const [base] = await db.all(
+      "SELECT id FROM orders WHERE id=? AND retailer_id=? AND wholesaler_id=? AND status NOT IN ('cancelled','expired')",
+      [metadata.base_order_id, actor.org_id, input.wholesaler_id],
+    );
+    ensure(base && base.id !== oid, "Reorder source is unavailable");
+    const prior = await db.all(
+      "SELECT product_id,requested AS quantity,unit FROM order_items WHERE order_id=?",
+      [base.id],
+    );
+    draft = reorderDraft(input.transcript, products, pack, prior);
+    ensure(draft, "Reorder source requires a spoken reorder request");
+  }
+  await appendVoiceEvent(db, oid, actor.id, "draft_extracted", {
+    items: draft.items.map(
+      ({ product_id, product_name, quantity, unit, evidence }) => ({
+        product_id,
+        product_name,
+        quantity,
+        unit,
+        evidence,
+      }),
+    ),
+    removals: draft.removals,
+    ...(metadata.base_order_id && { previous_order: metadata.base_order_id }),
+  });
+  for (const line of draft.items)
+    for (const event of line.corrections ?? [])
+      await appendVoiceEvent(db, oid, actor.id, "correction_applied", {
+        product_name: line.product_name,
+        ...event,
+      });
+  for (const clarification of metadata.clarifications ?? []) {
+    const source = draft.items.find(
+      (line) =>
+        line.clarification_source &&
+        normalizeUnicode(line.clarification_source) ===
+          normalizeUnicode(clarification.source),
+    );
+    const product =
+      source &&
+      localizedStrength(
+        source.clarification_source,
+        clarification.answer,
+        products,
+        pack,
+      );
+    if (product && input.items.some((line) => line.product_id === product.id))
+      await appendVoiceEvent(db, oid, actor.id, "clarification_answered", {
+        product_id: product.id,
+        strength: product.strength,
+        phrase: clarification.answer,
+        question_source: source.evidence,
+      });
+  }
+}
 export async function confirm(db, actor, input) {
   return db.transaction(async (d) => {
     ensure(actor.role === "retailer", "Retailer confirmation required", 403);
@@ -173,6 +250,11 @@ export async function confirm(db, actor, input) {
       now(),
       new Date(Date.now() + 24 * 3600000).toISOString(),
     ]);
+    await recordDraft(d, actor, o.id, input);
+    await appendVoiceEvent(d, o.id, actor.id, "confirmed", {
+      items: input.items,
+    });
+    const reservations = [];
     for (const item of input.items) {
       const [product] = await d.all("SELECT * FROM products WHERE id=?", [
         item.product_id,
@@ -197,6 +279,12 @@ export async function confirm(db, actor, input) {
         "Partial fulfilment requires explicit acceptance",
         409,
       );
+      reservations.push({
+        product_id: product.id,
+        requested: item.quantity,
+        reserved: count,
+        unit: item.unit,
+      });
       const iid = id();
       await d.run("INSERT INTO order_items VALUES (?,?,?,?,?,?,?,?,?,?,?,?)", [
         iid,
@@ -255,6 +343,16 @@ export async function confirm(db, actor, input) {
         ]);
       }
     }
+    await appendVoiceEvent(d, o.id, actor.id, "reserved", {
+      items: reservations,
+    });
+    for (const row of reservations.filter(
+      (line) => line.reserved < line.requested,
+    ))
+      await appendVoiceEvent(d, o.id, actor.id, "exception", {
+        kind: "known_shortage",
+        ...row,
+      });
     await notify(
       d,
       o,
@@ -309,6 +407,9 @@ export async function cancel(db, actor, oid, expiry = false) {
       expiry ? "expired" : "cancelled",
       "Order closed; unused reservations released.",
     );
+    await appendVoiceEvent(d, oid, actor.id, expiry ? "expired" : "cancelled", {
+      previous_status: o.status,
+    });
     await audit(
       d,
       actor,
@@ -443,6 +544,22 @@ export async function pack(db, actor, oid, input) {
       now(),
     ]);
     await d.run("UPDATE orders SET status='packing' WHERE id=?", [oid]);
+    await appendVoiceEvent(d, oid, actor.id, "packed", {
+      item_id: item.id,
+      product_id: item.product_id,
+      batch_number: input.batch_number,
+      quantity: input.quantity,
+      phrase: input.reason ?? null,
+      voice: input.voice ?? null,
+    });
+    if (shortage)
+      await appendVoiceEvent(d, oid, actor.id, "exception", {
+        kind: "physical_shortage",
+        item_id: item.id,
+        product_id: item.product_id,
+        quantity: shortage,
+        phrase: input.reason,
+      });
     await audit(
       d,
       actor,
@@ -489,6 +606,9 @@ export async function finishPacking(db, actor, oid) {
       "packed",
       "Packing verified. Invoice will include only physically packed goods.",
     );
+    await appendVoiceEvent(d, oid, actor.id, "packing_finalized", {
+      items: items.map(({ product_id, packed }) => ({ product_id, packed })),
+    });
     await audit(
       d,
       actor,
@@ -546,6 +666,14 @@ export async function invoice(db, actor, oid) {
       "invoice",
       "Verified invoice generated from the finalized packing manifest.",
     );
+    await appendVoiceEvent(d, oid, actor.id, "invoiced", {
+      invoice_id: iid,
+      subtotal_paise: subtotal,
+      items: items.map(({ product_id, packed }) => ({
+        product_id,
+        billed: packed,
+      })),
+    });
     await audit(
       d,
       actor,
@@ -710,6 +838,10 @@ export async function dispatch(db, actor, oid) {
       "dispatch",
       "Parcel dispatched with a versioned verified manifest.",
     );
+    await appendVoiceEvent(d, oid, actor.id, "dispatched", {
+      parcel,
+      manifest,
+    });
     await audit(
       d,
       actor,
@@ -795,6 +927,19 @@ export async function receive(db, actor, oid, input) {
       "delivery",
       "Delivery checklist confirmed by the receiver.",
     );
+    await appendVoiceEvent(d, oid, actor.id, "received", {
+      items: input.items.map((line) => ({
+        ...line,
+        product_id: items.find((item) => item.id === line.item_id).product_id,
+      })),
+      phrase: input.notes,
+      voice: input.voice ?? null,
+    });
+    if (exceptions.length)
+      await appendVoiceEvent(d, oid, actor.id, "dispute", {
+        exceptions,
+        phrase: input.notes,
+      });
     await audit(
       d,
       actor,

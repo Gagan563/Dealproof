@@ -459,6 +459,26 @@ test("HTTP auth, Zod validation, explicit confirmation and invoice/QR authentica
     });
     assert.equal(auth.status, 200);
     const token = auth.body.token;
+    const draft = await client
+      .post("/api/extract")
+      .auth(token, { type: "bearer" })
+      .send({ transcript: "Dolo ke das strips bhejo… nahi, barah" })
+      .expect(200);
+    assert.equal(draft.body.items[0].quantity, 12);
+    assert.equal(draft.body.items[0].product_id, null);
+    assert.deepEqual(
+      new Set(draft.body.items[0].strength_options),
+      new Set(["500 mg", "650 mg"]),
+    );
+    await client
+      .post("/api/clarify-strength")
+      .auth(token, { type: "bearer" })
+      .send({ source: draft.body.items[0].evidence[0], answer: "six fifty" })
+      .expect(200, { product_id: "p1" });
+    await client
+      .get("/api/orders")
+      .auth(token, { type: "bearer" })
+      .expect(200, []);
     const post = (b) =>
       client.post("/api/orders").auth(token, { type: "bearer" }).send(b);
     for (const quantity of [-1, 0, 1.5, 1000001])
@@ -494,6 +514,17 @@ test("HTTP auth, Zod validation, explicit confirmation and invoice/QR authentica
     await physical(c, result.body.id);
     await S.invoice(c.db, c.admin, result.body.id);
     await S.dispatch(c.db, c.admin, result.body.id);
+    const receiptPreview = `/api/orders/${result.body.id}/receipt-preview`;
+    const preview = await client
+      .post(receiptPreview)
+      .auth(receiver.body.token, { type: "bearer" })
+      .send({ transcript: "Dolo 650, do strips missing" })
+      .expect(200);
+    assert.equal(preview.body.received, 18);
+    assert.equal(preview.body.product_id, "p1");
+    const dispatched = await S.detail(c.db, c.retailer, result.body.id);
+    assert.equal(dispatched.status, "dispatched");
+    assert.equal(dispatched.items[0].received, null);
     const pdf = await client
       .get(`/api/orders/${result.body.id}/invoice.pdf`)
       .auth(token, { type: "bearer" });
@@ -703,4 +734,381 @@ test("Wispr microphone route requires authentication and returns a transcript wi
     .get("/api/voice")
     .auth(token, { type: "bearer" })
     .expect(200, { wispr_available: false });
+});
+
+test("Hinglish packing and receipt previews feed the exact SKU through invoice and dispute", async () => {
+  const c = await setup();
+  try {
+    const client = request(c.app);
+    const auth = async (role) =>
+      (
+        await client
+          .post("/api/login")
+          .send({
+            email: `${role}@dealproof.demo`,
+            password: "DealProof-demo-2026!",
+          })
+          .expect(200)
+      ).body.token;
+    const [packer, receiver] = await Promise.all([
+      auth("packer"),
+      auth("receiver"),
+    ]);
+    const orderId = await S.confirm(
+      c.db,
+      c.retailer,
+      input([{ product_id: "p1", quantity: 12, unit: "strip" }]),
+    );
+    const order = await S.detail(c.db, c.packer, orderId);
+    const utterance = "Dolo 650, aath strips pack kiye, chaar short";
+    const proposed = await client
+      .post("/api/exception-preview")
+      .auth(packer, { type: "bearer" })
+      .send({ transcript: utterance })
+      .expect(200);
+    assert.equal(proposed.body.quantity, 8);
+    assert.equal(proposed.body.product_id, "p1");
+    assert.equal(order.items[0].packed, 0);
+    await client
+      .post(`/api/orders/${orderId}/pack`)
+      .auth(packer, { type: "bearer" })
+      .send({
+        item_id: order.items[0].id,
+        reservation_id: order.reservations[0].id,
+        event_key: S.id(),
+        barcode: order.items[0].barcode,
+        batch_number: order.reservations[0].batch_number,
+        quantity: proposed.body.quantity,
+        reason: utterance,
+        confirmed: true,
+      })
+      .expect(200);
+    await S.finishPacking(c.db, c.packer, orderId);
+    await S.invoice(c.db, c.admin, orderId);
+    await S.dispatch(c.db, c.admin, orderId);
+    const notes = "Dolo 650, do strips missing";
+    const receipt = (
+      await client
+        .post(`/api/orders/${orderId}/receipt-preview`)
+        .auth(receiver, { type: "bearer" })
+        .send({ transcript: notes })
+        .expect(200)
+    ).body;
+    assert.equal(receipt.received, 6);
+    const completed = (
+      await client
+        .post(`/api/orders/${orderId}/receive`)
+        .auth(receiver, { type: "bearer" })
+        .send({
+          items: [
+            {
+              item_id: receipt.item_id,
+              quantity: receipt.received,
+              damaged: 0,
+            },
+          ],
+          unexpected: [],
+          notes,
+          confirmed: true,
+        })
+        .expect(200)
+    ).body;
+    assert.equal(completed.items[0].billed, 8);
+    assert.equal(completed.items[0].received, 6);
+    assert.equal(completed.disputes.length, 1);
+  } finally {
+    await c.db.close();
+  }
+});
+
+test("language API shares conservative parsing and requires explicit choices for all seeded confusable pairs", async () => {
+  const { confusablePairs } = await import("../server/confusables.js");
+  const { getPack, normalizeUnicode } =
+    await import("../server/language-packs.js");
+  const { extractLocalized, localizedCount } =
+    await import("../server/localized-extraction.js");
+  const catalog = await S.catalog(template);
+  assert.equal(
+    normalizeUnicode("६५० ೬೫೦ ൬൫൦ ௬௫௦ ౬౫౦ டோ\u200Dலோ"),
+    "650 650 650 650 650 டோலோ",
+  );
+  const english = getPack("en");
+  const hindi = getPack("hi");
+  const pairs = confusablePairs(catalog);
+  assert.ok(pairs.length > 0);
+  for (const { product_ids } of pairs) {
+    for (const productId of product_ids) {
+      const product = catalog.find((item) => item.id === productId);
+      const [{ exact_choice_required, why_asked }] = extractLocalized(
+        `eight ${product.unit} of ${product.name} ${product.strength}`,
+        catalog,
+        english,
+      ).items;
+      assert.equal(exact_choice_required, true, productId);
+      assert.ok(why_asked);
+    }
+  }
+  assert.equal(
+    extractLocalized("eight strips of a made-up name", catalog, english).items
+      .length,
+    0,
+  );
+  assert.equal(
+    extractLocalized("Dolo 650 one hundred fifty strips", catalog, english)
+      .items[0].quantity,
+    null,
+  );
+  assert.equal(
+    extractLocalized("डोलो ६५० माइनस आठ स्ट्रिप", catalog, hindi).items[0]
+      .quantity,
+    null,
+  );
+  const demo = extractLocalized(transcript, catalog, getPack("hinglish"));
+  assert.deepEqual(demo.issues, []);
+  assert.equal(demo.items.length, 5);
+  assert.equal(
+    localizedCount(
+      "Only three bottles of Benadryl are physically available. Two bottles are missing from this order.",
+      catalog,
+      "packing",
+      english,
+      true,
+    ).quantity,
+    3,
+  );
+});
+
+test("spoken reorder asks for a source, scopes selection to retailer and supplier, and preserves reviewable removals", async () => {
+  const c = await setup();
+  try {
+    const client = request(c.app);
+    const login = await client
+      .post("/api/login")
+      .send({
+        email: "retailer@dealproof.demo",
+        password: "DealProof-demo-2026!",
+      })
+      .expect(200);
+    const adminLogin = await client
+      .post("/api/login")
+      .send({
+        email: "admin@dealproof.demo",
+        password: "DealProof-demo-2026!",
+      })
+      .expect(200);
+    await client
+      .get("/api/languages")
+      .auth(login.body.token, { type: "bearer" })
+      .expect(200)
+      .expect(({ body }) => {
+        assert.equal(body.length, 11);
+        assert.ok(
+          body.every(
+            (pack) =>
+              pack.readiness === "Experimental" && pack.fixtureCount === 16,
+          ),
+        );
+      });
+    await client
+      .get("/api/catalog/confusables")
+      .auth(login.body.token, { type: "bearer" })
+      .expect(403);
+    await client
+      .get("/api/catalog/confusables")
+      .auth(adminLogin.body.token, { type: "bearer" })
+      .expect(200)
+      .expect(({ body }) =>
+        assert.ok(
+          body.some(
+            (pair) =>
+              pair.product_ids.includes("p1") &&
+              pair.product_ids.includes("p6"),
+          ),
+        ),
+      );
+    const preview = (extra = {}) =>
+      client
+        .post("/api/extract")
+        .auth(login.body.token, { type: "bearer" })
+        .send({
+          language_mode: "hinglish",
+          wholesaler_id: "w1",
+          transcript: "pichli baar jaisa, par Dolo barah, Azithral hata do",
+          ...extra,
+        });
+    await preview().expect(422);
+    const prior = await S.confirm(
+      c.db,
+      c.retailer,
+      input([
+        { product_id: "p1", quantity: 10, unit: "strip" },
+        { product_id: "p2", quantity: 2, unit: "strip" },
+      ]),
+    );
+    const foreign = await S.confirm(
+      c.db,
+      c.other,
+      input([{ product_id: "p1", quantity: 1, unit: "strip" }]),
+    );
+    await preview({ base_order_id: foreign }).expect(422);
+    const single = await preview().expect(200);
+    assert.equal(single.body.base_order_id, prior);
+    assert.deepEqual(single.body.diff.map(({ kind }) => kind).sort(), [
+      "changed",
+      "removed",
+    ]);
+    assert.equal(
+      single.body.items.find((item) => item.product_id === "p1").quantity,
+      12,
+    );
+    assert.equal(
+      single.body.items.find((item) => item.product_id === "p2").quantity,
+      2,
+    );
+    assert.equal(single.body.removals.length, 1);
+    const unnamedAmendment = (
+      await preview({ transcript: "pichli baar jaisa, nahi barah" }).expect(200)
+    ).body;
+    assert.equal(unnamedAmendment.issues.length, 1);
+    assert.deepEqual(
+      unnamedAmendment.items.map((item) => item.quantity).sort((a, b) => a - b),
+      [2, 10],
+    );
+    const second = await S.confirm(
+      c.db,
+      c.retailer,
+      input([{ product_id: "p1", quantity: 1, unit: "strip" }]),
+    );
+    const choices = (await preview().expect(200)).body.reorder_choices;
+    assert.deepEqual(
+      new Set(choices.map(({ id }) => id)),
+      new Set([prior, second]),
+    );
+    assert.equal(
+      (await preview({ base_order_id: prior }).expect(200)).body.base_order_id,
+      prior,
+    );
+    assert.equal(
+      (
+        await c.db.all("SELECT * FROM orders WHERE retailer_id=?", [
+          c.retailer.org_id,
+        ])
+      ).length,
+      2,
+    );
+  } finally {
+    await c.db.close();
+  }
+});
+
+test("receipt chain records all voice handoffs atomically and detects changed or removed events", async () => {
+  const c = await setup();
+  try {
+    await c.db.migrate();
+    const failed = input([{ product_id: "p2", quantity: 12, unit: "strip" }], {
+      accept_partial: false,
+    });
+    await assert.rejects(
+      () => S.confirm(c.db, c.retailer, failed),
+      /Partial fulfilment/,
+    );
+    assert.equal(
+      (await c.db.all("SELECT * FROM voice_receipt_events")).length,
+      0,
+    );
+    const raw = "Dolo ke das strips bhejo… nahi, barah";
+    const initial = input([{ product_id: "p1", quantity: 12, unit: "strip" }], {
+      transcript: raw,
+      voice: {
+        source: "wispr-desktop",
+        language_mode: "hinglish",
+        clarifications: [{ source: "dolo ke bhejo", answer: "six fifty" }],
+      },
+    });
+    const orderId = await S.confirm(c.db, c.retailer, initial);
+    assert.equal(await S.confirm(c.db, c.retailer, initial), orderId);
+    const order = await S.detail(c.db, c.packer, orderId);
+    await S.pack(c.db, c.packer, orderId, {
+      item_id: order.items[0].id,
+      reservation_id: order.reservations[0].id,
+      event_key: S.id(),
+      barcode: order.items[0].barcode,
+      batch_number: order.reservations[0].batch_number,
+      quantity: 8,
+      reason: "Dolo 650, aath strips pack kiye, chaar short",
+      confirmed: true,
+    });
+    await S.finishPacking(c.db, c.packer, orderId);
+    await S.invoice(c.db, c.admin, orderId);
+    await S.dispatch(c.db, c.admin, orderId);
+    await S.receive(c.db, c.receiver, orderId, {
+      items: [{ item_id: order.items[0].id, quantity: 6, damaged: 0 }],
+      unexpected: [],
+      notes: "Dolo 650, do strips missing",
+      confirmed: true,
+    });
+    await assert.rejects(
+      () => S.voiceReceipt(c.db, c.other, orderId),
+      /Access denied/,
+    );
+    const receipt = await S.voiceReceipt(c.db, c.retailer, orderId);
+    assert.equal(receipt.status, "intact");
+    assert.deepEqual(
+      receipt.events.map((event) => event.event_kind),
+      [
+        "transcript_captured",
+        "draft_extracted",
+        "correction_applied",
+        "clarification_answered",
+        "confirmed",
+        "reserved",
+        "packed",
+        "exception",
+        "packing_finalized",
+        "invoiced",
+        "dispatched",
+        "received",
+        "dispute",
+      ],
+    );
+    assert.equal(receipt.events[0].payload.raw_text, raw);
+    assert.equal(receipt.events[2].payload.after, 12);
+    assert.equal(receipt.events[3].payload.product_id, "p1");
+    assert.equal(
+      receipt.events.find((event) => event.event_kind === "invoiced").payload
+        .items[0].billed,
+      8,
+    );
+    assert.equal(
+      receipt.events.find((event) => event.event_kind === "received").payload
+        .items[0].quantity,
+      6,
+    );
+    await c.db.run(
+      "UPDATE voice_receipt_events SET payload=? WHERE order_id=? AND sequence_no=2",
+      ["{}", orderId],
+    );
+    assert.equal(
+      (await S.voiceReceipt(c.db, c.retailer, orderId)).status,
+      "broken",
+    );
+    await c.db.run(
+      "UPDATE voice_receipt_events SET payload=? WHERE order_id=? AND sequence_no=2",
+      [JSON.stringify(receipt.events[1].payload), orderId],
+    );
+    assert.equal(
+      (await S.voiceReceipt(c.db, c.retailer, orderId)).status,
+      "intact",
+    );
+    await c.db.run(
+      "DELETE FROM voice_receipt_events WHERE order_id=? AND sequence_no=?",
+      [orderId, receipt.events.length],
+    );
+    assert.equal(
+      (await S.voiceReceipt(c.db, c.retailer, orderId)).status,
+      "broken",
+    );
+  } finally {
+    await c.db.close();
+  }
 });

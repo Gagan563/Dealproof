@@ -31,6 +31,19 @@ const words = {
   teen: 3,
   paanch: 5,
   das: 10,
+  dus: 10,
+  char: 4,
+  chaar: 4,
+  panch: 5,
+  chhe: 6,
+  saat: 7,
+  aath: 8,
+  nau: 9,
+  gyarah: 11,
+  barah: 12,
+  baarah: 12,
+  pandrah: 15,
+  bees: 20,
   ondhu: 1,
   ondu: 1,
   eradu: 2,
@@ -85,6 +98,8 @@ const itemSchema = z
     match_status: z.enum(["matched", "ambiguous", "unmatched"]),
     clarification_required: z.boolean(),
     clarification_question: z.string(),
+    evidence: z.array(z.string()).optional(),
+    strength_options: z.array(z.string()).optional(),
   })
   .strict();
 export const extractionSchema = z
@@ -155,7 +170,11 @@ export function fallbackExtract(text, catalog) {
     requires_review: true,
   };
   const segments = text
-    .split(/[;\n!]+|(?<!\d)[,.]|[,.](?!\d)|\band\b/gi)
+    .replace(/\b(nahi|nahin|matlab|sorry|actually),\s*/gi, "$1 ")
+    .split(/[;\n!।…]+|(?<!\d)[,.]|[,.](?!\d)|\band\b|\baur\b|[—–]/gi)
+    .flatMap((part) =>
+      part.split(/\s+(?=(?:nahi|nahin|matlab|sorry|actually)\b)/i),
+    )
     .map((s) => s.trim())
     .filter(Boolean);
   for (const segment of segments) {
@@ -177,15 +196,42 @@ export function fallbackExtract(text, catalog) {
       continue;
     }
     const correction = segment.match(
-      new RegExp("(?:make that|change (?:it|that) to)\\s+(" + num + ")", "i"),
+      new RegExp(
+        "^(?:(?:make that|change (?:it|that) to)|(?:nahi|nahin|matlab|sorry|actually)[, ]*)\\s*(" +
+          num +
+          ")\\b(?:\\s+(" +
+          unitPattern +
+          "))?(?:\\s+(?:bhejo|chahiye|instead)(?:\\s+of\\s+" +
+          num +
+          ")?)?$",
+        "i",
+      ),
     );
     if (correction) {
-      if (result.items.length)
-        result.items.at(-1).quantity = number(correction[1]);
-      else
+      const item = result.items.at(-1);
+      const corrected = number(correction[1]);
+      const correctedUnit = correction[2] && units[correction[2].toLowerCase()];
+      if (
+        !item ||
+        !item.unit ||
+        (correctedUnit && correctedUnit !== item.unit) ||
+        !Number.isSafeInteger(corrected) ||
+        corrected <= 0 ||
+        corrected > 1000000
+      ) {
         result.additional_instructions.push(
           "Unresolved correction: " + segment,
         );
+        if (item) {
+          item.quantity = null;
+          item.clarification_required = true;
+          item.clarification_question =
+            "Confirm the corrected quantity and unit.";
+        }
+      } else {
+        item.quantity = corrected;
+        item.evidence.push(segment);
+      }
       continue;
     }
     const candidates = matchingProducts(segment, catalog);
@@ -231,14 +277,23 @@ export function fallbackExtract(text, catalog) {
             ),
         )
       : [];
+    const strengths = [
+      ...new Set(
+        candidates.map((candidate) => candidate.strength).filter(Boolean),
+      ),
+    ];
+    const strengthOptions =
+      candidates.length > 1 && strengths.length > 1 ? strengths : [];
     const questions = [];
     if (!p)
       questions.push(
-        candidates.length
-          ? "Which exact catalog strength, formulation and pack size do you need?"
-          : suggestions.length
-            ? `Confirm the exact product; possible catalog names: ${[...new Set(suggestions.map((p) => p.name))].join(", ")}.`
-            : "Which exact catalog product, strength and pack size do you need?",
+        strengthOptions.length
+          ? `${candidates[0].name}: which strength, ${strengthOptions.join(" or ")}?`
+          : candidates.length
+            ? "Which exact catalog strength, formulation and pack size do you need?"
+            : suggestions.length
+              ? `Confirm the exact product; possible catalog names: ${[...new Set(suggestions.map((p) => p.name))].join(", ")}.`
+              : "Which exact catalog product, strength and pack size do you need?",
       );
     if (quantity === null)
       questions.push("Specify a positive whole order quantity with its unit.");
@@ -266,6 +321,8 @@ export function fallbackExtract(text, catalog) {
           : "unmatched",
       clarification_required: !!questions.length,
       clarification_question: questions.join(" "),
+      evidence: [segment],
+      strength_options: strengthOptions,
     };
     if (existing) {
       if (/\b(?:make|change|instead|actually)\b/i.test(segment))
@@ -296,13 +353,14 @@ export async function extract(
   catalog,
   provider = process.env.AI_PROVIDER || "fallback",
   fetcher = fetch,
+  reference,
 ) {
-  const fallback = fallbackExtract(text, catalog);
+  const fallback = reference ?? fallbackExtract(text, catalog);
   if (provider === "fallback")
     return {
       ...fallback,
       mode: "deterministic-fallback",
-      warnings: [
+      warnings: reference?.warnings ?? [
         "Fallback supports limited demonstrated phrasing. Review every line.",
       ],
     };
@@ -355,9 +413,35 @@ export async function extract(
         : data.candidates?.[0]?.content?.parts?.[0]?.text;
     const parsed = extractionSchema.parse(JSON.parse(raw));
     // Independent deterministic evidence must corroborate every item before accepting AI output.
-    if (JSON.stringify(parsed) !== JSON.stringify(fallback))
+    const procurementFields = ({
+      items,
+      delivery_preference,
+      additional_instructions,
+      requires_review,
+    }) => ({
+      items: items.map((item) => {
+        const {
+          evidence,
+          strength_options,
+          clarification_question,
+          exact_choice_required,
+          why_asked,
+          clarification_source,
+          corrections,
+          ...fields
+        } = item;
+        return fields;
+      }),
+      delivery_preference,
+      additional_instructions,
+      requires_review,
+    });
+    if (
+      JSON.stringify(procurementFields(parsed)) !==
+      JSON.stringify(procurementFields(fallback))
+    )
       throw Error("Needs independent evidence");
-    return { ...parsed, mode: provider, warnings: [] };
+    return { ...fallback, mode: provider, warnings: [] };
   } catch {
     return {
       ...fallback,
@@ -396,5 +480,121 @@ export function exceptionProposal(text, catalog) {
     unit: match?.unit ?? "",
     requires_review: true,
     transcript: text,
+  };
+}
+
+export function clarifyStrength(source, answer, catalog) {
+  const candidates = matchingProducts(source, catalog);
+  if (candidates.length < 2) return null;
+  const spoken = answer
+    .trim()
+    .match(
+      new RegExp(
+        "^(" +
+          num +
+          ")(?:\\s*(mg|mcg|ml|g))?(?:\\s+(?:wala|waala|please))?[.!।]?$",
+        "i",
+      ),
+    );
+  if (!spoken) return null;
+  const parts = spoken[1].toLowerCase().split(/[ -]+/);
+  const [hundreds, tens, ones] = parts;
+  const first = words[hundreds];
+  const suffix = number(parts.slice(2).join(" "));
+  let quantity = number(spoken[1]);
+  if (Number.isInteger(first) && first >= 1 && first <= 9) {
+    if (parts.length === 2 && words[tens] >= 20 && words[tens] % 10 === 0)
+      quantity = first * 100 + words[tens];
+    if (
+      tens === "hundred" &&
+      ones &&
+      Number.isInteger(suffix) &&
+      suffix >= 0 &&
+      suffix < 100
+    )
+      quantity = first * 100 + suffix;
+  }
+  if (!Number.isFinite(quantity)) return null;
+  const exact = candidates.filter((p) => {
+    const strength = p.strength.match(/^(\d+)\s*(mg|mcg|ml|g)$/i);
+    return (
+      strength &&
+      Number(strength[1]) === quantity &&
+      (!spoken[2] || strength[2].toLowerCase() === spoken[2].toLowerCase())
+    );
+  });
+  return exact.length === 1 ? exact[0] : null;
+}
+
+export function spokenCount(text, catalog, kind) {
+  const named = catalog.filter((product) =>
+    [product.name, ...product.aliases].some((name) => contains(text, name)),
+  );
+  const candidates = matchingProducts(text, named);
+  const product =
+    new Set(named.map((item) => item.name)).size === 1 &&
+    candidates.length === 1
+      ? candidates[0]
+      : null;
+  if (!product)
+    return {
+      product_id: null,
+      quantity: null,
+      unit: "",
+      transcript: text,
+      requires_review: true,
+    };
+  const count = "(" + num + ")\\b(?![.,]\\d)(?:\\s+(" + unitPattern + "))?";
+  const patterns =
+    kind === "packing"
+      ? [["packed", "pack(?:ed)?(?:\\s+kiye)?"]]
+      : [
+          ["received", "received|mile|mili|mila"],
+          ["missing", "missing|short|kam"],
+        ];
+  const matches = patterns.flatMap(([intent, verbs]) => {
+    const before = new RegExp(
+      "(?<![\\w.,-])" + count + "\\s+(?:" + verbs + ")\\b",
+      "gi",
+    );
+    const after = new RegExp("\\b(?:" + verbs + ")\\s+" + count, "gi");
+    const directlyBefore = [...text.matchAll(before)].filter((match) => {
+      const prefix = text.slice(0, match.index).trimEnd();
+      const isStrength = number(match[1]) === parseFloat(product.strength);
+      return (
+        !isStrength ||
+        ![product.name, ...product.aliases].some((name) =>
+          new RegExp("(?<![a-z0-9])" + esc(name) + "$", "i").test(prefix),
+        )
+      );
+    });
+    const found = directlyBefore.length
+      ? directlyBefore
+      : [...text.matchAll(after)];
+    return found.map((match) => ({ intent, match }));
+  });
+  const entry = matches.length === 1 ? matches[0] : null;
+  const negative =
+    entry &&
+    /(?:[\d.\-]|\bminus|\bnegative)$/i.test(
+      text.slice(0, entry.match.index).trim(),
+    );
+  const quantity = entry && !negative ? number(entry.match[1]) : null;
+  const unit = entry?.match[2]
+    ? units[entry.match[2].toLowerCase()]
+    : product.unit;
+  return {
+    product_id: product.id,
+    quantity:
+      Number.isSafeInteger(quantity) &&
+      quantity >= 0 &&
+      quantity <= 1000000 &&
+      unit === product.unit
+        ? quantity
+        : null,
+    unit,
+    intent: entry?.intent ?? null,
+    transcript: text,
+    requires_review: true,
   };
 }

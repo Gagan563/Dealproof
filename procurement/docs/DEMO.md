@@ -21,3 +21,34 @@ Use a freshly seeded local demonstration database. The source catalog and stock 
 9. Inspect notifications and analytics. Metrics reflect only records created in this illustrative database. For a separate partial-delivery scenario, confirm fewer received units and review the preserved dispute snapshot.
 
 Automated equivalent: `npm test` runs the full INR 4,000 / 2,760 / 1,240 scenario with isolated databases. The browser automation host was unavailable during implementation; camera hardware and live Wispr dictation must be checked manually.
+
+## Three spoken handoffs
+
+1. **Retailer:** Dictate “Dolo ke das strips bhejo… nahi, barah.” Extract the draft. It shows 12 strips with no SKU selected. Open **Transcript evidence** to see the correction.
+2. **Retailer:** Dictate “six fifty” in **Answer with a strength**, then apply the reply. The draft selects Dolo 650 mg. Read-aloud is hidden until that language’s browser voice is tested. Review, check availability, and confirm explicitly.
+3. **Packer:** With 12 strips reserved, dictate “Dolo 650, aath strips pack kiye, chaar short.” Preview the exception and apply the proposed eight to the checklist. Scan the exact batch and confirm packing. The other four are left outstanding. Finalize packing, generate the invoice, and dispatch.
+4. **Receiver:** On that dispatched order, dictate “Dolo 650, do strips missing.” Preview the spoken count, verify the exact SKU, then apply the count. The checklist shows six received out of eight packed. Review and confirm to record the discrepancy against the exact SKU.
+
+The seeded five-product walkthrough above is a separate demo with the ₹4,000 requested, ₹2,760 billed and ₹1,240 excluded figures. The three-handoff example uses different quantities and therefore different totals. All values are demo data.
+
+## Rehearse the three new features
+
+- **Reorder, Hinglish · unverified live:** First confirm an order with 10 Dolo 650 strips and an Azithral line. Say “pichli baar jaisa, par Dolo barah, Azithral hata do.” Select the prior order if asked. Show the Dolo count changing from 10 to 12 and approve the proposed Azithral removal. Review availability separately.
+- **Look-alike guard · unverified live:** Say “Dolo ke das strips bhejo.” Show **Why we asked** beside the shared Dolo variants. Answer “six fifty.” For an explicit-strength phrase such as “ten strips of Dolo 650,” confirm the exact SKU before checking availability. Admins can see the pair on **Confusable SKUs**.
+- **Voice receipt:** After the three-handoff demo, open **Voice receipt → Verify record**. Show the original 10-to-12 correction, the confirmed product, the packed and billed eight, the received six, and the recorded dispute. The chain should show **intact**.
+
+### One starter utterance per mode
+
+All phrases below are authored, unverified rehearsal inputs. No live output is implied.
+
+- **English · unverified:** “Dolo 650, ten strip”
+- **Hindi · unverified:** “डोलो ६५०, दस स्ट्रिप”
+- **Hinglish · unverified:** “Dolo 650, das strip”
+- **Kanglish · unverified:** “Dolo 650, hattu strip”
+- **Kannada · unverified:** “ಡೋಲೋ ೬೫೦, ಹತ್ತು ಸ್ಟ್ರಿಪ್”
+- **Manglish · unverified:** “Dolo 650, pathu strip”
+- **Malayalam · unverified:** “ഡോളോ ൬൫൦, പത്ത് സ്ട്രിപ്പ്”
+- **Tamil · unverified:** “டோலோ ௬௫௦, பத்து ஸ்ட்ரிப்”
+- **Tanglish · unverified:** “Dolo 650, pathu strip”
+- **Telugu · unverified:** “డోలో ౬౫౦, పది స్ట్రిప్”
+- **Tenglish · unverified:** “Dolo 650, padi strip”

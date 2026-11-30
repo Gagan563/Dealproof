@@ -1,10 +1,12 @@
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 import mysql from "mysql2/promise";
-const schema = readFileSync(
-  new URL("../migrations/001_initial.sql", import.meta.url),
-  "utf8",
-);
+const migrations = new URL("../migrations/", import.meta.url);
+const schema = readdirSync(migrations)
+  .filter((file) => file.endsWith(".sql"))
+  .sort()
+  .map((file) => readFileSync(new URL(file, migrations), "utf8"))
+  .join("\n");
 export async function database(
   url = process.env.DATABASE_URL || "sqlite:dealproof-procurement.db",
 ) {

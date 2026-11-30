@@ -1,0 +1,713 @@
+{
+  "id": "tenglish",
+  "displayName": "Tenglish",
+  "scriptsHandled": [
+    "Telugu",
+    "Latin"
+  ],
+  "wisprSetting": "Telugu",
+  "wisprSettingVerified": false,
+  "fixtureCount": 16,
+  "authored": true,
+  "nativeSpeakerVerified": false,
+  "readAloudTested": false,
+  "numberWords": {
+    "0": [
+      "sunna",
+      "zero",
+      "సున్నా"
+    ],
+    "1": [
+      "okati",
+      "one",
+      "ఒకటి"
+    ],
+    "2": [
+      "rendu",
+      "two",
+      "రెండు"
+    ],
+    "3": [
+      "moodu",
+      "three",
+      "మూడు"
+    ],
+    "4": [
+      "four",
+      "naalugu",
+      "నాలుగు"
+    ],
+    "5": [
+      "aidu",
+      "five",
+      "ఐదు"
+    ],
+    "6": [
+      "aaru",
+      "six",
+      "ఆరు"
+    ],
+    "7": [
+      "edu",
+      "seven",
+      "ఏడు"
+    ],
+    "8": [
+      "eight",
+      "enimidi",
+      "ఎనిమిది"
+    ],
+    "9": [
+      "nine",
+      "tommidi",
+      "తొమ్మిది"
+    ],
+    "10": [
+      "padi",
+      "ten",
+      "పది"
+    ],
+    "11": [
+      "eleven",
+      "padakondu",
+      "పదకొండు"
+    ],
+    "12": [
+      "dajanu",
+      "dozen",
+      "pannendu",
+      "twelve",
+      "డజను",
+      "పన్నెండు",
+      "one dozen"
+    ],
+    "13": [
+      "padamoodu",
+      "thirteen",
+      "పదమూడు"
+    ],
+    "14": [
+      "fourteen",
+      "padnaalugu",
+      "పద్నాలుగు"
+    ],
+    "15": [
+      "fifteen",
+      "padihenu",
+      "పదిహేను"
+    ],
+    "16": [
+      "padahaaru",
+      "sixteen",
+      "పదహారు"
+    ],
+    "17": [
+      "padihedu",
+      "seventeen",
+      "పదిహేడు"
+    ],
+    "18": [
+      "eighteen",
+      "paddenimidi",
+      "పద్దెనిమిది"
+    ],
+    "19": [
+      "nineteen",
+      "pantommidi",
+      "పంతొమ్మిది"
+    ],
+    "20": [
+      "iravai",
+      "twenty",
+      "ఇరవై"
+    ],
+    "21": [
+      "iravai okati",
+      "twenty one",
+      "twenty-one",
+      "ఇరవై ఒకటి"
+    ],
+    "22": [
+      "iravai rendu",
+      "twenty two",
+      "twenty-two",
+      "ఇరవై రెండు"
+    ],
+    "23": [
+      "iravai moodu",
+      "twenty three",
+      "twenty-three",
+      "ఇరవై మూడు"
+    ],
+    "24": [
+      "iravai naalugu",
+      "twenty four",
+      "twenty-four",
+      "ఇరవై నాలుగు"
+    ],
+    "25": [
+      "iravai aidu",
+      "twenty five",
+      "twenty-five",
+      "ఇరవై ఐదు"
+    ],
+    "26": [
+      "iravai aaru",
+      "twenty six",
+      "twenty-six",
+      "ఇరవై ఆరు"
+    ],
+    "27": [
+      "iravai edu",
+      "twenty seven",
+      "twenty-seven",
+      "ఇరవై ఏడు"
+    ],
+    "28": [
+      "iravai enimidi",
+      "twenty eight",
+      "twenty-eight",
+      "ఇరవై ఎనిమిది"
+    ],
+    "29": [
+      "iravai tommidi",
+      "twenty nine",
+      "twenty-nine",
+      "ఇరవై తొమ్మిది"
+    ],
+    "30": [
+      "muppai",
+      "thirty",
+      "ముప్పై"
+    ],
+    "31": [
+      "muppai okati",
+      "thirty one",
+      "thirty-one",
+      "ముప్పై ఒకటి"
+    ],
+    "32": [
+      "muppai rendu",
+      "thirty two",
+      "thirty-two",
+      "ముప్పై రెండు"
+    ],
+    "33": [
+      "muppai moodu",
+      "thirty three",
+      "thirty-three",
+      "ముప్పై మూడు"
+    ],
+    "34": [
+      "muppai naalugu",
+      "thirty four",
+      "thirty-four",
+      "ముప్పై నాలుగు"
+    ],
+    "35": [
+      "muppai aidu",
+      "thirty five",
+      "thirty-five",
+      "ముప్పై ఐదు"
+    ],
+    "36": [
+      "muppai aaru",
+      "thirty six",
+      "thirty-six",
+      "ముప్పై ఆరు"
+    ],
+    "37": [
+      "muppai edu",
+      "thirty seven",
+      "thirty-seven",
+      "ముప్పై ఏడు"
+    ],
+    "38": [
+      "muppai enimidi",
+      "thirty eight",
+      "thirty-eight",
+      "ముప్పై ఎనిమిది"
+    ],
+    "39": [
+      "muppai tommidi",
+      "thirty nine",
+      "thirty-nine",
+      "ముప్పై తొమ్మిది"
+    ],
+    "40": [
+      "forty",
+      "nalabhai",
+      "నలభై"
+    ],
+    "41": [
+      "forty one",
+      "forty-one",
+      "nalabhai okati",
+      "నలభై ఒకటి"
+    ],
+    "42": [
+      "forty two",
+      "forty-two",
+      "nalabhai rendu",
+      "నలభై రెండు"
+    ],
+    "43": [
+      "forty three",
+      "forty-three",
+      "nalabhai moodu",
+      "నలభై మూడు"
+    ],
+    "44": [
+      "forty four",
+      "forty-four",
+      "nalabhai naalugu",
+      "నలభై నాలుగు"
+    ],
+    "45": [
+      "forty five",
+      "forty-five",
+      "nalabhai aidu",
+      "నలభై ఐదు"
+    ],
+    "46": [
+      "forty six",
+      "forty-six",
+      "nalabhai aaru",
+      "నలభై ఆరు"
+    ],
+    "47": [
+      "forty seven",
+      "forty-seven",
+      "nalabhai edu",
+      "నలభై ఏడు"
+    ],
+    "48": [
+      "forty eight",
+      "forty-eight",
+      "nalabhai enimidi",
+      "నలభై ఎనిమిది"
+    ],
+    "49": [
+      "forty nine",
+      "forty-nine",
+      "nalabhai tommidi",
+      "నలభై తొమ్మిది"
+    ],
+    "50": [
+      "fifty",
+      "yaabhai",
+      "యాభై"
+    ],
+    "51": [
+      "fifty one",
+      "fifty-one",
+      "yaabhai okati",
+      "యాభై ఒకటి"
+    ],
+    "52": [
+      "fifty two",
+      "fifty-two",
+      "yaabhai rendu",
+      "యాభై రెండు"
+    ],
+    "53": [
+      "fifty three",
+      "fifty-three",
+      "yaabhai moodu",
+      "యాభై మూడు"
+    ],
+    "54": [
+      "fifty four",
+      "fifty-four",
+      "yaabhai naalugu",
+      "యాభై నాలుగు"
+    ],
+    "55": [
+      "fifty five",
+      "fifty-five",
+      "yaabhai aidu",
+      "యాభై ఐదు"
+    ],
+    "56": [
+      "fifty six",
+      "fifty-six",
+      "yaabhai aaru",
+      "యాభై ఆరు"
+    ],
+    "57": [
+      "fifty seven",
+      "fifty-seven",
+      "yaabhai edu",
+      "యాభై ఏడు"
+    ],
+    "58": [
+      "fifty eight",
+      "fifty-eight",
+      "yaabhai enimidi",
+      "యాభై ఎనిమిది"
+    ],
+    "59": [
+      "fifty nine",
+      "fifty-nine",
+      "yaabhai tommidi",
+      "యాభై తొమ్మిది"
+    ],
+    "60": [
+      "aravai",
+      "sixty",
+      "అరవై"
+    ],
+    "61": [
+      "aravai okati",
+      "sixty one",
+      "sixty-one",
+      "అరవై ఒకటి"
+    ],
+    "62": [
+      "aravai rendu",
+      "sixty two",
+      "sixty-two",
+      "అరవై రెండు"
+    ],
+    "63": [
+      "aravai moodu",
+      "sixty three",
+      "sixty-three",
+      "అరవై మూడు"
+    ],
+    "64": [
+      "aravai naalugu",
+      "sixty four",
+      "sixty-four",
+      "అరవై నాలుగు"
+    ],
+    "65": [
+      "aravai aidu",
+      "sixty five",
+      "sixty-five",
+      "అరవై ఐదు"
+    ],
+    "66": [
+      "aravai aaru",
+      "sixty six",
+      "sixty-six",
+      "అరవై ఆరు"
+    ],
+    "67": [
+      "aravai edu",
+      "sixty seven",
+      "sixty-seven",
+      "అరవై ఏడు"
+    ],
+    "68": [
+      "aravai enimidi",
+      "sixty eight",
+      "sixty-eight",
+      "అరవై ఎనిమిది"
+    ],
+    "69": [
+      "aravai tommidi",
+      "sixty nine",
+      "sixty-nine",
+      "అరవై తొమ్మిది"
+    ],
+    "70": [
+      "debbai",
+      "seventy",
+      "డెబ్బై"
+    ],
+    "71": [
+      "debbai okati",
+      "seventy one",
+      "seventy-one",
+      "డెబ్బై ఒకటి"
+    ],
+    "72": [
+      "debbai rendu",
+      "seventy two",
+      "seventy-two",
+      "డెబ్బై రెండు"
+    ],
+    "73": [
+      "debbai moodu",
+      "seventy three",
+      "seventy-three",
+      "డెబ్బై మూడు"
+    ],
+    "74": [
+      "debbai naalugu",
+      "seventy four",
+      "seventy-four",
+      "డెబ్బై నాలుగు"
+    ],
+    "75": [
+      "debbai aidu",
+      "seventy five",
+      "seventy-five",
+      "డెబ్బై ఐదు"
+    ],
+    "76": [
+      "debbai aaru",
+      "seventy six",
+      "seventy-six",
+      "డెబ్బై ఆరు"
+    ],
+    "77": [
+      "debbai edu",
+      "seventy seven",
+      "seventy-seven",
+      "డెబ్బై ఏడు"
+    ],
+    "78": [
+      "debbai enimidi",
+      "seventy eight",
+      "seventy-eight",
+      "డెబ్బై ఎనిమిది"
+    ],
+    "79": [
+      "debbai tommidi",
+      "seventy nine",
+      "seventy-nine",
+      "డెబ్బై తొమ్మిది"
+    ],
+    "80": [
+      "eighty",
+      "enabhai",
+      "ఎనభై"
+    ],
+    "81": [
+      "eighty one",
+      "eighty-one",
+      "enabhai okati",
+      "ఎనభై ఒకటి"
+    ],
+    "82": [
+      "eighty two",
+      "eighty-two",
+      "enabhai rendu",
+      "ఎనభై రెండు"
+    ],
+    "83": [
+      "eighty three",
+      "eighty-three",
+      "enabhai moodu",
+      "ఎనభై మూడు"
+    ],
+    "84": [
+      "eighty four",
+      "eighty-four",
+      "enabhai naalugu",
+      "ఎనభై నాలుగు"
+    ],
+    "85": [
+      "eighty five",
+      "eighty-five",
+      "enabhai aidu",
+      "ఎనభై ఐదు"
+    ],
+    "86": [
+      "eighty six",
+      "eighty-six",
+      "enabhai aaru",
+      "ఎనభై ఆరు"
+    ],
+    "87": [
+      "eighty seven",
+      "eighty-seven",
+      "enabhai edu",
+      "ఎనభై ఏడు"
+    ],
+    "88": [
+      "eighty eight",
+      "eighty-eight",
+      "enabhai enimidi",
+      "ఎనభై ఎనిమిది"
+    ],
+    "89": [
+      "eighty nine",
+      "eighty-nine",
+      "enabhai tommidi",
+      "ఎనభై తొమ్మిది"
+    ],
+    "90": [
+      "ninety",
+      "tombhai",
+      "తొంభై"
+    ],
+    "91": [
+      "ninety one",
+      "ninety-one",
+      "tombhai okati",
+      "తొంభై ఒకటి"
+    ],
+    "92": [
+      "ninety two",
+      "ninety-two",
+      "tombhai rendu",
+      "తొంభై రెండు"
+    ],
+    "93": [
+      "ninety three",
+      "ninety-three",
+      "tombhai moodu",
+      "తొంభై మూడు"
+    ],
+    "94": [
+      "ninety four",
+      "ninety-four",
+      "tombhai naalugu",
+      "తొంభై నాలుగు"
+    ],
+    "95": [
+      "ninety five",
+      "ninety-five",
+      "tombhai aidu",
+      "తొంభై ఐదు"
+    ],
+    "96": [
+      "ninety six",
+      "ninety-six",
+      "tombhai aaru",
+      "తొంభై ఆరు"
+    ],
+    "97": [
+      "ninety seven",
+      "ninety-seven",
+      "tombhai edu",
+      "తొంభై ఏడు"
+    ],
+    "98": [
+      "ninety eight",
+      "ninety-eight",
+      "tombhai enimidi",
+      "తొంభై ఎనిమిది"
+    ],
+    "99": [
+      "ninety nine",
+      "ninety-nine",
+      "tombhai tommidi",
+      "తొంభై తొమ్మిది"
+    ],
+    "100": [
+      "hundred",
+      "one hundred",
+      "vanda",
+      "వంద"
+    ]
+  },
+  "units": {
+    "strip": "strip",
+    "strips": "strip",
+    "bottle": "bottle",
+    "bottles": "bottle",
+    "box": "box",
+    "boxes": "box",
+    "tablet": "tablet",
+    "tablets": "tablet",
+    "unit": "unit",
+    "units": "unit",
+    "piece": "unit",
+    "pieces": "unit",
+    "స్ట్రిప్": "strip",
+    "స్ట్రిప్స్": "strip",
+    "బాటిల్": "bottle",
+    "సీసా": "bottle",
+    "seesa": "bottle",
+    "బాక్స్": "box",
+    "పెట్టె": "box",
+    "pette": "box",
+    "మాత్ర": "tablet",
+    "maatra": "tablet"
+  },
+  "corrections": [
+    "actually",
+    "sorry",
+    "make that",
+    "change it to",
+    "change that to",
+    "no wait",
+    "kaadu",
+    "కాదు"
+  ],
+  "cancel": [
+    "remove",
+    "cancel",
+    "delete",
+    "do not include",
+    "vaddu",
+    "వద్దు",
+    "teeseyandi",
+    "తీసేయండి"
+  ],
+  "shortage": [
+    "short",
+    "missing",
+    "less",
+    "takkuva",
+    "తక్కువ"
+  ],
+  "didNotArrive": [
+    "did not arrive",
+    "didn't arrive",
+    "raaledu",
+    "రాలేదు"
+  ],
+  "packing": [
+    "packed",
+    "pack",
+    "pack kiye",
+    "pack chesanu",
+    "ప్యాక్ చేశాను"
+  ],
+  "receiving": [
+    "received",
+    "vachayi",
+    "వచ్చాయి",
+    "andayi",
+    "అందాయి"
+  ],
+  "reorder": [
+    "same as last time",
+    "same as last order",
+    "usual",
+    "poyina sari laage",
+    "పోయిన సారి లాగే"
+  ],
+  "conjunctions": [
+    "and",
+    "mariyu",
+    "మరియు"
+  ],
+  "strengthSpeech": {
+    "six fifty": 650,
+    "six hundred fifty": 650,
+    "five hundred": 500,
+    "aidu vandalu": 500,
+    "ఐదు వందలు": 500,
+    "ఆరు వందల యాభై": 650,
+    "aaru vandala yaabhai": 650
+  },
+  "strengthUnits": {
+    "mg": "mg",
+    "milligram": "mg",
+    "milligrams": "mg",
+    "ml": "ml",
+    "millilitre": "ml",
+    "millilitres": "ml",
+    "g": "g",
+    "gram": "g",
+    "grams": "g",
+    "mcg": "mcg",
+    "microgram": "mcg",
+    "micrograms": "mcg",
+    "ఎంజీ": "mg",
+    "మిల్లీగ్రాము": "mg",
+    "ఎంఎల్": "ml"
+  },
+  "negativeWords": [
+    "minus",
+    "negative",
+    "మైనస్",
+    "రుణ"
+  ]
+}

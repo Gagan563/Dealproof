@@ -1,0 +1,713 @@
+{
+  "id": "ml",
+  "displayName": "Malayalam",
+  "scriptsHandled": [
+    "Malayalam",
+    "Latin"
+  ],
+  "wisprSetting": "Malayalam",
+  "wisprSettingVerified": false,
+  "fixtureCount": 16,
+  "authored": true,
+  "nativeSpeakerVerified": false,
+  "readAloudTested": false,
+  "numberWords": {
+    "0": [
+      "poojyam",
+      "zero",
+      "പൂജ്യം"
+    ],
+    "1": [
+      "one",
+      "onnu",
+      "ഒന്ന്"
+    ],
+    "2": [
+      "randu",
+      "two",
+      "രണ്ട്"
+    ],
+    "3": [
+      "moonnu",
+      "three",
+      "മൂന്ന്"
+    ],
+    "4": [
+      "four",
+      "naalu",
+      "നാല്"
+    ],
+    "5": [
+      "anchu",
+      "five",
+      "അഞ്ച്"
+    ],
+    "6": [
+      "aaru",
+      "six",
+      "ആറ്"
+    ],
+    "7": [
+      "ezhu",
+      "seven",
+      "ഏഴ്"
+    ],
+    "8": [
+      "eight",
+      "ettu",
+      "എട്ട്"
+    ],
+    "9": [
+      "nine",
+      "onpathu",
+      "ഒമ്പത്"
+    ],
+    "10": [
+      "pathu",
+      "ten",
+      "പത്ത്"
+    ],
+    "11": [
+      "eleven",
+      "pathinonnu",
+      "പതിനൊന്ന്"
+    ],
+    "12": [
+      "dasan",
+      "dozen",
+      "panthrandu",
+      "twelve",
+      "ഡസൻ",
+      "പന്ത്രണ്ട്",
+      "one dozen"
+    ],
+    "13": [
+      "pathimoonnu",
+      "thirteen",
+      "പതിമൂന്ന്"
+    ],
+    "14": [
+      "fourteen",
+      "pathinaalu",
+      "പതിനാല്"
+    ],
+    "15": [
+      "fifteen",
+      "pathinanchu",
+      "പതിനഞ്ച്"
+    ],
+    "16": [
+      "pathinaaru",
+      "sixteen",
+      "പതിനാറ്"
+    ],
+    "17": [
+      "pathinezhu",
+      "seventeen",
+      "പതിനേഴ്"
+    ],
+    "18": [
+      "eighteen",
+      "pathinettu",
+      "പതിനെട്ട്"
+    ],
+    "19": [
+      "nineteen",
+      "pathonpathu",
+      "പത്തൊമ്പത്"
+    ],
+    "20": [
+      "irupathu",
+      "twenty",
+      "ഇരുപത്"
+    ],
+    "21": [
+      "irupathi onnu",
+      "twenty one",
+      "twenty-one",
+      "ഇരുപത്തിയൊന്ന്"
+    ],
+    "22": [
+      "irupathi randu",
+      "twenty two",
+      "twenty-two",
+      "ഇരുപത്തിരണ്ട്"
+    ],
+    "23": [
+      "irupathi moonnu",
+      "twenty three",
+      "twenty-three",
+      "ഇരുപത്തിമൂന്ന്"
+    ],
+    "24": [
+      "irupathi naalu",
+      "twenty four",
+      "twenty-four",
+      "ഇരുപത്തിനാല്"
+    ],
+    "25": [
+      "irupathi anchu",
+      "twenty five",
+      "twenty-five",
+      "ഇരുപത്തിയഞ്ച്"
+    ],
+    "26": [
+      "irupathi aaru",
+      "twenty six",
+      "twenty-six",
+      "ഇരുപത്തിയാറ്"
+    ],
+    "27": [
+      "irupathi ezhu",
+      "twenty seven",
+      "twenty-seven",
+      "ഇരുപത്തിയേഴ്"
+    ],
+    "28": [
+      "irupathi ettu",
+      "twenty eight",
+      "twenty-eight",
+      "ഇരുപത്തിയെട്ട്"
+    ],
+    "29": [
+      "irupathi onpathu",
+      "twenty nine",
+      "twenty-nine",
+      "ഇരുപത്തിയൊമ്പത്"
+    ],
+    "30": [
+      "muppathu",
+      "thirty",
+      "മുപ്പത്"
+    ],
+    "31": [
+      "muppathi onnu",
+      "thirty one",
+      "thirty-one",
+      "മുപ്പത്തിയൊന്ന്"
+    ],
+    "32": [
+      "muppathi randu",
+      "thirty two",
+      "thirty-two",
+      "മുപ്പത്തിരണ്ട്"
+    ],
+    "33": [
+      "muppathi moonnu",
+      "thirty three",
+      "thirty-three",
+      "മുപ്പത്തിമൂന്ന്"
+    ],
+    "34": [
+      "muppathi naalu",
+      "thirty four",
+      "thirty-four",
+      "മുപ്പത്തിനാല്"
+    ],
+    "35": [
+      "muppathi anchu",
+      "thirty five",
+      "thirty-five",
+      "മുപ്പത്തിയഞ്ച്"
+    ],
+    "36": [
+      "muppathi aaru",
+      "thirty six",
+      "thirty-six",
+      "മുപ്പത്തിയാറ്"
+    ],
+    "37": [
+      "muppathi ezhu",
+      "thirty seven",
+      "thirty-seven",
+      "മുപ്പത്തിയേഴ്"
+    ],
+    "38": [
+      "muppathi ettu",
+      "thirty eight",
+      "thirty-eight",
+      "മുപ്പത്തിയെട്ട്"
+    ],
+    "39": [
+      "muppathi onpathu",
+      "thirty nine",
+      "thirty-nine",
+      "മുപ്പത്തിയൊമ്പത്"
+    ],
+    "40": [
+      "forty",
+      "nalpathu",
+      "നാൽപ്പത്"
+    ],
+    "41": [
+      "forty one",
+      "forty-one",
+      "nalpathi onnu",
+      "നാൽപ്പത്തിയൊന്ന്"
+    ],
+    "42": [
+      "forty two",
+      "forty-two",
+      "nalpathi randu",
+      "നാൽപ്പത്തിരണ്ട്"
+    ],
+    "43": [
+      "forty three",
+      "forty-three",
+      "nalpathi moonnu",
+      "നാൽപ്പത്തിമൂന്ന്"
+    ],
+    "44": [
+      "forty four",
+      "forty-four",
+      "nalpathi naalu",
+      "നാൽപ്പത്തിനാല്"
+    ],
+    "45": [
+      "forty five",
+      "forty-five",
+      "nalpathi anchu",
+      "നാൽപ്പത്തിയഞ്ച്"
+    ],
+    "46": [
+      "forty six",
+      "forty-six",
+      "nalpathi aaru",
+      "നാൽപ്പത്തിയാറ്"
+    ],
+    "47": [
+      "forty seven",
+      "forty-seven",
+      "nalpathi ezhu",
+      "നാൽപ്പത്തിയേഴ്"
+    ],
+    "48": [
+      "forty eight",
+      "forty-eight",
+      "nalpathi ettu",
+      "നാൽപ്പത്തിയെട്ട്"
+    ],
+    "49": [
+      "forty nine",
+      "forty-nine",
+      "nalpathi onpathu",
+      "നാൽപ്പത്തിയൊമ്പത്"
+    ],
+    "50": [
+      "ambathu",
+      "fifty",
+      "അമ്പത്"
+    ],
+    "51": [
+      "ambathi onnu",
+      "fifty one",
+      "fifty-one",
+      "അമ്പത്തിയൊന്ന്"
+    ],
+    "52": [
+      "ambathi randu",
+      "fifty two",
+      "fifty-two",
+      "അമ്പത്തിരണ്ട്"
+    ],
+    "53": [
+      "ambathi moonnu",
+      "fifty three",
+      "fifty-three",
+      "അമ്പത്തിമൂന്ന്"
+    ],
+    "54": [
+      "ambathi naalu",
+      "fifty four",
+      "fifty-four",
+      "അമ്പത്തിനാല്"
+    ],
+    "55": [
+      "ambathi anchu",
+      "fifty five",
+      "fifty-five",
+      "അമ്പത്തിയഞ്ച്"
+    ],
+    "56": [
+      "ambathi aaru",
+      "fifty six",
+      "fifty-six",
+      "അമ്പത്തിയാറ്"
+    ],
+    "57": [
+      "ambathi ezhu",
+      "fifty seven",
+      "fifty-seven",
+      "അമ്പത്തിയേഴ്"
+    ],
+    "58": [
+      "ambathi ettu",
+      "fifty eight",
+      "fifty-eight",
+      "അമ്പത്തിയെട്ട്"
+    ],
+    "59": [
+      "ambathi onpathu",
+      "fifty nine",
+      "fifty-nine",
+      "അമ്പത്തിയൊമ്പത്"
+    ],
+    "60": [
+      "arupathu",
+      "sixty",
+      "അറുപത്"
+    ],
+    "61": [
+      "arupathi onnu",
+      "sixty one",
+      "sixty-one",
+      "അറുപത്തിയൊന്ന്"
+    ],
+    "62": [
+      "arupathi randu",
+      "sixty two",
+      "sixty-two",
+      "അറുപത്തിരണ്ട്"
+    ],
+    "63": [
+      "arupathi moonnu",
+      "sixty three",
+      "sixty-three",
+      "അറുപത്തിമൂന്ന്"
+    ],
+    "64": [
+      "arupathi naalu",
+      "sixty four",
+      "sixty-four",
+      "അറുപത്തിനാല്"
+    ],
+    "65": [
+      "arupathi anchu",
+      "sixty five",
+      "sixty-five",
+      "അറുപത്തിയഞ്ച്"
+    ],
+    "66": [
+      "arupathi aaru",
+      "sixty six",
+      "sixty-six",
+      "അറുപത്തിയാറ്"
+    ],
+    "67": [
+      "arupathi ezhu",
+      "sixty seven",
+      "sixty-seven",
+      "അറുപത്തിയേഴ്"
+    ],
+    "68": [
+      "arupathi ettu",
+      "sixty eight",
+      "sixty-eight",
+      "അറുപത്തിയെട്ട്"
+    ],
+    "69": [
+      "arupathi onpathu",
+      "sixty nine",
+      "sixty-nine",
+      "അറുപത്തിയൊമ്പത്"
+    ],
+    "70": [
+      "ezhupathu",
+      "seventy",
+      "എഴുപത്"
+    ],
+    "71": [
+      "ezhupathi onnu",
+      "seventy one",
+      "seventy-one",
+      "എഴുപത്തിയൊന്ന്"
+    ],
+    "72": [
+      "ezhupathi randu",
+      "seventy two",
+      "seventy-two",
+      "എഴുപത്തിരണ്ട്"
+    ],
+    "73": [
+      "ezhupathi moonnu",
+      "seventy three",
+      "seventy-three",
+      "എഴുപത്തിമൂന്ന്"
+    ],
+    "74": [
+      "ezhupathi naalu",
+      "seventy four",
+      "seventy-four",
+      "എഴുപത്തിനാല്"
+    ],
+    "75": [
+      "ezhupathi anchu",
+      "seventy five",
+      "seventy-five",
+      "എഴുപത്തിയഞ്ച്"
+    ],
+    "76": [
+      "ezhupathi aaru",
+      "seventy six",
+      "seventy-six",
+      "എഴുപത്തിയാറ്"
+    ],
+    "77": [
+      "ezhupathi ezhu",
+      "seventy seven",
+      "seventy-seven",
+      "എഴുപത്തിയേഴ്"
+    ],
+    "78": [
+      "ezhupathi ettu",
+      "seventy eight",
+      "seventy-eight",
+      "എഴുപത്തിയെട്ട്"
+    ],
+    "79": [
+      "ezhupathi onpathu",
+      "seventy nine",
+      "seventy-nine",
+      "എഴുപത്തിയൊമ്പത്"
+    ],
+    "80": [
+      "eighty",
+      "enpathu",
+      "എൺപത്"
+    ],
+    "81": [
+      "eighty one",
+      "eighty-one",
+      "enpathi onnu",
+      "എൺപത്തിയൊന്ന്"
+    ],
+    "82": [
+      "eighty two",
+      "eighty-two",
+      "enpathi randu",
+      "എൺപത്തിരണ്ട്"
+    ],
+    "83": [
+      "eighty three",
+      "eighty-three",
+      "enpathi moonnu",
+      "എൺപത്തിമൂന്ന്"
+    ],
+    "84": [
+      "eighty four",
+      "eighty-four",
+      "enpathi naalu",
+      "എൺപത്തിനാല്"
+    ],
+    "85": [
+      "eighty five",
+      "eighty-five",
+      "enpathi anchu",
+      "എൺപത്തിയഞ്ച്"
+    ],
+    "86": [
+      "eighty six",
+      "eighty-six",
+      "enpathi aaru",
+      "എൺപത്തിയാറ്"
+    ],
+    "87": [
+      "eighty seven",
+      "eighty-seven",
+      "enpathi ezhu",
+      "എൺപത്തിയേഴ്"
+    ],
+    "88": [
+      "eighty eight",
+      "eighty-eight",
+      "enpathi ettu",
+      "എൺപത്തിയെട്ട്"
+    ],
+    "89": [
+      "eighty nine",
+      "eighty-nine",
+      "enpathi onpathu",
+      "എൺപത്തിയൊമ്പത്"
+    ],
+    "90": [
+      "ninety",
+      "thonnooru",
+      "തൊണ്ണൂറ്"
+    ],
+    "91": [
+      "ninety one",
+      "ninety-one",
+      "thonnootti onnu",
+      "തൊണ്ണൂറ്റിഒന്ന്"
+    ],
+    "92": [
+      "ninety two",
+      "ninety-two",
+      "thonnootti randu",
+      "തൊണ്ണൂറ്റിരണ്ട്"
+    ],
+    "93": [
+      "ninety three",
+      "ninety-three",
+      "thonnootti moonnu",
+      "തൊണ്ണൂറ്റിമൂന്ന്"
+    ],
+    "94": [
+      "ninety four",
+      "ninety-four",
+      "thonnootti naalu",
+      "തൊണ്ണൂറ്റിനാല്"
+    ],
+    "95": [
+      "ninety five",
+      "ninety-five",
+      "thonnootti anchu",
+      "തൊണ്ണൂറ്റിഅഞ്ച്"
+    ],
+    "96": [
+      "ninety six",
+      "ninety-six",
+      "thonnootti aaru",
+      "തൊണ്ണൂറ്റിആറ്"
+    ],
+    "97": [
+      "ninety seven",
+      "ninety-seven",
+      "thonnootti ezhu",
+      "തൊണ്ണൂറ്റിഏഴ്"
+    ],
+    "98": [
+      "ninety eight",
+      "ninety-eight",
+      "thonnootti ettu",
+      "തൊണ്ണൂറ്റിഎട്ട്"
+    ],
+    "99": [
+      "ninety nine",
+      "ninety-nine",
+      "thonnootti onpathu",
+      "തൊണ്ണൂറ്റിഒമ്പത്"
+    ],
+    "100": [
+      "hundred",
+      "nooru",
+      "one hundred",
+      "നൂറ്"
+    ]
+  },
+  "units": {
+    "strip": "strip",
+    "strips": "strip",
+    "bottle": "bottle",
+    "bottles": "bottle",
+    "box": "box",
+    "boxes": "box",
+    "tablet": "tablet",
+    "tablets": "tablet",
+    "unit": "unit",
+    "units": "unit",
+    "piece": "unit",
+    "pieces": "unit",
+    "സ്ട്രിപ്പ്": "strip",
+    "സ്ട്രിപ്പുകൾ": "strip",
+    "ബോട്ടിൽ": "bottle",
+    "കുപ്പി": "bottle",
+    "kuppi": "bottle",
+    "ബോക്സ്": "box",
+    "പെട്ടി": "box",
+    "petti": "box",
+    "ഗുളിക": "tablet",
+    "gulika": "tablet"
+  },
+  "corrections": [
+    "actually",
+    "sorry",
+    "make that",
+    "change it to",
+    "change that to",
+    "no wait",
+    "alla",
+    "അല്ല"
+  ],
+  "cancel": [
+    "remove",
+    "cancel",
+    "delete",
+    "do not include",
+    "venda",
+    "വേണ്ട",
+    "ozhivakku",
+    "ഒഴിവാക്കൂ"
+  ],
+  "shortage": [
+    "short",
+    "missing",
+    "less",
+    "kuravu",
+    "കുറവ്"
+  ],
+  "didNotArrive": [
+    "did not arrive",
+    "didn't arrive",
+    "vannilla",
+    "വന്നില്ല",
+    "kittiyilla",
+    "കിട്ടിയില്ല"
+  ],
+  "packing": [
+    "packed",
+    "pack",
+    "pack kiye",
+    "pack cheythu",
+    "പാക്ക് ചെയ്തു"
+  ],
+  "receiving": [
+    "received",
+    "kitti",
+    "കിട്ടി"
+  ],
+  "reorder": [
+    "same as last time",
+    "same as last order",
+    "usual",
+    "kazhinja thavana pole",
+    "കഴിഞ്ഞ തവണ പോലെ"
+  ],
+  "conjunctions": [
+    "and",
+    "oppam",
+    "ഒപ്പം"
+  ],
+  "strengthSpeech": {
+    "six fifty": 650,
+    "six hundred fifty": 650,
+    "five hundred": 500,
+    "anchu nooru": 500,
+    "അഞ്ഞൂറ്": 500,
+    "അറുനൂറ്റി അമ്പത്": 650,
+    "arunooti ambathu": 650
+  },
+  "strengthUnits": {
+    "mg": "mg",
+    "milligram": "mg",
+    "milligrams": "mg",
+    "ml": "ml",
+    "millilitre": "ml",
+    "millilitres": "ml",
+    "g": "g",
+    "gram": "g",
+    "grams": "g",
+    "mcg": "mcg",
+    "microgram": "mcg",
+    "micrograms": "mcg",
+    "എംജി": "mg",
+    "മില്ലിഗ്രാം": "mg",
+    "എംഎൽ": "ml"
+  },
+  "negativeWords": [
+    "minus",
+    "negative",
+    "മൈനസ്",
+    "minus"
+  ]
+}

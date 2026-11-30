@@ -14,6 +14,68 @@ const short = (id) =>
     ? "DP-" + id.slice(3, 11).toUpperCase()
     : id?.slice(0, 8);
 const date = (v) => new Date(v).toLocaleString("en-IN");
+function StrengthAnswer({ voiceConfig, busy, onAnswer }) {
+  const [answer, setAnswer] = useState("");
+  return (
+    <div>
+      <VoiceField
+        {...voiceConfig}
+        label="Answer with a strength"
+        value={answer}
+        onChange={setAnswer}
+        rows={1}
+        maxLength={150}
+        placeholder="650 mg"
+      />
+      <button
+        type="button"
+        className="secondary"
+        disabled={busy || !answer.trim()}
+        onClick={() => onAnswer(answer)}
+      >
+        Apply strength answer
+      </button>
+    </div>
+  );
+}
+
+function LanguageMode({ packs, value, onChange, disabled }) {
+  const pack = packs.find((entry) => entry.id === value);
+  return (
+    <div>
+      <label>
+        Transcript language mode
+        <select
+          value={value}
+          disabled={disabled || !packs.length}
+          onChange={(event) => onChange(event.target.value)}
+        >
+          {packs.length ? (
+            packs.map((entry) => (
+              <option key={entry.id} value={entry.id}>
+                {entry.displayName} · {entry.readiness} · {entry.fixtureCount}{" "}
+                fixtures
+              </option>
+            ))
+          ) : (
+            <option value={value}>Loading language modes…</option>
+          )}
+        </select>
+      </label>
+      {pack && (
+        <p className="voice-help">
+          <small className="badge">
+            {pack.readiness} · {pack.fixtureCount} authored fixtures
+          </small>{" "}
+          In Wispr Flow, manually select <strong>{pack.wisprSetting}</strong>.
+          {!pack.wisprSettingVerified &&
+            " This setting has not been verified in a live dictation."}
+        </p>
+      )}
+    </div>
+  );
+}
+
 function App() {
   const [session, setSession] = useState(() => {
     try {
@@ -23,6 +85,17 @@ function App() {
     }
   });
   const [wisprAvailable, setWisprAvailable] = useState(false);
+  const [confusables, setConfusables] = useState([]);
+  const [languagePacks, setLanguagePacks] = useState([]);
+  const [languageMode, setLanguageMode] = useState("hinglish");
+  const [orderSource, setOrderSource] = useState("pasted");
+  const [packSource, setPackSource] = useState("pasted");
+  const [receiptSource, setReceiptSource] = useState("pasted");
+  const [voiceReceipt, setVoiceReceipt] = useState(null);
+  const [verifiedReceipt, setVerifiedReceipt] = useState(false);
+  const selectedLanguage = languagePacks.find(
+    (pack) => pack.id === languageMode,
+  );
   const [view, setView] = useState("overview"),
     [error, setError] = useState(""),
     [working, setBusy] = useState(false),
@@ -45,6 +118,7 @@ function App() {
     [requestKey, setRequestKey] = useState(() => crypto.randomUUID());
   const [packInputs, setPackInputs] = useState({}),
     [receipt, setReceipt] = useState({}),
+    [receiptProposal, setReceiptProposal] = useState(null),
     [unexpected, setUnexpected] = useState(""),
     [notes, setNotes] = useState(""),
     [voice, setVoice] = useState(""),
@@ -86,6 +160,13 @@ function App() {
   useEffect(() => {
     if (!session) return;
     let current = true;
+    api("/languages")
+      .then((packs) => {
+        if (current) setLanguagePacks(packs);
+      })
+      .catch((error) => {
+        if (current) setError(error.message);
+      });
     api("/voice")
       .then((result) => {
         if (current) setWisprAvailable(result.wispr_available);
@@ -127,6 +208,7 @@ function App() {
   }
   async function openOrder(id) {
     const o = await api("/orders/" + id);
+    setReceiptProposal(null);
     setSelected(o);
     setView("detail");
     setPackInputs(
@@ -224,7 +306,43 @@ function App() {
   }, [camera, scanTarget]);
   function patchLine(index, field, value) {
     setLines((current) =>
-      current.map((l, i) => (i === index ? { ...l, [field]: value } : l)),
+      current.map((l, i) => {
+        if (i !== index) return l;
+        return {
+          ...l,
+          [field]: value,
+          ...(field === "product_id" && {
+            strength_answer: undefined,
+            exact_choice_confirmed: false,
+            evidence: l.strength_answer ? l.evidence.slice(0, -1) : l.evidence,
+          }),
+        };
+      }),
+    );
+    setAvailability(null);
+    setReviewed(false);
+    setRequestKey(crypto.randomUUID());
+  }
+  async function answerStrength(line, answer) {
+    const result = await api("/clarify-strength", {
+      source: line.clarification_source ?? line.evidence[0],
+      answer,
+      language_mode: languageMode,
+    });
+    setLines((current) =>
+      current.map((item) =>
+        item === line
+          ? {
+              ...item,
+              product_id: result.product_id,
+              strength_options: [],
+              clarification_question: "",
+              evidence: [...item.evidence, answer],
+              strength_answer: answer,
+              exact_choice_confirmed: true,
+            }
+          : item,
+      ),
     );
     setAvailability(null);
     setReviewed(false);
@@ -232,6 +350,7 @@ function App() {
   }
   function newOrder(text = "", wid = "w1") {
     setTranscript(text);
+    setOrderSource("pasted");
     setSupplier(wid);
     setExtraction(null);
     setLines([]);
@@ -241,12 +360,18 @@ function App() {
     setRequestKey(crypto.randomUUID());
     setView("new");
   }
-  async function extractOrder() {
-    const result = await api("/extract", { transcript });
+  async function extractOrder(baseOrderId) {
+    const result = await api("/extract", {
+      transcript,
+      language_mode: languageMode,
+      wholesaler_id: supplier,
+      ...(baseOrderId ? { base_order_id: baseOrderId } : {}),
+    });
     setExtraction(result);
     setLines(
-      result.items.map((i) => ({
+      result.items.map((i, index) => ({
         ...i,
+        draft_index: index,
         product_id: i.product_id || "",
         quantity: i.quantity ?? "",
         unit: i.unit || "",
@@ -256,14 +381,53 @@ function App() {
     setReviewed(false);
     setRequestKey(crypto.randomUUID());
   }
+  function resolveRemoval(index, remove) {
+    if (remove)
+      setLines((current) =>
+        current.filter((line) => line.draft_index !== index),
+      );
+    setExtraction((current) =>
+      current
+        ? {
+            ...current,
+            removals: current.removals?.filter(
+              (proposal) => proposal.index !== index,
+            ),
+          }
+        : current,
+    );
+    setAvailability(null);
+    setReviewed(false);
+    setRequestKey(crypto.randomUUID());
+  }
+  function changeLanguage(mode) {
+    setLanguageMode(mode);
+    setExtraction(null);
+    setLines([]);
+    setAvailability(null);
+    setReviewed(false);
+    setProposal(null);
+    setReceiptProposal(null);
+  }
+  const languageControl = (
+    <LanguageMode
+      packs={languagePacks}
+      value={languageMode}
+      onChange={changeLanguage}
+      disabled={busy}
+    />
+  );
   const ready =
+    !extraction?.issues?.length &&
+    !extraction?.removals?.length &&
     lines.length > 0 &&
     lines.every(
       (l) =>
         l.product_id &&
+        (!l.exact_choice_required || l.exact_choice_confirmed) &&
         Number.isInteger(Number(l.quantity)) &&
         Number(l.quantity) > 0 &&
-        l.unit,
+        catalog.find((product) => product.id === l.product_id)?.unit === l.unit,
     );
   const payloadLines = () =>
     lines.map((l) => ({
@@ -271,6 +435,56 @@ function App() {
       quantity: Number(l.quantity),
       unit: l.unit,
     }));
+  const reorderDiff = extraction?.reorder_baseline
+    ?.flatMap((prior) => {
+      const line = lines.find((item) => item.product_id === prior.product_id);
+      const name =
+        catalog.find((product) => product.id === prior.product_id)?.name ??
+        prior.product_id;
+      if (
+        !line ||
+        extraction.removals?.some(
+          (proposal) => proposal.index === line.draft_index,
+        )
+      )
+        return [
+          {
+            kind: line ? "Proposed removal" : "Removed",
+            name,
+            before: prior.quantity,
+            after: 0,
+            unit: prior.unit,
+          },
+        ];
+      return Number(line.quantity) === prior.quantity
+        ? []
+        : [
+            {
+              kind: "Changed",
+              name,
+              before: prior.quantity,
+              after: line.quantity || "?",
+              unit: line.unit,
+            },
+          ];
+    })
+    .concat(
+      lines
+        .filter(
+          (line) =>
+            line.product_id &&
+            !extraction.reorder_baseline.some(
+              (prior) => prior.product_id === line.product_id,
+            ),
+        )
+        .map((line) => ({
+          kind: "Added",
+          name: catalog.find((product) => product.id === line.product_id)?.name,
+          before: 0,
+          after: line.quantity || "?",
+          unit: line.unit,
+        })),
+    );
   async function orderAction(path, body = {}) {
     await api(`/orders/${selected.id}/${path}`, body);
     await refresh();
@@ -538,6 +752,20 @@ function App() {
                     billed.
                   </p>
                 </div>
+                {admin && (
+                  <button
+                    type="button"
+                    className="secondary"
+                    onClick={() =>
+                      task(async () => {
+                        setConfusables(await api("/catalog/confusables"));
+                        setView("confusables");
+                      })
+                    }
+                  >
+                    Confusable SKUs
+                  </button>
+                )}
                 {retailer && (
                   <button onClick={() => newOrder()}>New voice order</button>
                 )}
@@ -629,6 +857,42 @@ function App() {
               </div>
             </>
           )}
+          {view === "confusables" && admin && (
+            <section className="panel">
+              <h1>Look-alike and sound-alike catalog pairs</h1>
+              {confusables.length ? (
+                confusables.map((pair) => (
+                  <div
+                    className="notification"
+                    key={pair.product_ids.join("/")}
+                  >
+                    <strong>
+                      {pair.product_ids
+                        .map((id) => {
+                          const product = catalog.find(
+                            (item) => item.id === id,
+                          );
+                          return product
+                            ? [
+                                product.name,
+                                product.strength,
+                                product.pack_size,
+                                id,
+                              ]
+                                .filter(Boolean)
+                                .join(" · ")
+                            : id;
+                        })
+                        .join(" / ")}
+                    </strong>
+                    <p>{pair.reason}</p>
+                  </div>
+                ))
+              ) : (
+                <p>No catalog pairs currently flagged.</p>
+              )}
+            </section>
+          )}
           {view === "new" && retailer && (
             <>
               <div className="page-heading">
@@ -644,6 +908,7 @@ function App() {
                   disabled={busy}
                   onClick={() => {
                     setTranscript(demo);
+                    setOrderSource("pasted");
                     setExtraction(null);
                     setLines([]);
                     setAvailability(null);
@@ -660,6 +925,13 @@ function App() {
                     value={supplier}
                     onChange={(e) => {
                       setSupplier(e.target.value);
+                      if (
+                        extraction?.base_order_id ||
+                        extraction?.reorder_choices
+                      ) {
+                        setExtraction(null);
+                        setLines([]);
+                      }
                       setAvailability(null);
                       setReviewed(false);
                       setRequestKey(crypto.randomUUID());
@@ -672,13 +944,15 @@ function App() {
                     ))}
                   </select>
                 </label>
+                {languageControl}
                 <VoiceField
                   {...voiceConfig}
                   label="Order transcript"
                   rows={5}
                   value={transcript}
                   placeholder="I need twenty strips of Dolo 650…"
-                  onChange={(value) => {
+                  onChange={(value, source) => {
+                    setOrderSource(source);
                     setTranscript(value);
                     setExtraction(null);
                     setLines([]);
@@ -701,17 +975,113 @@ function App() {
                     <h2>Review extracted items</h2>
                     <Badge value={extraction.mode} />
                   </div>
-                  {extraction.warnings.map((w) => (
+                  {extraction.reorder_choices && (
+                    <div className="alert">
+                      <p>Which confirmed order should be repeated?</p>
+                      {extraction.reorder_choices.map((order, index) => (
+                        <button
+                          type="button"
+                          className="secondary"
+                          key={order.id}
+                          disabled={busy}
+                          onClick={() => task(() => extractOrder(order.id))}
+                        >
+                          {short(order.id)} · {date(order.created_at)}
+                          {index === 0 ? " · Latest" : ""}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                  {extraction.base_order_id && (
+                    <details open>
+                      <summary>
+                        Spoken changes compared with{" "}
+                        {short(extraction.base_order_id)}
+                      </summary>
+                      {reorderDiff?.length ? (
+                        reorderDiff.map((change, index) => (
+                          <p key={index}>
+                            {change.kind}: {change.name} · {change.before} →{" "}
+                            {change.after} {change.unit}
+                          </p>
+                        ))
+                      ) : (
+                        <p>Same quantities as the previous order.</p>
+                      )}
+                      <p>
+                        Review the final draft lines below before confirming.
+                      </p>
+                    </details>
+                  )}
+                  {extraction.warnings?.map((w) => (
                     <p className="alert" key={w}>
                       {w}
                     </p>
                   ))}
+                  {selectedLanguage?.readAloudTested &&
+                    "speechSynthesis" in window && (
+                      <button
+                        type="button"
+                        className="secondary"
+                        disabled={busy || !ready}
+                        onClick={() => {
+                          const summary = lines
+                            .map((line) => {
+                              const product = catalog.find(
+                                (entry) => entry.id === line.product_id,
+                              );
+                              return `${line.quantity} ${line.unit}, ${product.name} ${product.strength}, ${product.pack_size} per ${line.unit}`;
+                            })
+                            .join(". ");
+                          const speech = new SpeechSynthesisUtterance(summary);
+                          speech.lang = "en-IN";
+                          window.speechSynthesis.cancel();
+                          window.speechSynthesis.speak(speech);
+                        }}
+                      >
+                        Read draft aloud
+                      </button>
+                    )}
+                  {extraction.issues?.map(({ phrase, question }, index) => (
+                    <p className="warning-text" key={index}>
+                      “{phrase}” — {question} Edit the transcript and extract
+                      again.
+                    </p>
+                  ))}
+                  {extraction.removals?.map(
+                    ({ index, phrase, product_name }) => (
+                      <div className="alert" key={index + phrase}>
+                        <p>
+                          Remove {product_name}? “{phrase}”
+                        </p>
+                        <button
+                          type="button"
+                          disabled={busy}
+                          onClick={() => resolveRemoval(index, true)}
+                        >
+                          Remove line
+                        </button>{" "}
+                        <button
+                          type="button"
+                          className="secondary"
+                          disabled={busy}
+                          onClick={() => resolveRemoval(index, false)}
+                        >
+                          Keep line
+                        </button>
+                      </div>
+                    ),
+                  )}
                   {lines.map((l, index) => (
-                    <div className="extract-line" key={index}>
+                    <div
+                      className="extract-line"
+                      key={l.evidence?.[0] + ":" + index}
+                    >
                       <div>
                         <label>
                           Exact catalog product
                           <select
+                            disabled={busy}
                             value={l.product_id}
                             onChange={(e) => {
                               const p = catalog.find(
@@ -729,10 +1099,51 @@ function App() {
                             ))}
                           </select>
                         </label>
-                        {l.clarification_question && (
+                        {(!l.product_id || !l.quantity) &&
+                          l.clarification_question && (
+                            <p className="warning-text">
+                              {l.clarification_question}
+                            </p>
+                          )}
+                        {!l.product_id && l.strength_options?.length > 0 && (
+                          <StrengthAnswer
+                            voiceConfig={voiceConfig}
+                            busy={busy}
+                            onAnswer={(answer) =>
+                              task(() => answerStrength(l, answer))
+                            }
+                          />
+                        )}
+                        {l.why_asked && (
                           <p className="warning-text">
-                            {l.clarification_question}
+                            Why we asked: {l.why_asked}
                           </p>
+                        )}
+                        {l.product_id &&
+                          l.exact_choice_required &&
+                          !l.exact_choice_confirmed && (
+                            <button
+                              type="button"
+                              className="secondary"
+                              disabled={busy}
+                              onClick={() =>
+                                patchLine(index, "exact_choice_confirmed", true)
+                              }
+                            >
+                              Confirm exact SKU{" "}
+                              {
+                                catalog.find((item) => item.id === l.product_id)
+                                  ?.strength
+                              }
+                            </button>
+                          )}
+                        {l.evidence?.length > 0 && (
+                          <details>
+                            <summary>Transcript evidence</summary>
+                            {l.evidence.map((phrase, i) => (
+                              <p key={i}>“{phrase}”</p>
+                            ))}
+                          </details>
                         )}
                       </div>
                       <label>
@@ -782,7 +1193,7 @@ function App() {
                   </p>
                   <p>
                     <strong>Instructions:</strong>{" "}
-                    {extraction.additional_instructions.join("; ") || "None"}
+                    {extraction.additional_instructions?.join("; ") || "None"}
                   </p>
                   <button
                     disabled={!ready || busy}
@@ -879,11 +1290,32 @@ function App() {
                           transcript,
                           items: payloadLines(),
                           delivery_preference: extraction.delivery_preference,
-                          additional_instructions:
-                            extraction.additional_instructions,
+                          additional_instructions: [
+                            ...extraction.additional_instructions,
+                            ...lines
+                              .filter((line) => line.strength_answer)
+                              .map(
+                                (line) =>
+                                  `Strength clarified for ${line.product_name}: ${line.strength_answer}`,
+                              ),
+                          ],
                           accept_partial: partial,
                           confirmed: true,
                           idempotency_key: requestKey,
+                          voice: {
+                            language_mode: languageMode,
+                            source: orderSource,
+                            ...(extraction.base_order_id && {
+                              base_order_id: extraction.base_order_id,
+                            }),
+                            clarifications: lines
+                              .filter((line) => line.strength_answer)
+                              .map((line) => ({
+                                source:
+                                  line.clarification_source ?? line.evidence[0],
+                                answer: line.strength_answer,
+                              })),
+                          },
                         });
                         await refresh();
                         await openOrder(o.id);
@@ -913,6 +1345,69 @@ function App() {
               </section>
             </>
           )}
+          {view === "voice-receipt" && selected && voiceReceipt && (
+            <section className="panel">
+              <h1>Voice receipt · {short(selected.id)}</h1>
+              <p>
+                Tamper-evident record-keeping inside DealProof. This is not
+                legal proof or proof of identity.
+              </p>
+              <p>
+                Capture source is reported by the app from the input method
+                selected. It does not authenticate the speaker.
+              </p>
+              <button
+                type="button"
+                className="secondary"
+                onClick={() => setView("detail")}
+              >
+                Back to order
+              </button>{" "}
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() =>
+                  task(async () => {
+                    setVoiceReceipt(
+                      await api(`/orders/${selected.id}/voice-receipt`),
+                    );
+                    setVerifiedReceipt(true);
+                  })
+                }
+              >
+                Verify record
+              </button>
+              {verifiedReceipt && (
+                <p role="status">
+                  Chain status: <strong>{voiceReceipt.status}</strong>
+                </p>
+              )}
+              {voiceReceipt.partial && (
+                <p>Earlier actions may predate receipt tracking.</p>
+              )}
+              <ol>
+                {voiceReceipt.events.map((event) => (
+                  <li className="notification" key={event.sequence_no}>
+                    <strong>{event.event_kind.replaceAll("_", " ")}</strong>
+                    <p>
+                      {date(event.recorded_at)} · {event.actor_id}
+                    </p>
+                    {event.payload?.raw_text && (
+                      <p>“{event.payload.raw_text}”</p>
+                    )}
+                    {event.payload?.phrase && <p>“{event.payload.phrase}”</p>}
+                    <details>
+                      <summary>Event details</summary>
+                      <pre>{JSON.stringify(event.payload, null, 2)}</pre>
+                      <p>
+                        SHA-256: <code>{event.event_hash}</code>
+                      </p>
+                    </details>
+                  </li>
+                ))}
+              </ol>
+            </section>
+          )}
           {view === "detail" && selected && (
             <>
               <div className="page-heading">
@@ -920,6 +1415,22 @@ function App() {
                   <p className="eyebrow">VERIFIABLE ORDER RECORD</p>
                   <h1>{short(selected.id)}</h1>
                   <Badge value={selected.status} />
+                  <button
+                    type="button"
+                    className="secondary"
+                    disabled={busy}
+                    onClick={() =>
+                      task(async () => {
+                        setVoiceReceipt(
+                          await api(`/orders/${selected.id}/voice-receipt`),
+                        );
+                        setVerifiedReceipt(false);
+                        setView("voice-receipt");
+                      })
+                    }
+                  >
+                    Voice receipt
+                  </button>
                 </div>
                 <button
                   className="secondary"
@@ -1009,6 +1520,21 @@ function App() {
                         : "Pending"}
                     </b>
                   </span>
+                  {selected.invoice && (
+                    <span>
+                      Goods excluded from billing{" "}
+                      <b>
+                        {money(
+                          selected.items.reduce(
+                            (total, item) =>
+                              total +
+                              (item.requested - item.billed) * item.price_paise,
+                            0,
+                          ),
+                        )}
+                      </b>
+                    </span>
+                  )}
                 </div>
                 <details>
                   <summary>Original transcript & instructions</summary>
@@ -1026,15 +1552,17 @@ function App() {
                       physical product. Quantities are absolute totals for each
                       reservation.
                     </p>
+                    {languageControl}
                     <VoiceField
                       {...voiceConfig}
                       label="Packing exception"
                       value={voice}
-                      onChange={(value) => {
+                      onChange={(value, source) => {
                         setVoice(value);
+                        setPackSource(source);
                         setProposal(null);
                       }}
-                      placeholder="Only three bottles of Benadryl are physically available."
+                      placeholder="Dolo 650, aath strips pack kiye, chaar short."
                     />
                     <button
                       className="secondary"
@@ -1044,6 +1572,7 @@ function App() {
                           setProposal(
                             await api("/exception-preview", {
                               transcript: voice,
+                              language_mode: languageMode,
                             }),
                           ),
                         )
@@ -1060,19 +1589,24 @@ function App() {
                           · {proposal.quantity ?? "?"} {proposal.unit}. Review
                           the batch below.
                         </p>
+                        {proposal.why_asked && (
+                          <p>Why we asked: {proposal.why_asked}</p>
+                        )}
                         <button
                           className="secondary"
+                          disabled={busy}
                           onClick={() => {
                             const item = selected.items.find(
                               (i) => i.product_id === proposal.product_id,
                             );
                             const rs = selected.reservations.filter(
-                              (r) => r.order_item_id === item?.id,
+                              (r) => r.active && r.order_item_id === item?.id,
                             );
                             if (
                               rs.length !== 1 ||
                               proposal.quantity === null ||
-                              proposal.unit !== item?.unit
+                              proposal.unit !== item?.unit ||
+                              proposal.quantity > rs[0]?.quantity
                             ) {
                               setError(
                                 "Select the exact batch and quantity manually; proposal is ambiguous.",
@@ -1085,6 +1619,10 @@ function App() {
                                 ...p[rs[0].id],
                                 quantity: proposal.quantity,
                                 reason: voice,
+                                voice: {
+                                  language_mode: languageMode,
+                                  source: packSource,
+                                },
                               },
                             }));
                           }}
@@ -1179,6 +1717,7 @@ function App() {
                                     [r.id]: {
                                       ...p[r.id],
                                       reason: e.target.value,
+                                      voice: undefined,
                                     },
                                   }))
                                 }
@@ -1206,6 +1745,7 @@ function App() {
                                       batch_number: v.batch_number,
                                       quantity: Number(v.quantity),
                                       reason: v.reason || "",
+                                      ...(v.voice && { voice: v.voice }),
                                       confirmed: true,
                                     }),
                                   )
@@ -1376,16 +1916,75 @@ function App() {
                         onChange={(e) => setUnexpected(e.target.value)}
                       />
                     </label>
+                    {languageControl}
                     <VoiceField
                       {...voiceConfig}
                       label="Delivery discrepancy notes"
                       value={notes}
                       maxLength={2000}
-                      onChange={setNotes}
-                      placeholder="Describe any missing, damaged or unexpected products."
+                      onChange={(value, source) => {
+                        setNotes(value);
+                        setReceiptSource(source);
+                        setReceiptProposal(null);
+                      }}
+                      placeholder="Dolo 650, two strips missing."
                     />
                     <button
-                      disabled={busy}
+                      className="secondary"
+                      disabled={busy || !notes.trim()}
+                      onClick={() =>
+                        task(async () => {
+                          const proposal = await api(
+                            `/orders/${selected.id}/receipt-preview`,
+                            { transcript: notes, language_mode: languageMode },
+                          );
+                          setReceiptProposal(proposal);
+                        })
+                      }
+                    >
+                      Preview spoken count
+                    </button>
+                    {receiptProposal && (
+                      <div className="alert">
+                        <p>
+                          Confirm exact SKU:{" "}
+                          {
+                            selected.items.find(
+                              (item) => item.id === receiptProposal.item_id,
+                            )?.name
+                          }{" "}
+                          {
+                            selected.items.find(
+                              (item) => item.id === receiptProposal.item_id,
+                            )?.strength
+                          }
+                          {" · "}
+                          {receiptProposal.received} received.
+                        </p>
+                        {receiptProposal.why_asked && (
+                          <p>Why we asked: {receiptProposal.why_asked}</p>
+                        )}
+                        <button
+                          type="button"
+                          className="secondary"
+                          disabled={busy}
+                          onClick={() => {
+                            setReceipt((current) => ({
+                              ...current,
+                              [receiptProposal.item_id]: {
+                                ...current[receiptProposal.item_id],
+                                quantity: receiptProposal.received,
+                              },
+                            }));
+                            setReceiptProposal(null);
+                          }}
+                        >
+                          Apply count to checklist
+                        </button>
+                      </div>
+                    )}
+                    <button
+                      disabled={busy || Boolean(receiptProposal)}
                       onClick={() =>
                         task(() =>
                           orderAction("receive", {
@@ -1398,6 +1997,12 @@ function App() {
                               .split("\n")
                               .filter((s) => s.trim()),
                             notes,
+                            ...(notes.trim() && {
+                              voice: {
+                                language_mode: languageMode,
+                                source: receiptSource,
+                              },
+                            }),
                             confirmed: true,
                           }),
                         )

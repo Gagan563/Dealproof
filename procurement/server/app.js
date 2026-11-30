@@ -5,17 +5,43 @@ import bcrypt from "bcryptjs";
 import { z } from "zod";
 import PDFDocument from "pdfkit";
 import QRCode from "qrcode";
-import { extract, exceptionProposal } from "./extraction.js";
+import {
+  clarifyStrength,
+  extract,
+  exceptionProposal,
+  spokenCount,
+} from "./extraction.js";
 import * as S from "./service.js";
+import { getPack, languageMetadata } from "./language-packs.js";
+import {
+  extractLocalized,
+  localizedCount,
+  localizedStrength,
+} from "./localized-extraction.js";
+import { confusablePairs } from "./confusables.js";
+import { reorderAmendments, reorderDraft } from "./reorder.js";
 import { maxWavBytes, transcribeWithWispr } from "./wispr.js";
 const quantity = z.number().int().min(0).max(1000000);
 const text = z.string().trim().min(1).max(10000);
 const key = z.string().min(1).max(100);
+const language = z
+  .string()
+  .refine((id) => Boolean(getPack(id)), "Unknown voice language mode")
+  .optional();
+const transcriptSchema = z
+  .object({ transcript: text, language_mode: language })
+  .strict();
 const line = z
   .object({
     product_id: key,
     quantity: quantity.min(1),
     unit: z.enum(["strip", "tablet", "bottle", "box", "unit"]),
+  })
+  .strict();
+const voiceCapture = z
+  .object({
+    language_mode: language,
+    source: z.enum(["wispr-desktop", "wispr-api", "browser-mic", "pasted"]),
   })
   .strict();
 const confirmSchema = z
@@ -28,6 +54,15 @@ const confirmSchema = z
     accept_partial: z.boolean(),
     confirmed: z.literal(true),
     idempotency_key: key,
+    voice: voiceCapture
+      .extend({
+        base_order_id: key.optional(),
+        clarifications: z
+          .array(z.object({ source: text, answer: text.max(150) }).strict())
+          .max(20)
+          .optional(),
+      })
+      .optional(),
   })
   .strict()
   .refine(
@@ -172,15 +207,93 @@ export function createApp(
       }));
     }),
   );
+  app.get(
+    "/api/catalog/confusables",
+    route(async (req) => {
+      S.ensure(req.actor.role === "admin", "Administrator role required", 403);
+      return confusablePairs(await S.catalog(db));
+    }),
+  );
+  app.get(
+    "/api/languages",
+    route(async () => languageMetadata()),
+  );
   app.post(
     "/api/extract",
     route(async (req) => {
       S.ensure(req.actor.role === "retailer", "Retailer role required", 403);
-      const { transcript } = parse(
-        z.object({ transcript: text }).strict(),
+      const { transcript, language_mode, wholesaler_id, base_order_id } = parse(
+        transcriptSchema.extend({
+          wholesaler_id: key.optional(),
+          base_order_id: key.optional(),
+        }),
         req,
       );
-      return extract(transcript, await S.catalog(db));
+      const catalog = await S.catalog(db);
+      const pack = getPack(language_mode);
+      if (pack && reorderAmendments(transcript, pack) !== null) {
+        S.ensure(wholesaler_id, "Choose a wholesaler first");
+        const eligible =
+          "retailer_id=? AND wholesaler_id=? AND status NOT IN ('cancelled','expired')";
+        const matches = await db.all(
+          "SELECT id,created_at FROM orders WHERE " +
+            eligible +
+            (base_order_id ? " AND id=?" : "") +
+            " ORDER BY created_at DESC, id DESC LIMIT 8",
+          [
+            req.actor.org_id,
+            wholesaler_id,
+            ...(base_order_id ? [base_order_id] : []),
+          ],
+        );
+        const base = matches[0];
+        S.ensure(
+          base,
+          "No eligible confirmed order found with this wholesaler",
+          422,
+        );
+        if (matches.length > 1 && !base_order_id)
+          return { items: [], reorder_choices: matches, requires_review: true };
+        const prior = await db.all(
+          "SELECT product_id,requested AS quantity,unit FROM order_items WHERE order_id=? ORDER BY id",
+          [base.id],
+        );
+        return {
+          ...reorderDraft(transcript, catalog, pack, prior),
+          base_order_id: base.id,
+          reorder_baseline: prior,
+        };
+      }
+      const reference = pack
+        ? extractLocalized(transcript, catalog, pack)
+        : undefined;
+      return extract(transcript, catalog, undefined, undefined, reference);
+    }),
+  );
+  app.post(
+    "/api/clarify-strength",
+    route(async (req) => {
+      S.ensure(req.actor.role === "retailer", "Retailer role required", 403);
+      const { source, answer, language_mode } = parse(
+        z
+          .object({
+            source: text,
+            answer: text.max(150),
+            language_mode: language,
+          })
+          .strict(),
+        req,
+      );
+      const catalog = await S.catalog(db);
+      const match = language_mode
+        ? localizedStrength(source, answer, catalog, getPack(language_mode))
+        : clarifyStrength(source, answer, catalog);
+      S.ensure(
+        match,
+        "Say one of the listed strengths, or choose the exact catalog product.",
+        422,
+      );
+      return { product_id: match.id };
     }),
   );
   app.post(
@@ -214,6 +327,10 @@ export function createApp(
     "/api/orders/:id",
     route(async (req) => S.detail(db, req.actor, req.params.id)),
   );
+  app.get(
+    "/api/orders/:id/voice-receipt",
+    route(async (req) => S.voiceReceipt(db, req.actor, req.params.id)),
+  );
   const action = (path, schema, fn) =>
     app.post(
       `/api/orders/:id/${path}`,
@@ -240,6 +357,7 @@ export function createApp(
         batch_number: key,
         quantity,
         reason: z.string().max(1000).optional(),
+        voice: voiceCapture.optional(),
         confirmed: z.literal(true),
       })
       .strict(),
@@ -268,6 +386,7 @@ export function createApp(
           .max(100),
         unexpected: z.array(z.string().min(1).max(500)).max(30),
         notes: z.string().max(2000),
+        voice: voiceCapture.optional(),
         confirmed: z.literal(true),
       })
       .strict(),
@@ -281,8 +400,65 @@ export function createApp(
         "Warehouse role required",
         403,
       );
-      const { transcript } = parse(z.object({ transcript: text }), req);
-      return exceptionProposal(transcript, await S.catalog(db));
+      const { transcript, language_mode } = parse(transcriptSchema, req);
+      const catalog = await S.catalog(db);
+      if (language_mode)
+        return localizedCount(
+          transcript,
+          catalog,
+          "packing",
+          getPack(language_mode),
+          true,
+        );
+      const spoken = spokenCount(transcript, catalog, "packing");
+      return spoken.intent || /\bpack(?:ed)?\b/i.test(transcript)
+        ? spoken
+        : exceptionProposal(transcript, catalog);
+    }),
+  );
+  app.post(
+    "/api/orders/:id/receipt-preview",
+    route(async (req) => {
+      S.ensure(
+        ["retailer", "receiver"].includes(req.actor.role),
+        "Receiver role required",
+        403,
+      );
+      const order = await S.detail(db, req.actor, req.params.id);
+      S.ensure(
+        order.status === "dispatched",
+        "Only dispatched orders can be received",
+        409,
+      );
+      const { transcript, language_mode } = parse(transcriptSchema, req);
+      const catalog = await S.catalog(db);
+      const proposed = language_mode
+        ? localizedCount(transcript, catalog, "receipt", getPack(language_mode))
+        : spokenCount(transcript, catalog, "receipt");
+      const item = order.items.find(
+        (line) => line.product_id === proposed.product_id,
+      );
+      S.ensure(
+        item && proposed.quantity !== null && proposed.unit === item.unit,
+        "Say the exact catalog product and one count, for example ‘Dolo 650, two strips missing’.",
+        422,
+      );
+      const received =
+        proposed.intent === "missing"
+          ? item.packed - proposed.quantity
+          : proposed.quantity;
+      S.ensure(
+        received >= 0,
+        "Missing quantity exceeds the parcel manifest",
+        422,
+      );
+      return {
+        item_id: item.id,
+        product_id: item.product_id,
+        received,
+        ...(proposed.why_asked && { why_asked: proposed.why_asked }),
+        requires_review: true,
+      };
     }),
   );
   app.post(

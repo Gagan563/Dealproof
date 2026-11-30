@@ -54,3 +54,12 @@ Packing body: `{item_id,reservation_id,event_key,barcode,batch_number,quantity,r
 Receipt body: `{items:[{item_id,quantity,damaged}],unexpected:["description"],notes:"...",confirmed:true}`. Every manifest item must appear exactly once, including zero quantities. Damaged is a subset of received, not an additional quantity. Unexpected products remain discrepancy text and never become fabricated catalog entries.
 
 Socket.IO uses `{auth:{token}}`. The server authenticates membership, joins only the user's organization room, and emits `refresh` after mutations. Clients reload persistent data; refresh events contain no order payloads. External SMS/WhatsApp is not integrated.
+
+### Language modes, reorder, and voice receipt
+
+- `GET /api/languages` lists pack metadata, proposed Wispr settings, and readiness. It reports authored fixture counts separately from human verification.
+- `POST /api/extract` accepts optional `language_mode`. Reorder additionally requires `wholesaler_id`. If the response lists `reorder_choices`, repeat the request with one `base_order_id`. Result issues and proposed removals require review. Extraction and reorder preview do not reserve stock.
+- `POST /api/clarify-strength`, `POST /api/exception-preview` and `POST /api/orders/:id/receipt-preview` accept the same optional `language_mode`. Receipt preview requires permission to access a dispatched order. Its proposed count does not record receipt.
+- `GET /api/catalog/confusables` is restricted to administrators. It lists catalog SKU pairs and the heuristic that flagged each pair.
+- `GET /api/orders/:id/voice-receipt` requires access to that order. It returns the server-verified event chain, with status `intact`, `broken`, or `unrecorded`. Older orders can have partial histories.
+- Order confirmation, packing, and receipt accept optional `voice` metadata with `language_mode` and `source`. A confirmation can include the chosen `base_order_id` and spoken `clarifications`. Capture source reflects the selected input path and is not proof of identity.
