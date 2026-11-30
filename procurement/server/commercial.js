@@ -1,3 +1,4 @@
+import { sumMinorUnits } from "../shared/money.js";
 import { lock } from "./db.js";
 import {
   id,
@@ -56,16 +57,13 @@ async function version(d, oid, number) {
   return JSON.parse(row.snapshot);
 }
 function safeTotal(items, field = "proposed") {
-  const total = items.reduce(
-    (sum, item) => sum + item[field] * item.price_paise,
-    0,
-  );
-  ensure(
-    Number.isSafeInteger(total) && total >= 0,
-    "Amount exceeds safe integer range",
-  );
-  return total;
+  try {
+    return sumMinorUnits(items, field);
+  } catch {
+    ensure(false, "Amount exceeds safe integer range");
+  }
 }
+
 async function emit(d, actor, order, key, snapshot, target) {
   const nid = id();
   const parameters = {

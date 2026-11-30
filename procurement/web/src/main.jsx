@@ -1,3 +1,10 @@
+import PurchaseOrderLedger, {
+  orderReference,
+  istDate,
+  proposalTotals,
+  RupeeInput,
+} from "./PurchaseOrderLedger.jsx";
+import { formatMoney } from "../../shared/money.js";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import VoiceField from "./VoiceField.jsx";
@@ -9,7 +16,7 @@ import {
 import { voiceLocale } from "./voiceLocale.js";
 import "./style.css";
 import "./procurement.css";
-const money = (paise) => `INR ${(Number(paise) / 100).toFixed(2)}`;
+const money = formatMoney;
 const requestKey = () => crypto.randomUUID();
 const storage = {
   get() {
@@ -42,41 +49,72 @@ function LanguageSelect({ value, onChange, label }) {
   );
 }
 function ReadBack({ text, language }) {
-  const [notice, setNotice] = useState("");
-  useEffect(() => () => window.speechSynthesis?.cancel(), []);
-  const t = (key) => translate(language, key);
+  const [notice, setNotice] = useState(""),
+    [playing, setPlaying] = useState(false);
+  const utterance = useRef(null),
+    t = (key) => translate(language, key);
+  useEffect(() => {
+    setPlaying(false);
+    return () => {
+      utterance.current = null;
+      window.speechSynthesis?.cancel();
+    };
+  }, [text, language]);
   return (
     <div className="actions">
       <button
         className="secondary"
         onClick={() => {
           const synth = window.speechSynthesis;
+          if (playing) {
+            synth?.cancel();
+            utterance.current = null;
+            setPlaying(false);
+            return;
+          }
           if (!synth) return setNotice(t("no_voice"));
           const locale = voiceLocale(language).browserTag;
           const voice = synth
             .getVoices()
-            .find((v) => v.lang.toLowerCase().startsWith(locale.slice(0, 2)));
+            .find((value) =>
+              value.lang.toLowerCase().startsWith(locale.slice(0, 2)),
+            );
           if (!voice) return setNotice(t("no_voice"));
           synth.cancel();
-          const utterance = new SpeechSynthesisUtterance(text);
-          utterance.lang = locale;
-          utterance.voice = voice;
-          synth.speak(utterance);
-          setNotice("");
+          const next = new SpeechSynthesisUtterance(text);
+          utterance.current = next;
+          next.lang = locale;
+          next.voice = voice;
+          next.onend = () => {
+            if (utterance.current === next) {
+              setPlaying(false);
+              utterance.current = null;
+            }
+          };
+          next.onerror = () => {
+            if (utterance.current === next) {
+              setPlaying(false);
+              utterance.current = null;
+              setNotice(t("no_voice"));
+            }
+          };
+          try {
+            synth.speak(next);
+            setPlaying(true);
+            setNotice("");
+          } catch {
+            setPlaying(false);
+            setNotice(t("no_voice"));
+          }
         }}
       >
-        {t("read_back")}
-      </button>
-      <button
-        className="secondary"
-        onClick={() => window.speechSynthesis?.cancel()}
-      >
-        {t("stop_audio")}
+        {t(playing ? "stop_audio" : "read_back")}
       </button>
       {notice && <p role="status">{notice}</p>}
     </div>
   );
 }
+
 function App() {
   const [session, setSession] = useState(storage.get),
     [validated, setValidated] = useState(false);
@@ -495,6 +533,7 @@ function App() {
                 <OrderDetail
                   key={`${order.id}-${order.version}`}
                   {...{ order, api, language, t, retailer, busy, task }}
+                  knownOrderIds={orders.map((item) => item.id)}
                   onUpdate={async (data) => {
                     setOrder(data);
                     await refresh();
@@ -624,11 +663,16 @@ function OrderList({ orders, t, open }) {
       {orders.map((order) => (
         <section className="panel order-card" key={order.id}>
           <div>
-            <strong>{order.id}</strong>
+            <strong title={order.id}>
+              {orderReference(
+                order.id,
+                orders.map((item) => item.id),
+              )}
+            </strong>
             <p>
               {t(order.status)} · v{order.version ?? "historical"}
             </p>
-            <small>{order.created_at}</small>
+            <small>{istDate(order.created_at)}</small>
           </div>
           <button className="secondary" onClick={() => open(order.id)}>
             {t("open_order")}
@@ -1027,6 +1071,7 @@ function OrderDetail({
   busy,
   task,
   onUpdate,
+  knownOrderIds = [],
 }) {
   const [proposal, setProposal] = useState(
     order.items.map((i) => ({
@@ -1035,18 +1080,20 @@ function OrderDetail({
       price_paise: Number(i.price_paise),
     })),
   );
-  const [availability, setAvailability] = useState([]),
+  const [availability, setAvailability] = useState(null),
     [text, setText] = useState(""),
     [source, setSource] = useState("typed"),
     [mode, setMode] = useState(language),
     [recording, setRecording] = useState(false),
-    [reviewed, setReviewed] = useState(false);
+    [reviewed, setReviewed] = useState(false),
+    [adjustment, setAdjustment] = useState(null),
+    [availabilityError, setAvailabilityError] = useState("");
   const actionKeys = useRef({});
   useEffect(() => {
     if (!retailer)
       api("/inventory")
         .then(setAvailability)
-        .catch(() => {});
+        .catch((error) => setAvailabilityError(error.message));
   }, [api, retailer]);
   const action = (name) =>
     task(async () => {
@@ -1086,193 +1133,204 @@ function OrderDetail({
     "awaiting_acceptance",
     "confirmed",
   ].includes(order.status);
+  const editable = !retailer && active;
+  const totals = proposalTotals(order, proposal);
+  const invalid =
+    !totals ||
+    !proposal.some((line) => line.quantity > 0) ||
+    proposal.some(
+      (line) =>
+        line.quantity >
+          order.items.find((item) => item.product_id === line.product_id)
+            .requested ||
+        (editable &&
+          availability &&
+          line.quantity >
+            availability
+              .filter((row) => row.product_id === line.product_id)
+              .reduce((n, row) => n + row.available, 0) +
+              (["awaiting_acceptance", "confirmed"].includes(order.status)
+                ? order.items.find(
+                    (item) => item.product_id === line.product_id,
+                  ).proposed
+                : 0)),
+    );
+  const changeLine = (productId, patch) => {
+    setProposal((current) =>
+      current.map((line) =>
+        line.product_id === productId ? { ...line, ...patch } : line,
+      ),
+    );
+    setReviewed(false);
+    actionKeys.current.propose = requestKey();
+  };
   return (
-    <section>
-      <h1>{order.id}</h1>
-      <p>
-        {t(order.status)} · Version {order.version} · {order.created_at}
-      </p>
-      {order.parties.map((p) => (
-        <p key={p.id}>
-          {p.id === order.retailer_id ? t("retailer") : t("distributor")}:{" "}
-          {p.name}
+    <section className="purchase-order">
+      <header className="purchase-order-heading">
+        <div>
+          <p className="eyebrow">{t("purchase_order")}</p>
+          <h1 title={order.id}>{orderReference(order.id, knownOrderIds)}</h1>
+          <p>{t(order.status)}</p>
+        </div>
+        <p className="muted">
+          {istDate(order.created_at)}
+          <br />
+          <small>
+            {t("version")} {order.version}
+          </small>
         </p>
-      ))}
-      <Lines items={order.items} t={t} />
-      <h2>
-        {t("payable")}: {money(order.total_paise)}
-      </h2>
-      <p>
-        {order.status === "awaiting_distributor"
-          ? t("awaiting_estimate")
-          : t("payable_not_paid")}{" "}
-        {t("tax_note")}
-      </p>
-      <p>
-        {order.items.some((i) => i.shortage)
-          ? t("insufficient_stock")
-          : t("stock_available")}
-      </p>
-      <pre className="summary-text">{summary}</pre>
-      <ReadBack text={summary} language={language} />
+      </header>
+      <div className="purchase-parties">
+        {order.parties.map((p) => (
+          <div key={p.id}>
+            <small>
+              {t(p.id === order.retailer_id ? "retailer" : "distributor")}
+            </small>
+            <strong>{p.name}</strong>
+          </div>
+        ))}
+      </div>
+      {availabilityError && (
+        <p role="alert">
+          {t("stock_load_error")} {availabilityError}
+        </p>
+      )}
+      <PurchaseOrderLedger
+        order={order}
+        proposal={proposal}
+        availability={availability}
+        onChange={changeLine}
+        t={t}
+        editable={editable}
+        disabled={busy || recording}
+      />
+      {editable && (
+        <>
+          <section className="panel compact-adjustment">
+            <h2>{t("voice_adjustment")}</h2>
+            <LanguageSelect
+              value={mode}
+              onChange={setMode}
+              label={t("language")}
+            />
+            <VoiceField
+              label={t("adjustment_transcript")}
+              value={text}
+              onChange={(value, origin) => {
+                setText(value);
+                setSource(origin);
+                setReviewed(false);
+                setAdjustment(null);
+              }}
+              languageMode={mode}
+              interfaceLanguage={language}
+              onRecordingChange={setRecording}
+              disabled={busy}
+            />
+            <button
+              className="secondary"
+              disabled={busy || recording || !text.trim()}
+              onClick={() =>
+                task(async () => {
+                  const result = await api(
+                    `/orders/${order.id}/voice-adjustment`,
+                    { transcript: text, language_mode: mode },
+                  );
+                  const item = order.items.find(
+                    (item) => item.product_id === result.product_id,
+                  );
+                  const before = proposal.find(
+                    (line) => line.product_id === result.product_id,
+                  ).quantity;
+                  changeLine(result.product_id, { quantity: result.quantity });
+                  setAdjustment({
+                    name: item.name,
+                    strength: item.strength,
+                    unit: item.unit,
+                    before,
+                    after: result.quantity,
+                  });
+                })
+              }
+            >
+              {t("preview_adjustment")}
+            </button>
+            <p className="muted">{t("adjustment_example")}</p>
+            {adjustment && (
+              <div className="adjustment-preview" role="status">
+                <strong>
+                  {adjustment.name} {adjustment.strength}
+                </strong>
+                <p>
+                  {t("previous_quantity")}: {adjustment.before}{" "}
+                  {adjustment.unit} → {t("proposed")}: {adjustment.after}{" "}
+                  {adjustment.unit}
+                </p>
+                <p>
+                  {t("proposed_payable")}: {totals ? money(totals.total) : "—"}
+                </p>
+                <p>{t("preview_only")}</p>
+              </div>
+            )}
+          </section>
+          <p>{t("acceptance_required")}</p>
+          <label className="check-label">
+            <input
+              type="checkbox"
+              checked={reviewed}
+              onChange={(event) => setReviewed(event.target.checked)}
+            />
+            {t("intended")}
+          </label>
+          <div className="actions">
+            <button
+              disabled={
+                busy ||
+                recording ||
+                !reviewed ||
+                invalid ||
+                availability === null
+              }
+              onClick={() =>
+                task(async () => {
+                  actionKeys.current.propose ??= requestKey();
+                  await onUpdate(
+                    await api(`/orders/${order.id}/propose`, {
+                      version: order.version,
+                      idempotency_key: actionKeys.current.propose,
+                      items: proposal,
+                      transcript: text,
+                      language_mode: mode,
+                      source,
+                    }),
+                  );
+                })
+              }
+            >
+              {t("confirm_available")}
+            </button>
+            <button
+              className="secondary"
+              disabled={busy || recording}
+              onClick={() => action("reject")}
+            >
+              {t("reject_order")}
+            </button>
+          </div>
+        </>
+      )}
+      <details className="purchase-summary">
+        <summary>{t("summary_readback")}</summary>
+        <pre className="summary-text">{summary}</pre>
+        <ReadBack text={summary} language={language} />
+      </details>
       <details>
-        <summary>{t("transcript")}</summary>
+        <summary>{t("original_transcript_notes")}</summary>
         <p>{order.transcript}</p>
         <p>
           {t("notes")}: {order.instructions?.join("; ")}
         </p>
       </details>
-      {!retailer && active && (
-        <div className="panel">
-          <h2>{t("propose")}</h2>
-          <LanguageSelect
-            value={mode}
-            onChange={setMode}
-            label={t("language")}
-          />
-          <VoiceField
-            label={t("preview_adjustment")}
-            value={text}
-            onChange={(value, origin) => {
-              setText(value);
-              setSource(origin);
-              setReviewed(false);
-            }}
-            languageMode={mode}
-            interfaceLanguage={language}
-            onRecordingChange={setRecording}
-          />
-          <button
-            disabled={busy || recording || !text.trim()}
-            onClick={() =>
-              task(async () => {
-                const result = await api(
-                  `/orders/${order.id}/voice-adjustment`,
-                  { transcript: text, language_mode: mode },
-                );
-                setProposal((current) =>
-                  current.map((i) =>
-                    i.product_id === result.product_id
-                      ? { ...i, quantity: result.quantity }
-                      : i,
-                  ),
-                );
-                setReviewed(false);
-              })
-            }
-          >
-            {t("preview_adjustment")}
-          </button>
-          <p>
-            Supported example: Dolo 650, fifteen strips physically available.
-            Preview before confirming.
-          </p>
-          {proposal.map((line, index) => {
-            const item = order.items.find(
-              (i) => i.product_id === line.product_id,
-            );
-            const available =
-              availability
-                .filter((i) => i.product_id === line.product_id)
-                .reduce((n, i) => n + i.available, 0) +
-              (order.status === "awaiting_distributor" ? 0 : item.proposed);
-            return (
-              <div className="draft-line" key={line.product_id}>
-                <strong>
-                  {item.name} {item.strength} · {item.pack_size} ·{" "}
-                  {item.product_id}
-                </strong>
-                <p>
-                  {t("requested")}: {item.requested} · {t("available")}:{" "}
-                  {available}
-                </p>
-                <label>
-                  {t("proposed")} ({item.unit})
-                  <input
-                    type="number"
-                    min="0"
-                    max={Math.min(item.requested, available)}
-                    value={line.quantity}
-                    onChange={(e) => {
-                      setProposal(
-                        proposal.map((l, i) =>
-                          i === index
-                            ? { ...l, quantity: Number(e.target.value) }
-                            : l,
-                        ),
-                      );
-                      setReviewed(false);
-                      actionKeys.current.propose = requestKey();
-                    }}
-                  />
-                </label>
-                <label>
-                  {t("unit_price")}
-                  <input
-                    type="number"
-                    min="0"
-                    max="100000000"
-                    value={line.price_paise}
-                    onChange={(e) => {
-                      setProposal(
-                        proposal.map((l, i) =>
-                          i === index
-                            ? { ...l, price_paise: Number(e.target.value) }
-                            : l,
-                        ),
-                      );
-                      setReviewed(false);
-                      actionKeys.current.propose = requestKey();
-                    }}
-                  />
-                </label>
-              </div>
-            );
-          })}
-          <p>
-            {t("payable")}:{" "}
-            {money(
-              proposal.reduce((n, l) => n + l.quantity * l.price_paise, 0),
-            )}
-            . Database availability only; physical scanning is not claimed.
-          </p>
-          <label className="check-label">
-            <input
-              type="checkbox"
-              checked={reviewed}
-              onChange={(e) => setReviewed(e.target.checked)}
-            />
-            {t("intended")}
-          </label>
-          <button
-            disabled={busy || recording || !reviewed}
-            onClick={() =>
-              task(async () => {
-                actionKeys.current.propose ??= requestKey();
-                await onUpdate(
-                  await api(`/orders/${order.id}/propose`, {
-                    version: order.version,
-                    idempotency_key: actionKeys.current.propose,
-                    items: proposal,
-                    transcript: text,
-                    language_mode: mode,
-                    source,
-                  }),
-                );
-              })
-            }
-          >
-            {t("propose")}
-          </button>
-          <button
-            className="secondary"
-            disabled={busy}
-            onClick={() => action("reject")}
-          >
-            {t("reject")}
-          </button>
-        </div>
-      )}
       <div className="actions">
         {retailer && order.status === "awaiting_acceptance" && (
           <button disabled={busy} onClick={() => action("accept")}>
@@ -1325,7 +1383,10 @@ function OrderDetail({
         )}
       </div>
       <details>
-        <summary>English commercial version history</summary>
+        <summary>{t("order_history")}</summary>
+        <p>
+          {t("order_reference")}: {order.id}
+        </p>
         <pre>{JSON.stringify(order.history, null, 2)}</pre>
       </details>
     </section>
@@ -1356,7 +1417,7 @@ function NotificationPage({ notifications, t, mark, open }) {
           className={`panel notification ${n.unread ? "unread" : "read"}`}
         >
           <pre>{n.message}</pre>
-          <small>{n.at}</small>
+          <small>{istDate(n.at)}</small>
           {n.original_language_note && (
             <p>Historical message (original English)</p>
           )}
@@ -1414,21 +1475,21 @@ function Inventory({ stock, api, t, task, busy, onUpdate }) {
             />
           </label>
           <label>
-            {t("listed_price")}
-            <input
-              type="number"
-              min="0"
-              value={edits[row.id]?.price_paise ?? row.price_paise}
-              onChange={(e) =>
-                setEdits({
-                  ...edits,
-                  [row.id]: {
-                    ...edits[row.id],
-                    price_paise: Number(e.target.value),
-                  },
-                })
-              }
-            />
+            {t("unit_price_rupees")}
+            <div className="rupee-input">
+              <span aria-hidden="true">₹</span>
+              <RupeeInput
+                value={Number(row.price_paise)}
+                label={`${t("unit_price_rupees")} · ${row.name} ${row.strength}`}
+                disabled={busy}
+                onChange={(value) =>
+                  setEdits({
+                    ...edits,
+                    [row.id]: { ...edits[row.id], price_paise: value },
+                  })
+                }
+              />
+            </div>
           </label>
           <label>
             {t("adjustment_reason")}
@@ -1443,7 +1504,11 @@ function Inventory({ stock, api, t, task, busy, onUpdate }) {
             />
           </label>
           <button
-            disabled={busy || !edits[row.id]?.reason?.trim()}
+            disabled={
+              busy ||
+              edits[row.id]?.price_paise === null ||
+              !edits[row.id]?.reason?.trim()
+            }
             onClick={() =>
               task(async () => {
                 await api(
