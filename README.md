@@ -17,25 +17,6 @@ docker compose up --build -d
 
 ---
 
-# 🏆 India Runs on Voice — Hackathon Submission
-
-**Track:** Small Business
-**Team:** DealProof
-**Demo Video:** *(YouTube link — to be added)*
-**Live Link:** *(optional — to be added)*
-
-> **DealProof — Speak. Verify. Fulfil.** A Kannada-speaking pharmacy retailer orders medicines from a Hindi-speaking distributor. Each sees their own language. One authoritative English ledger records exact SKUs, quantities and amounts. No API keys required.
-
-### Quick start
-```sh
-docker compose up --build -d
-# Open http://localhost:3000
-```
-
-> **Note for judges:** The active app is in `procurement/`. The root `backend/`, `frontend/` and root `Dockerfile` are archived from an earlier Python prototype and are NOT launched by `docker-compose.yml`.
-
----
-
 # DealProof — Speak. Verify. Fulfil.
 
 B2B pharmacy procurement using React, Node/Express, MySQL and deterministic language packs. Speak or type a supported procurement request, review exact medicines, and trade across language barriers through structured localized messages. One authoritative English commercial ledger records agreed quantities and integer-paise amounts.

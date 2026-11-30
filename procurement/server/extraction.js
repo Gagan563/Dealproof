@@ -61,9 +61,18 @@ const words = {
   nabbe: 90,
   sau: 100,
   ippatthu: 20,
+  ippattu: 20,
   muppathu: 30,
+  moovattu: 30,
   nalavathu: 40,
+  nalavattu: 40,
   aimbathu: 50,
+  aivattu: 50,
+  aravattu: 60,
+  eppattu: 70,
+  embattu: 80,
+  tombattu: 90,
+  nooru: 100,
 };
 export function number(v) {
   const normalized = v.toLowerCase().trim();

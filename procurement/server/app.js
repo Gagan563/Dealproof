@@ -5,6 +5,7 @@ import bcrypt from "bcryptjs";
 import { z } from "zod";
 import PDFDocument from "pdfkit";
 import * as C from "./commercial.js";
+import * as I from "./intelligence.js";
 import * as S from "./service.js";
 import { lock } from "./db.js";
 import { getPack, canonicalVoice, languageMetadata } from "./language-packs.js";
@@ -607,6 +608,32 @@ export function createApp(
           );
       doc.end();
     }),
+  );
+  app.get(
+    "/api/voice-stats",
+    route((req) => I.voiceStats(db, req.actor)),
+  );
+  app.get(
+    "/api/reorder-suggestions",
+    route((req) => I.reorderSuggestions(db, req.actor)),
+  );
+  app.get(
+    "/api/expiry-alerts",
+    route((req) => {
+      const days =
+        req.query.days === undefined
+          ? 90
+          : z.coerce.number().int().min(1).max(3650).parse(req.query.days);
+      return I.expiryAlerts(db, req.actor, days);
+    }),
+  );
+  app.get(
+    "/api/supplier-scores",
+    route((req) => I.supplierScores(db, req.actor)),
+  );
+  app.get(
+    "/api/orders/:id/whatsapp-summary",
+    route((req) => I.whatsappSummary(db, req.actor, key.parse(req.params.id))),
   );
   app.use("/api", (req, res) =>
     res.status(404).json({ error: "API route not found" }),

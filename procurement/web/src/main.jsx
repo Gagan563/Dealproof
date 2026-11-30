@@ -130,7 +130,12 @@ function App() {
     [shortages, setShortages] = useState([]),
     [stock, setStock] = useState([]),
     [ledger, setLedger] = useState(null),
-    [alternative, setAlternative] = useState(null);
+    [alternative, setAlternative] = useState(null),
+    [prefill, setPrefill] = useState(null),
+    [voiceStats, setVoiceStats] = useState(null),
+    [reorderPlan, setReorderPlan] = useState(null),
+    [expiryAlerts, setExpiryAlerts] = useState(null),
+    [supplierScores, setSupplierScores] = useState(null);
   const [busy, setBusy] = useState(false),
     [error, setError] = useState(""),
     [onboarding, setOnboarding] = useState("en");
@@ -140,6 +145,22 @@ function App() {
   const token = session?.token;
   const activeToken = useRef(token);
   activeToken.current = token;
+  const resetWorkspace = useCallback(() => {
+    setValidated(false);
+    setOrders([]);
+    setNotifications([]);
+    setOrder(null);
+    setShortages([]);
+    setStock([]);
+    setLedger(null);
+    setAlternative(null);
+    setPrefill(null);
+    setVoiceStats(null);
+    setReorderPlan(null);
+    setExpiryAlerts(null);
+    setSupplierScores(null);
+    setView("overview");
+  }, []);
   const api = useCallback(
     async (path, body, method) => {
       const res = await fetch(`/api${path}`, {
@@ -162,11 +183,7 @@ function App() {
         if (res.status === 401 && path !== "/login") {
           storage.set(null);
           setSession(null);
-          setValidated(false);
-          setOrders([]);
-          setNotifications([]);
-          setOrder(null);
-          setView("overview");
+          resetWorkspace();
         }
         throw Error(data.error || "Request failed");
       }
@@ -181,11 +198,27 @@ function App() {
   }, [api]);
   const refresh = useCallback(async () => {
     if (!token) return;
-    const [o, n] = await Promise.all([api("/orders"), api("/notifications")]);
+    const isRetailer = session?.user?.role === "retailer";
+    const [o, n, vs, ss, roleInsight] = await Promise.all([
+      api("/orders"),
+      api("/notifications"),
+      api("/voice-stats").catch(() => null),
+      api("/supplier-scores").catch(() => null),
+      (isRetailer ? api("/reorder-suggestions") : api("/expiry-alerts")).catch(() => null),
+    ]);
     if (activeToken.current !== token) return;
     setOrders(o);
     setNotifications(n);
-  }, [api, token]);
+    setVoiceStats(vs);
+    setSupplierScores(ss);
+    if (isRetailer) {
+      setReorderPlan(roleInsight);
+      setExpiryAlerts(null);
+    } else {
+      setExpiryAlerts(roleInsight);
+      setReorderPlan(null);
+    }
+  }, [api, token, session?.user?.role]);
   useEffect(() => {
     if (!token) return;
     let alive = true;
@@ -237,9 +270,8 @@ function App() {
   async function login(email, password) {
     const next = await api("/login", { email, password });
     storage.set(next);
+    resetWorkspace();
     setSession(next);
-    setValidated(false);
-    setView("overview");
   }
   async function chooseLanguage(value) {
     const user = await api("/me/language", { language_mode: value }, "PUT");
@@ -259,11 +291,21 @@ function App() {
     setError("");
     await task(async () => {
       if (next === "unavailable") setShortages(await api("/unavailable"));
-      if (next === "inventory") setStock(await api("/inventory"));
+      if (next === "inventory") {
+        const [inv, exp] = await Promise.all([
+          api("/inventory"),
+          api("/expiry-alerts").catch(() => null),
+        ]);
+        setStock(inv);
+        setExpiryAlerts(exp);
+      }
       if (next === "ledger") setLedger(await api("/ledger"));
       if (next === "notifications")
         setNotifications(await api("/notifications"));
-      if (next === "new_order") setAlternative(null);
+      if (next === "new_order") {
+        setAlternative(null);
+        setPrefill(null);
+      }
       setView(next);
     });
   }
@@ -421,9 +463,7 @@ function App() {
               window.speechSynthesis?.cancel();
               storage.set(null);
               setSession(null);
-              setValidated(false);
-              setOrder(null);
-              setOrders([]);
+              resetWorkspace();
             }}
           >
             {t("signout")}
@@ -444,7 +484,7 @@ function App() {
                 disabled={busy || session.user.email === acc.email}
                 onClick={() => task(() => login(acc.email, acc.password || "demo"))}
               >
-                {acc.role === "retailer" ? "🏪" : "🏭"} {acc.name || acc.email}
+                {acc.role === "retailer" ? "🏪 Retailer" : "🏭 Distributor"} · {acc.email}
                 {session.user.email === acc.email && " ✓"}
               </button>
             ))}
@@ -521,6 +561,86 @@ function App() {
                       {t(retailer ? "new_order" : "incoming")}
                     </button>
                   </div>
+                  {voiceStats && (
+                    <section className="panel">
+                      <h2>Voice &amp; Ledger Telemetry</h2>
+                      <p>
+                        Voice orders: {voiceStats.voice_orders}/
+                        {voiceStats.captured_orders} ({voiceStats.voice_percentage}
+                        %) · Multilingual: {voiceStats.multilingual_orders} ·
+                        Hash-chained receipts: {voiceStats.hash_chained_orders}
+                      </p>
+                      <small>{voiceStats.insight}</small>
+                    </section>
+                  )}
+                  {retailer && reorderPlan?.suggestions?.length > 0 && (
+                    <section className="panel">
+                      <h2>Smart Reorder Suggestions</h2>
+                      <p>{reorderPlan.message}</p>
+                      {reorderPlan.suggestions.slice(0, 3).map((item) => (
+                        <div key={item.product_id} className="draft-line">
+                          <strong>
+                            {item.name} {item.strength}
+                          </strong>{" "}
+                          · Avg {item.avg_quantity} {item.unit} ({item.urgency})
+                          <br />
+                          <small>
+                            {item.last_wholesaler}:{" "}
+                            {item.last_wholesaler_available} {item.unit} in
+                            stock
+                            {item.best_alternative
+                              ? ` · Alt: ${item.best_alternative.wholesaler_name} (${item.best_alternative.available} ${item.unit})`
+                              : ""}
+                          </small>
+                          <div>
+                            <button
+                              className="secondary"
+                              disabled={busy}
+                              onClick={() => {
+                                setAlternative(null);
+                                setPrefill({
+                                  supplierId:
+                                    item.best_alternative?.wholesaler_id ??
+                                    item.last_wholesaler_id,
+                                  transcript: item.suggested_text,
+                                });
+                                setView("new_order");
+                              }}
+                            >
+                              Fill in voice order ({item.suggested_text})
+                            </button>
+                          </div>
+                        </div>
+                      ))}
+                    </section>
+                  )}
+                  {!retailer && expiryAlerts && (
+                    <section className="panel">
+                      <h2>Shelf-Life &amp; FEFO Compliance</h2>
+                      <p>{expiryAlerts.message}</p>
+                      <button
+                        className="secondary"
+                        onClick={() => navigate("inventory")}
+                      >
+                        {t("inventory")}
+                      </button>
+                    </section>
+                  )}
+                  {supplierScores?.wholesalers?.length > 0 && (
+                    <section className="panel">
+                      <h2>Supplier Stock Readiness</h2>
+                      {supplierScores.wholesalers.map((w) => (
+                        <p key={w.wholesaler_id}>
+                          <strong>{w.name}</strong> ·{" "}
+                          {w.in_stock_skus}/{w.listed_skus} SKUs in stock (
+                          {w.catalog_coverage_pct}%)
+                          {w.fill_rate_pct !== null
+                            ? ` · Fill rate: ${w.fill_rate_pct}%`
+                            : ""}
+                        </p>
+                      ))}
+                    </section>
+                  )}
                   <OrderList
                     orders={orders.slice(0, 5)}
                     t={t}
@@ -543,7 +663,9 @@ function App() {
                   key={
                     alternative
                       ? `${alternative.source_order_id}-${alternative.product_id}`
-                      : "new"
+                      : prefill
+                        ? `${prefill.supplierId}-${prefill.transcript}`
+                        : "new"
                   }
                   {...{
                     api,
@@ -555,6 +677,7 @@ function App() {
                     busy,
                     task,
                     alternative,
+                    prefill,
                   }}
                   onSubmitted={async (data) => {
                     setOrder(data);
@@ -645,8 +768,11 @@ function App() {
               )}
               {view === "inventory" && (
                 <Inventory
-                  {...{ stock, api, t, task, busy }}
-                  onUpdate={setStock}
+                  {...{ stock, api, t, task, busy, expiryAlerts }}
+                  onUpdate={async (nextStock) => {
+                    setStock(nextStock);
+                    setExpiryAlerts(await api("/expiry-alerts").catch(() => null));
+                  }}
                 />
               )}
               {view === "ledger" && ledger && (
@@ -770,13 +896,14 @@ function NewOrder({
   busy,
   task,
   alternative,
+  prefill,
   onSubmitted,
 }) {
   const [supplier, setSupplier] = useState(
-    alternative?.supplier.id ?? suppliers[0]?.id ?? "",
+    alternative?.supplier.id ?? prefill?.supplierId ?? suppliers[0]?.id ?? "",
   );
   const [mode, setMode] = useState(language),
-    [text, setText] = useState(""),
+    [text, setText] = useState(prefill?.transcript ?? ""),
     [source, setSource] = useState("typed"),
     [recording, setRecording] = useState(false);
   const [draft, setDraft] = useState(null),
@@ -1121,6 +1248,8 @@ function OrderDetail({
     [recording, setRecording] = useState(false),
     [reviewed, setReviewed] = useState(false),
     [adjustment, setAdjustment] = useState(null),
+    [shareSlip, setShareSlip] = useState(null),
+    [copiedSlip, setCopiedSlip] = useState(false),
     [availabilityError, setAvailabilityError] = useState("");
   const actionKeys = useRef({});
   useEffect(() => {
@@ -1433,6 +1562,34 @@ function OrderDetail({
           </button>
         )}
       </div>
+      <details
+        onToggle={(e) => {
+          if (e.currentTarget.open && !shareSlip) {
+            api(`/orders/${order.id}/whatsapp-summary`)
+              .then(setShareSlip)
+              .catch(() => {});
+          }
+        }}
+      >
+        <summary>WhatsApp / SMS Share Slip (bilingual)</summary>
+        {shareSlip ? (
+          <>
+            <pre className="summary-text">{shareSlip.text}</pre>
+            <button
+              className="secondary"
+              type="button"
+              onClick={async () => {
+                await navigator.clipboard?.writeText(shareSlip.text);
+                setCopiedSlip(true);
+              }}
+            >
+              {copiedSlip ? "Copied to clipboard" : "Copy WhatsApp / SMS Slip"}
+            </button>
+          </>
+        ) : (
+          <p>Loading formatted commercial slip…</p>
+        )}
+      </details>
       <details>
         <summary>{t("order_history")}</summary>
         <p>
@@ -1486,7 +1643,7 @@ function NotificationPage({ notifications, t, mark, open }) {
     </section>
   );
 }
-function Inventory({ stock, api, t, task, busy, onUpdate }) {
+function Inventory({ stock, api, t, task, busy, expiryAlerts, onUpdate }) {
   const [edits, setEdits] = useState({});
   return (
     <section>
@@ -1495,6 +1652,22 @@ function Inventory({ stock, api, t, task, busy, onUpdate }) {
         Available = on hand − reserved − damaged − quarantined, only for
         eligible unexpired stock.
       </p>
+      {expiryAlerts && (
+        <section className="panel">
+          <h2>Shelf-Life &amp; Expiry Alerts</h2>
+          <p>{expiryAlerts.message}</p>
+          {expiryAlerts.alerts?.map((alert) => (
+            <p key={alert.inventory_id}>
+              <strong>
+                {alert.name} {alert.strength}
+              </strong>{" "}
+              · Batch {alert.batch_number} · Expiry {alert.expiry} (
+              {alert.severity}, {alert.days_until_expiry}d) · At risk:{" "}
+              {alert.at_risk_quantity} {alert.unit}
+            </p>
+          ))}
+        </section>
+      )}
       {stock.map((row) => (
         <section className="panel" key={row.id}>
           <h2>
