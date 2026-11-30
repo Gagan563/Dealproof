@@ -83,6 +83,15 @@ async function access(db, actor, oid, write = false) {
   );
   return o;
 }
+export async function deliveryDefault(db, actor) {
+  ensure(actor.role === "retailer", "Retailer role required", 403);
+  const [row] = await db.all(
+    "SELECT address FROM retailer_delivery_defaults WHERE retailer_id=?",
+    [actor.org_id],
+  );
+  return { address: row?.address ?? "" };
+}
+
 export async function detail(db, actor, oid) {
   const o = await access(db, actor, oid);
   const items = await db.all(
@@ -95,6 +104,13 @@ export async function detail(db, actor, oid) {
   );
   return {
     ...o,
+    delivery_address:
+      (
+        await db.all(
+          "SELECT address FROM order_delivery_addresses WHERE order_id=?",
+          [oid],
+        )
+      )[0]?.address ?? null,
     instructions: JSON.parse(o.instructions),
     items,
     reservations,
@@ -250,6 +266,19 @@ export async function confirm(db, actor, input) {
       now(),
       new Date(Date.now() + 24 * 3600000).toISOString(),
     ]);
+    if (input.delivery_address) {
+      await d.run(
+        "INSERT INTO order_delivery_addresses (order_id,address) VALUES (?,?)",
+        [o.id, input.delivery_address],
+      );
+      if (input.remember_delivery_address)
+        await d.run(
+          d.mysql
+            ? "INSERT INTO retailer_delivery_defaults (retailer_id,address) VALUES (?,?) ON DUPLICATE KEY UPDATE address=?"
+            : "INSERT INTO retailer_delivery_defaults (retailer_id,address) VALUES (?,?) ON CONFLICT(retailer_id) DO UPDATE SET address=?",
+          [actor.org_id, input.delivery_address, input.delivery_address],
+        );
+    }
     await recordDraft(d, actor, o.id, input);
     await appendVoiceEvent(d, o.id, actor.id, "confirmed", {
       items: input.items,
@@ -273,6 +302,12 @@ export async function confirm(db, actor, input) {
       const count = Math.min(
         item.quantity,
         rows.reduce((s, i) => s + available(i), 0),
+      );
+      ensure(
+        item.expected_available_quantity === undefined ||
+          count === item.expected_available_quantity,
+        "Stock changed. Review the updated availability before confirming.",
+        409,
       );
       ensure(
         input.accept_partial || count === item.quantity,

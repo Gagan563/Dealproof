@@ -47,9 +47,14 @@ const voiceCapture = z
 const confirmSchema = z
   .object({
     wholesaler_id: key,
-    items: z.array(line).min(1).max(100),
+    items: z
+      .array(line.extend({ expected_available_quantity: quantity.optional() }))
+      .min(1)
+      .max(100),
     transcript: text,
     delivery_preference: z.string().max(1000).nullable().optional(),
+    delivery_address: z.string().trim().min(1).max(600).optional(),
+    remember_delivery_address: z.boolean().optional(),
     additional_instructions: z.array(z.string().max(1000)).max(30).optional(),
     accept_partial: z.boolean(),
     confirmed: z.literal(true),
@@ -213,6 +218,10 @@ export function createApp(
       S.ensure(req.actor.role === "admin", "Administrator role required", 403);
       return confusablePairs(await S.catalog(db));
     }),
+  );
+  app.get(
+    "/api/delivery-default",
+    route(async (req) => S.deliveryDefault(db, req.actor)),
   );
   app.get(
     "/api/languages",

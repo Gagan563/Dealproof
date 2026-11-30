@@ -918,3 +918,19 @@ footer {
 .spoken-change dl { display: flex; gap: 1.5rem; margin: 0; }
 .spoken-change dt { color: #3b5c60; }
 .spoken-change dd { margin: 0; font-size: 1.25rem; font-weight: 700; }
+
+.order-options { margin: 0.75rem 0; }
+.order-options label:first-of-type { margin-top: 0.75rem; }
+.quick-order-line { padding: 0.875rem 0; border-bottom: 1px solid #dbe5e9; }
+.quick-order-summary, .quick-choices, .stock-summary li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+}
+.quick-choices { justify-content: flex-start; }
+.quick-order-line details { margin-top: 0.45rem; }
+.quick-order-line .extract-line { margin: 0.75rem 0 0; }
+.stock-summary { list-style: none; padding: 0; margin: 0; }
+.stock-summary li { padding: 0.55rem 0; border-bottom: 1px solid #dbe5e9; }

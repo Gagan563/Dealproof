@@ -41,6 +41,8 @@ test(
       await Promise.all(ids.map((oid) => S.cancel(db, retailer, oid)));
       const same = {
         ...input,
+        delivery_address: "Demo Shop, Main Road",
+        remember_delivery_address: true,
         items: [{ product_id: "p1", quantity: 20, unit: "strip" }],
         idempotency_key: S.id(),
       };
@@ -50,6 +52,8 @@ test(
       ]);
       assert.equal(dupe[0], dupe[1]);
       let order = await S.detail(db, packer, dupe[0]);
+      assert.equal(order.delivery_address, "Demo Shop, Main Road");
+      assert.deepEqual(await S.deliveryDefault(db, retailer), { address: order.delivery_address });
       const item = order.items[0],
         r = order.reservations[0];
       await S.pack(db, packer, order.id, {

@@ -1112,3 +1112,96 @@ test("receipt chain records all voice handoffs atomically and detects changed or
     await c.db.close();
   }
 });
+
+test("retailer can remember a delivery address without rewriting previous orders or exposing other retailers' defaults", async () => {
+  const c = await setup();
+  try {
+    const client = request(c.app);
+    const login = await client
+      .post("/api/login")
+      .send({
+        email: "retailer@dealproof.demo",
+        password: "DealProof-demo-2026!",
+      })
+      .expect(200);
+    const authorization = { type: "bearer" };
+    const initial = "Shop 4, Main Road";
+    const other = "Branch 2, Market Road";
+    const order = (extra) =>
+      client
+        .post("/api/orders")
+        .auth(login.body.token, authorization)
+        .send(
+          input(
+            [
+              {
+                product_id: "p1",
+                quantity: 1,
+                unit: "strip",
+                expected_available_quantity: 1,
+              },
+            ],
+            extra,
+          ),
+        );
+    const saved = (
+      await order({
+        delivery_address: initial,
+        remember_delivery_address: true,
+      }).expect(200)
+    ).body;
+    await client
+      .get("/api/delivery-default")
+      .auth(login.body.token, authorization)
+      .expect(200, { address: initial });
+    const oneOff = (await order({ delivery_address: other }).expect(200)).body;
+    assert.equal(oneOff.delivery_address, other);
+    assert.deepEqual(await S.deliveryDefault(c.db, c.retailer), {
+      address: initial,
+    });
+    assert.deepEqual(await S.deliveryDefault(c.db, c.other), { address: "" });
+    await assert.rejects(
+      () => S.deliveryDefault(c.db, c.admin),
+      /Retailer role required/,
+    );
+    const stale = input(
+      [
+        {
+          product_id: "p2",
+          quantity: 1,
+          unit: "strip",
+          expected_available_quantity: 1,
+        },
+      ],
+      {
+        delivery_address: other,
+        remember_delivery_address: true,
+      },
+    );
+    await client
+      .post("/api/orders")
+      .auth(login.body.token, authorization)
+      .send(stale)
+      .expect(409);
+    assert.equal((await S.deliveryDefault(c.db, c.retailer)).address, initial);
+    await order({
+      delivery_address: other,
+      remember_delivery_address: true,
+    }).expect(200);
+    assert.equal((await S.deliveryDefault(c.db, c.retailer)).address, other);
+    assert.equal(
+      (await S.detail(c.db, c.retailer, saved.id)).delivery_address,
+      initial,
+    );
+    assert.equal(
+      (await S.detail(c.db, c.admin, saved.id)).delivery_address,
+      initial,
+    );
+    await assert.rejects(
+      () => S.detail(c.db, c.other, saved.id),
+      /Access denied/,
+    );
+  } finally {
+    await c.db.close();
+  }
+});

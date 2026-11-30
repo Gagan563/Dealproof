@@ -156,8 +156,11 @@ function App() {
     [lines, setLines] = useState([]),
     [availability, setAvailability] = useState(null),
     [supplier, setSupplier] = useState("w1"),
-    [partial, setPartial] = useState(false),
-    [reviewed, setReviewed] = useState(false),
+    [savedAddress, setSavedAddress] = useState(""),
+    [addressEdit, setAddressEdit] = useState(null),
+    [rememberAddress, setRememberAddress] = useState(false),
+    [stockError, setStockError] = useState(""),
+    [retryStock, setRetryStock] = useState(0),
     [requestKey, setRequestKey] = useState(() => crypto.randomUUID());
   const [packInputs, setPackInputs] = useState({}),
     [receipt, setReceipt] = useState({}),
@@ -186,8 +189,9 @@ function App() {
     retailer = user?.role === "retailer",
     warehouse = ["admin", "packer"].includes(user?.role),
     admin = user?.role === "admin";
-  async function api(path, body) {
+  async function api(path, body, signal) {
     const res = await fetch("/api" + path, {
+      signal,
       method: body === undefined ? "GET" : "POST",
       headers: {
         ...(session ? { Authorization: `Bearer ${session.token}` } : {}),
@@ -196,7 +200,10 @@ function App() {
       body: body === undefined ? undefined : JSON.stringify(body),
     });
     const data = await res.json();
-    if (!res.ok) throw Error(data.error || "Request failed");
+    if (!res.ok)
+      throw Object.assign(Error(data.error || "Request failed"), {
+        status: res.status,
+      });
     return data;
   }
   const [voiceInProgress, setVoiceInProgress] = useState(false);
@@ -211,6 +218,20 @@ function App() {
   useEffect(() => {
     if (!session) return;
     let current = true;
+    setSavedAddress("");
+    setAddressEdit(null);
+    setRememberAddress(false);
+    if (retailer)
+      api("/delivery-default")
+        .then(({ address }) => {
+          if (current) setSavedAddress(address);
+        })
+        .catch(() => {
+          if (current)
+            setError(
+              "Could not load the saved address. Check delivery details before confirming.",
+            );
+        });
     api("/languages")
       .then((packs) => {
         if (current) setLanguagePacks(packs);
@@ -370,8 +391,7 @@ function App() {
         };
       }),
     );
-    setAvailability(null);
-    setReviewed(false);
+
     setRequestKey(crypto.randomUUID());
   }
   async function answerStrength(line, answer) {
@@ -395,8 +415,7 @@ function App() {
           : item,
       ),
     );
-    setAvailability(null);
-    setReviewed(false);
+
     setRequestKey(crypto.randomUUID());
   }
   function newOrder(text = "", wid = "w1") {
@@ -405,9 +424,10 @@ function App() {
     setSupplier(wid);
     setExtraction(null);
     setLines([]);
-    setAvailability(null);
-    setPartial(false);
-    setReviewed(false);
+
+    setAddressEdit(null);
+    setRememberAddress(false);
+
     setRequestKey(crypto.randomUUID());
     setView("new");
   }
@@ -435,8 +455,7 @@ function App() {
         unit: i.unit || "",
       })),
     );
-    setAvailability(null);
-    setReviewed(false);
+
     setRequestKey(crypto.randomUUID());
   }
   async function trySpokenCorrection() {
@@ -447,6 +466,18 @@ function App() {
     });
     setLanguageMode("hinglish");
     newOrder(correctionExample, supplier);
+    focusDemoReview.current = true;
+    applyExtractedDraft(result);
+  }
+  async function repeatPreviousOrder(order) {
+    const phrase = "Same as last order";
+    const result = await api("/extract", {
+      transcript: phrase,
+      wholesaler_id: order.wholesaler_id,
+      language_mode: languageMode,
+      base_order_id: order.id,
+    });
+    newOrder(phrase, order.wholesaler_id);
     focusDemoReview.current = true;
     applyExtractedDraft(result);
   }
@@ -465,16 +496,14 @@ function App() {
           }
         : current,
     );
-    setAvailability(null);
-    setReviewed(false);
+
     setRequestKey(crypto.randomUUID());
   }
   function changeLanguage(mode) {
     setLanguageMode(mode);
     setExtraction(null);
     setLines([]);
-    setAvailability(null);
-    setReviewed(false);
+
     setProposal(null);
     setReceiptProposal(null);
   }
@@ -490,12 +519,14 @@ function App() {
     !extraction?.issues?.length &&
     !extraction?.removals?.length &&
     lines.length > 0 &&
+    new Set(lines.map((line) => line.product_id)).size === lines.length &&
     lines.every(
       (l) =>
         l.product_id &&
         (!l.exact_choice_required || l.exact_choice_confirmed) &&
         Number.isInteger(Number(l.quantity)) &&
         Number(l.quantity) > 0 &&
+        Number(l.quantity) <= 1000000 &&
         catalog.find((product) => product.id === l.product_id)?.unit === l.unit,
     );
   const payloadLines = () =>
@@ -504,6 +535,34 @@ function App() {
       quantity: Number(l.quantity),
       unit: l.unit,
     }));
+  const lastSupplierOrder = orders.find(
+    (order) =>
+      order.wholesaler_id === supplier &&
+      !["cancelled", "expired"].includes(order.status),
+  );
+  const stockRequest =
+    view === "new" && ready && session
+      ? JSON.stringify({ wholesaler_id: supplier, items: payloadLines() })
+      : "";
+  useEffect(() => {
+    setAvailability(null);
+    setStockError("");
+    if (!stockRequest) return;
+    const controller = new AbortController();
+    api("/availability", JSON.parse(stockRequest), controller.signal)
+      .then((rows) => {
+        if (!controller.signal.aborted)
+          setAvailability({ request: stockRequest, rows });
+      })
+      .catch((error) => {
+        if (!controller.signal.aborted) setStockError(error.message);
+      });
+    return () => controller.abort();
+  }, [stockRequest, session?.token, retryStock]);
+  const stockRows =
+    availability?.request === stockRequest ? availability?.rows : null;
+  const shortfall = stockRows?.some((row) => row.supply < row.quantity);
+  const deliveryAddress = (addressEdit ?? savedAddress).trim();
   const reorderDiff = extraction?.reorder_baseline
     ?.flatMap((prior) => {
       const line = lines.find((item) => item.product_id === prior.product_id);
@@ -980,53 +1039,12 @@ function App() {
                   Load English demo order
                 </button>
               </div>
-              {!transcript.trim() && (
-                <section className="correction-demo">
-                  <div>
-                    <h2>Try changing a quantity mid-order</h2>
-                    <p>“{correctionExample}”</p>
-                  </div>
-                  <button
-                    type="button"
-                    className="secondary"
-                    disabled={busy || !languagePacks.length}
-                    onClick={() => task(trySpokenCorrection)}
-                  >
-                    Preview this example
-                  </button>
-                </section>
-              )}
               <section className="panel">
-                <label>
-                  Wholesaler
-                  <select
-                    value={supplier}
-                    onChange={(e) => {
-                      setSupplier(e.target.value);
-                      if (
-                        extraction?.base_order_id ||
-                        extraction?.reorder_choices
-                      ) {
-                        setExtraction(null);
-                        setLines([]);
-                      }
-                      setAvailability(null);
-                      setReviewed(false);
-                      setRequestKey(crypto.randomUUID());
-                    }}
-                  >
-                    {suppliers.map((s) => (
-                      <option value={s.id} key={s.id}>
-                        {s.name}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                {languageControl}
                 <VoiceField
                   {...voiceConfig}
                   label="Order transcript"
-                  rows={5}
+                  rows={2}
+                  compact
                   value={transcript}
                   placeholder={
                     selectedLanguage?.exampleTranscript ??
@@ -1037,10 +1055,52 @@ function App() {
                     setTranscript(value);
                     setExtraction(null);
                     setLines([]);
-                    setAvailability(null);
-                    setReviewed(false);
                   }}
                 />
+                {!transcript.trim() && lastSupplierOrder && (
+                  <button
+                    type="button"
+                    className="secondary"
+                    disabled={busy}
+                    onClick={() =>
+                      task(() => repeatPreviousOrder(lastSupplierOrder))
+                    }
+                  >
+                    Repeat last order
+                  </button>
+                )}
+                <details className="order-options">
+                  <summary>
+                    {suppliers.find((item) => item.id === supplier)?.name ??
+                      "Wholesaler"}{" "}
+                    · {selectedLanguage?.displayName ?? "Language"} · Change
+                  </summary>
+                  <label>
+                    Wholesaler
+                    <select
+                      value={supplier}
+                      onChange={(e) => {
+                        setSupplier(e.target.value);
+                        if (
+                          extraction?.base_order_id ||
+                          extraction?.reorder_choices
+                        ) {
+                          setExtraction(null);
+                          setLines([]);
+                        }
+
+                        setRequestKey(crypto.randomUUID());
+                      }}
+                    >
+                      {suppliers.map((s) => (
+                        <option value={s.id} key={s.id}>
+                          {s.name}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  {languageControl}
+                </details>
                 <div className="field-footer">
                   {!transcript.trim() &&
                     selectedLanguage?.exampleTranscript && (
@@ -1059,15 +1119,33 @@ function App() {
                     disabled={busy || !transcript.trim()}
                     onClick={() => task(extractOrder)}
                   >
-                    Extract order
+                    Review my order
                   </button>
                 </div>
               </section>
+              {!transcript.trim() && (
+                <section className="correction-demo">
+                  <div>
+                    <h2>Try changing a quantity mid-order</h2>
+                    <p>“{correctionExample}”</p>
+                  </div>
+                  <button
+                    type="button"
+                    className="secondary"
+                    disabled={busy || !languagePacks.length}
+                    onClick={() => task(trySpokenCorrection)}
+                  >
+                    Preview this example
+                  </button>
+                </section>
+              )}
               {extraction && (
                 <section className="panel">
                   <div className="panel-title">
-                    <h2 ref={reviewHeading} tabIndex={-1}>Review extracted items</h2>
-                    <Badge value={extraction.mode} />
+                    <h2 ref={reviewHeading} tabIndex={-1}>
+                      Review extracted items
+                    </h2>
+                    {extraction.mode && <small className="muted">Draft</small>}
                   </div>
                   <SpokenChanges lines={lines} catalog={catalog} />
                   {extraction.reorder_choices && (
@@ -1167,223 +1245,292 @@ function App() {
                       </div>
                     ),
                   )}
-                  {lines.map((l, index) => (
-                    <div
-                      className="extract-line"
-                      key={l.evidence?.[0] + ":" + index}
-                    >
-                      <div>
-                        <label>
-                          Exact catalog product
-                          <select
+                  {lines.map((line, index) => {
+                    const product = catalog.find(
+                      (item) => item.id === line.product_id,
+                    );
+                    const validUnit = product?.unit === line.unit;
+                    const needsExact =
+                      line.exact_choice_required &&
+                      !line.exact_choice_confirmed;
+                    const needsInput =
+                      !product || !Number(line.quantity) || !validUnit;
+                    return (
+                      <article
+                        className="quick-order-line"
+                        key={line.draft_index}
+                      >
+                        <div className="quick-order-summary">
+                          <strong>
+                            {product?.name ?? line.product_name}
+                            {product?.strength ? ` ${product.strength}` : ""}
+                          </strong>
+                          {Number(line.quantity) > 0 && (
+                            <span>
+                              {line.quantity} {line.unit}
+                              {Number(line.quantity) === 1 ? "" : "s"}
+                            </span>
+                          )}
+                        </div>
+                        {(!product || !line.quantity) &&
+                          line.clarification_question && (
+                            <p>{line.clarification_question}</p>
+                          )}
+                        {!product && line.strength_options?.length > 0 && (
+                          <>
+                            <div className="quick-choices">
+                              {line.strength_options.map((strength) => (
+                                <button
+                                  type="button"
+                                  className="secondary"
+                                  key={strength}
+                                  disabled={busy}
+                                  onClick={() =>
+                                    task(() => answerStrength(line, strength))
+                                  }
+                                >
+                                  {strength}
+                                </button>
+                              ))}
+                            </div>
+                            <details>
+                              <summary>Answer by voice</summary>
+                              <StrengthAnswer
+                                voiceConfig={voiceConfig}
+                                busy={busy}
+                                onAnswer={(answer) =>
+                                  task(() => answerStrength(line, answer))
+                                }
+                              />
+                            </details>
+                          </>
+                        )}
+                        {product && needsExact && (
+                          <button
+                            type="button"
+                            className="secondary"
                             disabled={busy}
-                            value={l.product_id}
-                            onChange={(e) => {
-                              const p = catalog.find(
-                                (p) => p.id === e.target.value,
-                              );
-                              patchLine(index, "product_id", p?.id || "");
-                            }}
-                          >
-                            <option value="">Clarify: {l.product_name}</option>
-                            {catalog.map((p) => (
-                              <option key={p.id} value={p.id}>
-                                {p.name} {p.strength} · {p.formulation} ·{" "}
-                                {p.pack_size} · per {p.unit}
-                              </option>
-                            ))}
-                          </select>
-                        </label>
-                        {(!l.product_id || !l.quantity) &&
-                          l.clarification_question && (
-                            <p className="warning-text">
-                              {l.clarification_question}
-                            </p>
-                          )}
-                        {!l.product_id && l.strength_options?.length > 0 && (
-                          <StrengthAnswer
-                            voiceConfig={voiceConfig}
-                            busy={busy}
-                            onAnswer={(answer) =>
-                              task(() => answerStrength(l, answer))
+                            onClick={() =>
+                              patchLine(index, "exact_choice_confirmed", true)
                             }
-                          />
+                          >
+                            Yes, {product.name}{" "}
+                            {product.strength || product.pack_size}
+                          </button>
                         )}
-                        {l.why_asked && (
-                          <p className="warning-text">
-                            Why we asked: {l.why_asked}
-                          </p>
-                        )}
-                        {l.product_id &&
-                          l.exact_choice_required &&
-                          !l.exact_choice_confirmed && (
-                            <button
-                              type="button"
-                              className="secondary"
-                              disabled={busy}
-                              onClick={() =>
-                                patchLine(index, "exact_choice_confirmed", true)
-                              }
-                            >
-                              Confirm exact SKU{" "}
-                              {
-                                catalog.find((item) => item.id === l.product_id)
-                                  ?.strength
-                              }
-                            </button>
-                          )}
-                        {l.evidence?.length > 0 && (
-                          <details>
-                            <summary>Transcript evidence</summary>
-                            {l.evidence.map((phrase, i) => (
-                              <p key={i}>“{phrase}”</p>
-                            ))}
-                          </details>
-                        )}
-                      </div>
-                      <label>
-                        Quantity
-                        <input
-                          type="number"
-                          min="1"
-                          max="1000000"
-                          value={l.quantity}
-                          onChange={(e) =>
-                            patchLine(index, "quantity", e.target.value)
-                          }
-                        />
-                      </label>
-                      <label>
-                        Requested unit
-                        <select
-                          value={l.unit}
-                          onChange={(e) =>
-                            patchLine(index, "unit", e.target.value)
+                        <details
+                          open={
+                            needsInput && !line.strength_options?.length
+                              ? true
+                              : undefined
                           }
                         >
-                          <option value="">Select unit</option>
-                          {["strip", "tablet", "bottle", "box", "unit"].map(
-                            (u) => (
-                              <option key={u}>{u}</option>
-                            ),
+                          <summary>
+                            {needsInput
+                              ? "Fix product, quantity or unit"
+                              : "Edit or see evidence"}
+                          </summary>
+                          {!validUnit && product && (
+                            <p>
+                              Sold by the {product.unit}. Say or select the
+                              quantity in {product.unit}s.
+                            </p>
                           )}
-                        </select>
-                      </label>
+                          <div className="extract-line">
+                            <label>
+                              Catalog product
+                              <select
+                                disabled={busy}
+                                value={line.product_id}
+                                onChange={(e) =>
+                                  patchLine(index, "product_id", e.target.value)
+                                }
+                              >
+                                <option value="">Choose a product</option>
+                                {catalog.map((item) => (
+                                  <option key={item.id} value={item.id}>
+                                    {item.name} {item.strength} ·{" "}
+                                    {item.pack_size} · per {item.unit}
+                                  </option>
+                                ))}
+                              </select>
+                            </label>
+                            <label>
+                              Quantity
+                              <input
+                                type="number"
+                                min="1"
+                                max="1000000"
+                                value={line.quantity}
+                                disabled={busy}
+                                onChange={(e) =>
+                                  patchLine(index, "quantity", e.target.value)
+                                }
+                              />
+                            </label>
+                            <label>
+                              Unit
+                              <select
+                                disabled={busy}
+                                value={line.unit}
+                                onChange={(e) =>
+                                  patchLine(index, "unit", e.target.value)
+                                }
+                              >
+                                <option value="">Choose a unit</option>
+                                {[
+                                  "strip",
+                                  "tablet",
+                                  "bottle",
+                                  "box",
+                                  "unit",
+                                ].map((unit) => (
+                                  <option key={unit}>{unit}</option>
+                                ))}
+                              </select>
+                            </label>
+                            <button
+                              type="button"
+                              className="text-button"
+                              disabled={busy}
+                              onClick={() =>
+                                resolveRemoval(line.draft_index, true)
+                              }
+                            >
+                              Remove
+                            </button>
+                          </div>
+                          {line.why_asked && (
+                            <p>Why we asked: {line.why_asked}</p>
+                          )}
+                          {line.evidence?.map((phrase, i) => (
+                            <p key={i}>“{phrase}”</p>
+                          ))}
+                        </details>
+                      </article>
+                    );
+                  })}
+                  {extraction.delivery_preference && (
+                    <p>Delivery preference: {extraction.delivery_preference}</p>
+                  )}
+                  {extraction.additional_instructions?.length > 0 && (
+                    <p>{extraction.additional_instructions.join("; ")}</p>
+                  )}
+                  {stockRequest && !stockRows && !stockError && (
+                    <p role="status">Checking stock…</p>
+                  )}
+                  {stockRequest && stockError && (
+                    <p role="alert">
+                      {stockError}{" "}
                       <button
-                        className="text-button"
-                        onClick={() => {
-                          setLines(lines.filter((_, i) => i !== index));
-                          setAvailability(null);
-                          setReviewed(false);
-                          setRequestKey(crypto.randomUUID());
-                        }}
+                        type="button"
+                        className="secondary"
+                        onClick={() => setRetryStock((count) => count + 1)}
                       >
-                        Remove
+                        Try again
                       </button>
-                    </div>
-                  ))}
-                  <p>
-                    <strong>Delivery:</strong>{" "}
-                    {extraction.delivery_preference || "Not specified"}
-                  </p>
-                  <p>
-                    <strong>Instructions:</strong>{" "}
-                    {extraction.additional_instructions?.join("; ") || "None"}
-                  </p>
-                  <button
-                    disabled={!ready || busy}
-                    className="secondary"
-                    onClick={() =>
-                      task(async () => {
-                        const a = await api("/availability", {
-                          wholesaler_id: supplier,
-                          items: payloadLines(),
-                        });
-                        setAvailability(a);
-                      })
-                    }
-                  >
-                    Check availability
-                  </button>
+                    </p>
+                  )}
                 </section>
               )}
-              {availability && (
+              {stockRows && (
                 <section className="panel">
-                  <h2>Availability & confirmation</h2>
-                  <div className="table-wrap">
-                    <table>
-                      <thead>
-                        <tr>
-                          <th>Product</th>
-                          <th>Requested</th>
-                          <th>Supply now</th>
-                          <th>Status</th>
-                          <th>Requested value</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {availability.map((a, i) => (
-                          <tr key={i}>
-                            <td>
-                              {catalog.find((p) => p.id === a.product_id)?.name}
-                            </td>
-                            <td>
-                              {a.quantity} {a.unit}
-                            </td>
-                            <td>{a.supply}</td>
-                            <td>
-                              <Badge value={a.availability} />
-                            </td>
-                            <td>
-                              {a.price_paise === null
-                                ? "Not listed"
-                                : money(a.quantity * a.price_paise)}
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
+                  <h2>Confirm your order</h2>
+                  <p>
+                    {suppliers.find((item) => item.id === supplier)?.name ??
+                      "Selected wholesaler"}
+                  </p>
+                  <ul className="stock-summary">
+                    {stockRows.map((row) => {
+                      const product = catalog.find(
+                        (item) => item.id === row.product_id,
+                      );
+                      return (
+                        <li key={row.product_id}>
+                          <strong>
+                            {product?.name} {product?.strength}
+                          </strong>
+                          <span>
+                            {row.supply < row.quantity
+                              ? `${row.supply} of ${row.quantity}`
+                              : row.quantity}{" "}
+                            {row.unit}
+                            {row.quantity === 1 ? "" : "s"} available
+                          </span>
+                        </li>
+                      );
+                    })}
+                  </ul>
                   <p className="total">
-                    Requested value{" "}
+                    Available order total{" "}
                     {money(
-                      availability.reduce(
-                        (s, a) => s + (a.price_paise || 0) * a.quantity,
+                      stockRows.reduce(
+                        (total, row) =>
+                          total + (row.price_paise ?? 0) * row.supply,
                         0,
                       ),
                     )}
                   </p>
-                  <label className="check">
-                    <input
-                      type="checkbox"
-                      checked={partial}
-                      onChange={(e) => setPartial(e.target.checked)}
-                    />
-                    I accept partial fulfilment and the listed unavailable
-                    quantities.
-                  </label>
-                  <label className="check">
-                    <input
-                      type="checkbox"
-                      checked={reviewed}
-                      onChange={(e) => setReviewed(e.target.checked)}
-                    />
-                    I reviewed the exact products, strengths, pack sizes,
-                    quantities and units.
-                  </label>
+                  {shortfall && (
+                    <p className="alert">
+                      Some items are short. Confirm only if you want the
+                      available stock.
+                    </p>
+                  )}
+                  <p>
+                    <strong>Deliver to</strong>{" "}
+                    {deliveryAddress ||
+                      "Address to be arranged with the wholesaler"}
+                  </p>
+                  <details className="order-options">
+                    <summary>
+                      {deliveryAddress
+                        ? "Change delivery address"
+                        : "Add a delivery address"}
+                    </summary>
+                    <label>
+                      Delivery address
+                      <textarea
+                        rows={2}
+                        maxLength={600}
+                        value={addressEdit ?? savedAddress}
+                        disabled={busy}
+                        onChange={(e) => {
+                          setAddressEdit(e.target.value);
+                          setRequestKey(crypto.randomUUID());
+                        }}
+                      />
+                    </label>
+                    <label className="check">
+                      <input
+                        type="checkbox"
+                        checked={rememberAddress}
+                        disabled={busy || !deliveryAddress}
+                        onChange={(e) => {
+                          setRememberAddress(e.target.checked);
+                          setRequestKey(crypto.randomUUID());
+                        }}
+                      />
+                      Use this address for future orders
+                    </label>
+                  </details>
                   <button
                     disabled={
                       busy ||
-                      !reviewed ||
-                      (!partial &&
-                        availability.some((a) => a.supply < a.quantity))
+                      stockRows.every((row) => row.supply === 0) ||
+                      stockRows.some((row) => row.price_paise === null)
                     }
                     onClick={() =>
                       task(async () => {
                         const o = await api("/orders", {
                           wholesaler_id: supplier,
                           transcript,
-                          items: payloadLines(),
+                          items: payloadLines().map((item) => ({
+                            ...item,
+                            expected_available_quantity: stockRows.find(
+                              (row) => row.product_id === item.product_id,
+                            ).supply,
+                          })),
                           delivery_preference: extraction.delivery_preference,
                           additional_instructions: [
                             ...extraction.additional_instructions,
@@ -1394,7 +1541,11 @@ function App() {
                                   `Strength clarified for ${line.product_name}: ${line.strength_answer}`,
                               ),
                           ],
-                          accept_partial: partial,
+                          ...(deliveryAddress && {
+                            delivery_address: deliveryAddress,
+                            remember_delivery_address: rememberAddress,
+                          }),
+                          accept_partial: Boolean(shortfall),
                           confirmed: true,
                           idempotency_key: requestKey,
                           voice: {
@@ -1411,13 +1562,19 @@ function App() {
                                 answer: line.strength_answer,
                               })),
                           },
+                        }).catch((error) => {
+                          if (error.status === 409)
+                            setRetryStock((count) => count + 1);
+                          throw error;
                         });
+                        if (rememberAddress && deliveryAddress)
+                          setSavedAddress(deliveryAddress);
                         await refresh();
                         await openOrder(o.id);
                       })
                     }
                   >
-                    Confirm & reserve stock
+                    {shortfall ? "Confirm available items" : "Confirm order"}
                   </button>
                   <p className="footnote">
                     Stock is rechecked atomically at confirmation. This draft
@@ -1635,6 +1792,9 @@ function App() {
                   <summary>Original transcript & instructions</summary>
                   <p>{selected.transcript}</p>
                   <p>{selected.delivery_preference}</p>
+                  {selected.delivery_address && (
+                    <p>Delivery address: {selected.delivery_address}</p>
+                  )}
                   <p>{selected.instructions.join("; ")}</p>
                 </details>
               </section>

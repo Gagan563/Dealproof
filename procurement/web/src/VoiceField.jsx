@@ -19,6 +19,7 @@ export default function VoiceField({
   token,
   wisprAvailable,
   languageMode,
+  compact = false,
   rows = 3,
   maxLength = 10000,
   placeholder,
@@ -130,7 +131,9 @@ export default function VoiceField({
               new Blob(chunks, { type: recorder.mimeType }),
             );
             if (active.current !== run) return;
-            const query = locale.wisprCode ? `?language=${locale.wisprCode}` : "";
+            const query = locale.wisprCode
+              ? `?language=${locale.wisprCode}`
+              : "";
             const res = await fetch("/api/voice/transcribe" + query, {
               method: "POST",
               headers: {
@@ -244,16 +247,39 @@ export default function VoiceField({
           </>
         )}
       </div>
-      <p className="voice-help" id={fieldId + "-help"}>
-        {desktop}{" "}
-        {recordingSupported &&
-          wisprAvailable &&
-          (locale.wisprCode ? `In-app Wispr recording requests ${locale.label}.` : "In-app Wispr recording uses auto-detect for this mode.")}
-        {!wisprAvailable && "In-app Wispr recording: key not set. "}
-        {recordingSupported &&
-          !wisprAvailable &&
-          `Browser microphone requests ${locale.label}. Recognition depends on your browser. For mixed speech, use Wispr Flow desktop or review the transcript before extracting.`}
-      </p>
+      {compact ? (
+        <details id={fieldId + "-help"}>
+          <summary>Microphone help</summary>
+          <p className="voice-help">
+            {desktop}{" "}
+            {recordingSupported &&
+              wisprAvailable &&
+              (locale.wisprCode
+                ? `In-app Wispr recording requests ${locale.label}.`
+                : "In-app Wispr recording uses auto-detect for this mode.")}
+            {!wisprAvailable && "In-app Wispr recording: key not set. "}
+            {recordingSupported &&
+              !wisprAvailable &&
+              `Browser microphone requests ${locale.label}. Recognition depends on your browser. For mixed speech, use Wispr Flow desktop or review the transcript before extracting.`}
+          </p>
+        </details>
+      ) : (
+        <div id={fieldId + "-help"}>
+          {" "}
+          <p className="voice-help">
+            {desktop}{" "}
+            {recordingSupported &&
+              wisprAvailable &&
+              (locale.wisprCode
+                ? `In-app Wispr recording requests ${locale.label}.`
+                : "In-app Wispr recording uses auto-detect for this mode.")}
+            {!wisprAvailable && "In-app Wispr recording: key not set. "}
+            {recordingSupported &&
+              !wisprAvailable &&
+              `Browser microphone requests ${locale.label}. Recognition depends on your browser. For mixed speech, use Wispr Flow desktop or review the transcript before extracting.`}
+          </p>
+        </div>
+      )}
       <p className="voice-status" role="status">
         {phase === "starting"
           ? "Waiting for microphone access…"
