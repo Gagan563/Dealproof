@@ -96,10 +96,13 @@ function compile(pack) {
   const aliases = new Map();
   for (const [brand, scripts] of Object.entries(catalogAliases.products)) {
     for (const script of pack.scriptsHandled) {
-      for (const term of scripts[script] ?? []) {
-        const key = normalizeUnicode(term);
-        if (!aliases.has(key)) aliases.set(key, new Set());
-        aliases.get(key).add(brand.toLowerCase());
+      const keys = script === "Latin" ? ["Latin", "Romanized"] : [script];
+      for (const aliasScript of keys) {
+        for (const term of scripts[aliasScript] ?? []) {
+          const key = normalizeUnicode(term);
+          if (!aliases.has(key)) aliases.set(key, new Set());
+          aliases.get(key).add(brand.toLowerCase());
+        }
       }
     }
   }
