@@ -281,6 +281,7 @@ Object.assign(english, {
 });
 Object.assign(hi, {
   interface_language: "इंटरफ़ेस की भाषा",
+  supplier: "वितरक",
   open_order: "ऑर्डर खोलें",
   exact_medicine: "कैटलॉग की सही दवा",
   choose_sku: "सही SKU चुनें",
@@ -310,6 +311,7 @@ Object.assign(hi, {
 });
 Object.assign(kn, {
   interface_language: "ಪರದೆಯ ಭಾಷೆ",
+  supplier: "ವಿತರಕ",
   open_order: "ಆರ್ಡರ್ ತೆರೆಯಿರಿ",
   exact_medicine: "ನಿಖರ ಕ್ಯಾಟಲಾಗ್ ಔಷಧಿ",
   choose_sku: "ನಿಖರ SKU ಆಯ್ಕೆಮಾಡಿ",

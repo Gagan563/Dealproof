@@ -208,6 +208,7 @@ function App() {
     const next = { ...session, user };
     storage.set(next);
     setSession(next);
+    await refresh();
   }
   async function openOrder(id) {
     const data = await api(`/orders/${id}`);
@@ -230,7 +231,12 @@ function App() {
   }
   async function markRead(ids) {
     if (ids.length) {
-      await api("/notifications/read", { ids });
+      const capturedIds = [...new Set(ids)];
+      for (let start = 0; start < capturedIds.length; start += 200) {
+        await api("/notifications/read", {
+          ids: capturedIds.slice(start, start + 200),
+        });
+      }
       await refresh();
     }
   }
@@ -1330,7 +1336,7 @@ function NotificationPage({ notifications, t, mark, open }) {
     notifications.filter((n) => n.unread).map((n) => n.id),
   );
   useEffect(() => {
-    if (initial.current.length) mark(initial.current.slice(0, 200));
+    if (initial.current.length) mark(initial.current);
   }, []);
   return (
     <section>
@@ -1338,12 +1344,7 @@ function NotificationPage({ notifications, t, mark, open }) {
       <button
         className="secondary"
         onClick={() =>
-          mark(
-            notifications
-              .filter((n) => n.unread)
-              .map((n) => n.id)
-              .slice(0, 200),
-          )
+          mark(notifications.filter((n) => n.unread).map((n) => n.id))
         }
       >
         {t("notification_read")}
