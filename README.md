@@ -1,80 +1,55 @@
-# DealProof
+# DealProof — pharmacy procurement
 
-## Pharmacy procurement MVP
+DealProof turns spoken pharmacy orders into reviewed catalog drafts, then tracks reservations, physical packing, packed-only invoices and delivery discrepancies through a SHA-256 hash chain. Retailers, packers and receivers explicitly confirm their work. The submission is the React/Express/MySQL application in procurement/.
 
-The new React/Express/MySQL procurement application is in [procurement/](procurement/README.md). It preserves this original Python prototype and adds catalog extraction, retailer review, reservations, batch packing checks, packed-only invoices, authenticated parcels, delivery disputes and exact-SKU shortage recovery. See its [setup instructions](procurement/README.md), [demo](procurement/docs/DEMO.md) and [verification report](procurement/docs/VERIFICATION.md).
+## Quickstart
 
-Voice-first order confirmation for small Indian businesses (theme: Livelihoods and small business).
-A spoken order becomes a structured record that the buyer and the seller each approve on their own link.
-Any change creates a new immutable version and invalidates earlier approvals.
+Run from this repository with Docker Desktop running. No .env or API keys are required.
 
-## Run the demos
+```sh
+docker compose up --build -d
+docker compose ps
+docker compose logs --tail=30 procurement
+```
 
-From the repository root, run `docker compose up`. Open [pharmacy procurement](http://localhost:3000) or the [original order confirmation app](http://localhost:8000). Both start with demo data or local storage and no API keys. The [procurement guide](procurement/README.md) lists the demo logins, environment variables and Wispr Flow setup.
+Open http://localhost:3000. Sign in as retailer@dealproof.demo, packer@dealproof.demo, receiver@dealproof.demo or admin@dealproof.demo. The shared demonstration password is `DealProof-demo-2026!`.
 
-## Test
-    pip install -r requirements-dev.txt
-    cd backend && pytest
+Read [the procurement guide](procurement/README.md) and [the rehearsal](procurement/docs/DEMO.md).
 
-## Modes (always shown at the top of the page)
-- **Keyless** (default): deterministic rule-based extraction. Needs no key.
-- **AI** (set `GROQ_API_KEY`): a Groq LLM also extracts the fields; `backend/ai.py` cross-checks it with the rules.
-  If they disagree on a field, the user is asked. AI-only text fields need transcript evidence; numeric fields also need independent rule extraction.
-  **This path has not been tested against the live Groq API.** Any failure falls back to keyless mode.
+To erase this Compose project's demo records and reseed, run `docker compose down -v && docker compose up --build -d`.
 
-## Features
-- Per-field transcript evidence; missing-field and contradiction detection; fixed-rule clarification questions
-- Python Decimal money. Advance = percent of the grand total including transport; provisional until transport is known
-- SQLite, immutable versions, separate buyer/seller links, automatic approval invalidation
-- Integrity receipt: SHA-256 over order ID, version, terms, evidence and both approval timestamps, created when both approve.
-  "Verify record" recomputes it. A local hash cannot stop someone with database access from changing both record and hash.
-  It is not tamper-proof, legally binding, blockchain-based or identity verification.
-- Benchmark tab (`GET /api/benchmark`): deterministic keyless evaluation of extraction, per language, from `backend/eval_cases.json`
-- Spoken read-back (browser speech synthesis, text always shown) and WhatsApp share (wa.me link, no Business API)
-- Voice input: dictate with Wispr Flow into any text box (no Wispr API is used), or the browser Dictate button, or type
+## Limitations and language readiness
 
-## Read this before quoting any numbers
-The 12 cases in `eval_cases.json` were written by the developers, together with the rules. They are easy, clean phrasings,
-so a perfect score here says little about real merchants. The planned 30-case suite and your five real Wispr Flow transcripts
-are not included. Add them to `eval_cases.json` (same format) and report those results. The benchmark does not measure speech
-recognition, correction handling, evidence validation or latency.
+All prices, stock and monetary amounts are illustrative demo data. Live Wispr capture, real audio extraction and fluent-speaker verification remain untested. Optional provider calls require keys and approved access. The authored text harness contains 40 general fixtures, 176 language fixtures and 11 full-order sample checks. These counts describe authored text fixtures.
 
-## Not included
-React/TypeScript/Vite frontend (plain HTML/JS in `frontend/index.html`), Groq Whisper transcription, Kannada month names and
-number words, most real-world phrasing variety, user accounts, payments, audio storage.
+<!-- language-readiness:start -->
+| Mode | Readiness | Fixtures | Authored |
+| --- | --- | ---: | --- |
+| English | Experimental | 16 | true |
+| Hindi | Experimental | 16 | true |
+| Hinglish | Experimental | 16 | true |
+| Kanglish | Experimental | 16 | true |
+| Kannada | Experimental | 16 | true |
+| Manglish | Experimental | 16 | true |
+| Malayalam | Experimental | 16 | true |
+| Tamil | Experimental | 16 | true |
+| Tanglish | Experimental | 16 | true |
+| Telugu | Experimental | 16 | true |
+| Tenglish | Experimental | 16 | true |
+<!-- language-readiness:end -->
 
-## Where to change things
-`backend/app.py` extraction regexes, questions, money, versions, approvals, receipt · `backend/ai.py` AI mode ·
-`backend/evaluate.py` and `eval_cases.json` benchmark · `frontend/index.html` UI.
+This table is generated from pack metadata using `node procurement/scripts/language-docs.js`. See [language details](procurement/docs/LANGUAGES.md) and [human verification](procurement/docs/LANGUAGE_VERIFICATION.md). Only a human may approve a language.
 
-## Private access and saved orders
-New orders return an `owner_token` separately from buyer/seller approval tokens. Owner reads,
-answers and corrections require `Authorization: Bearer <owner_token>`. Approval links provide
-read/approve access only. Receipt reads accept the owner token or a party token.
-Approval requests must include `{"version": <version reviewed>}`; stale requests return 409.
-Keep these tokens private: possession grants their respective access, without user accounts.
+## Verification
 
-The browser saves order IDs and owner tokens in local storage and restores the last order on
-reload. Use **New order** to create another order or open a saved one. Clearing browser data
-removes this browser's editing access. Buyer/seller links can still be opened independently.
-Existing databases migrate automatically without deleting orders, versions or receipts.
-Orders created before owner tokens existed retain party-link access but cannot be edited
-through the owner API; create a new order if you need to revise one of those legacy records.
+```sh
+scripts/preflight
+```
 
-## Input validation
-Money supports up to two decimal places, stored as decimal strings when fractional.
-Quantity must be a positive whole number up to 1 billion; price and transport are nonnegative
-and at most Rs. 1 trillion; advance is between 0 and 100 percent. Ambiguous numbers and
-invalid dates remain questions or return 422 instead of silently changing amounts.
-Dates accept day/month[/year], ISO dates when entered as answers, and English month names.
-Dates without a year preserve the speaker's wording; no year is silently inferred.
-Balance answers must specify timing (for example `in 15 days` or `on delivery`) or say paid/none.
-AI-only numeric suggestions remain questions unless supported by independent rule extraction;
-a numeric substring elsewhere in a transcript is not field evidence.
+The MySQL integration test requires a disposable database supplied through TEST_MYSQL_URL. A downloaded invoice anchors the history at invoice issuance. Retain it outside the database to compare against a later rewritten history. This is tamper-evident record-keeping inside the app, not legal proof or identity verification.
 
-## Regression checks
-    python -m pytest -q backend
-    node frontend/test_ui.cjs
-The backend suite includes authorization, stale approvals, concurrent edits, decimals,
-invalid inputs, conflict resolution, legacy schema migration and receipts. The frontend
-checks cover reload recovery, private request headers, field editing and stale approvals.
+## Earlier prototype
+
+The older FastAPI/vanilla JavaScript idea lives in backend/ and frontend/. Start it explicitly with `docker compose --profile legacy up -d dealproof` and open http://localhost:8000. It is independent of the procurement submission. Its optional Groq extraction uses GROQ_API_KEY and falls back to rules.
+
+Legacy regression commands are `python3 -m pytest -q backend` and `node frontend/test_ui.cjs`.

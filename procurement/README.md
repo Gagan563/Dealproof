@@ -10,7 +10,7 @@ From the repository root, with Docker running:
 docker compose up
 ```
 
-Open [DealProof procurement](http://localhost:3000), which uses MySQL and automatically seeds the demo accounts below. The original DealProof demo is available on port 8000. If a demo is already using either port, stop it or set `PROCUREMENT_PORT` or `LEGACY_PORT` to a free port. The first start may take a few minutes while Docker pulls images and initializes MySQL.
+Open [DealProof procurement](http://localhost:3000), which uses MySQL and automatically seeds the demo accounts below. The earlier prototype is available on port 8000 only after starting the legacy Compose profile. If a demo is already using either port, stop it or set `PROCUREMENT_PORT` or `LEGACY_PORT` to a free port. The first start may take a few minutes while Docker pulls images and initializes MySQL.
 
 The demo starts with no API keys or environment setup. For Compose overrides, put a `.env` file in the repository root. `PROCUREMENT_PORT` and `PUBLIC_URL` control the local address and delivery QR links. `JWT_SECRET` can supply a persistent signing secret. By default, Compose generates a fresh signing secret at each app start. `SEED_DEMO` and `DEMO_PASSWORD` control initial demo accounts. `MYSQL_PASSWORD` and `DATABASE_URL` must agree if you change the bundled database credentials. `WISPR_API_KEY` enables the optional Wispr recording button. `AI_PROVIDER`, `OPENAI_API_KEY`, `OPENAI_MODEL`, `GEMINI_API_KEY`, and `GEMINI_MODEL` configure order extraction. The original demo accepts optional `GROQ_API_KEY` and `GROQ_MODEL`. The standalone Node equivalents are listed in [the example environment file](.env.example).
 
@@ -109,6 +109,6 @@ Scaler’s 29 November update gives the deadline as **30 November 2026 at 11:59 
 
 ### Speech and extraction checks
 
-Run `npm --prefix procurement run voice:eval` from the root. The current run passed all **40 authored transcript fixtures**. These exercise the parser, strength clarification, packing and receipt proposals. No live audio was scored in that run, so it does not measure microphone or Wispr transcription accuracy.
+Run `npm --prefix procurement run voice:eval` from the root. The current run passed **40 general and 176 language authored text fixtures**, plus 11 full-order samples. These exercise the parser, strength clarification, packing and receipt proposals. No live audio was scored in that run, so it does not measure microphone or Wispr transcription accuracy.
 
 To include live transcripts, dictate the numbered fixtures in [voice-cases.js](tests/voice-cases.js). Save the exact Wispr output as a JSON object keyed by the one-based fixture number, then run `npm --prefix procurement run voice:eval -- /path/to/transcripts.json`. The harness reports transcript wording differences and resulting extraction errors separately. Missing recordings are counted as untested.

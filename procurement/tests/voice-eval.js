@@ -74,10 +74,38 @@ try {
         : "No audio transcripts supplied. Extraction only.",
     }),
   );
+  const demoItems = [
+    ["p1", 20, "strip"],
+    ["p2", 10, "strip"],
+    ["p3", 5, "bottle"],
+    ["p4", 30, "strip"],
+    ["p5", 15, "strip"],
+  ];
   for (const pack of packs) {
     const example = languageCases.find(({ id }) => id === pack.id + "-1");
     if (!example || example.reference !== pack.exampleTranscript)
-      throw Error(`Displayed sample is missing an authored fixture for ${pack.id}`);
+      throw Error(`Starter utterance is missing an authored fixture for ${pack.id}`);
+    const demo = extractLocalized(pack.demoTranscript, products, pack);
+    const items = demo.items.map(({ product_id, quantity, unit }) => [
+      product_id,
+      quantity,
+      unit,
+    ]);
+    if (
+      !equal(items, demoItems) ||
+      demo.issues.length > 0 ||
+      !demo.delivery_preference ||
+      demo.additional_instructions.length !== 1
+    ) {
+      process.exitCode = 1;
+      console.log(JSON.stringify({
+        demo: pack.id,
+        items,
+        issues: demo.issues,
+        delivery: demo.delivery_preference,
+        instructions: demo.additional_instructions,
+      }));
+    }
   }
 
   const rows = packs.map((pack) => ({

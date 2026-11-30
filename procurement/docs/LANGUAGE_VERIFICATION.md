@@ -530,6 +530,10 @@ All items below are machine-authored and unverified. This checklist is generated
 - [ ] negativeWords: **माइनस** (hi, hinglish)
 - [ ] negativeWords: **ghata** (hi, hinglish)
 - [ ] negativeWords: **rina** (hi, hinglish)
+- [ ] deliveryPhrases: **कल सुबह डिलीवरी करें** → deliver tomorrow morning (hi)
+- [ ] deliveryPhrases: **अगर कोई सामान उपलब्ध नहीं है तो तुरंत बताएं** → inform me immediately if anything is unavailable (hi)
+- [ ] deliveryPhrases: **Kal subah deliver karo** → deliver tomorrow morning (hinglish)
+- [ ] deliveryPhrases: **Agar koi item available nahi hai to turant batao** → inform me immediately if anything is unavailable (hinglish)
 - [ ] number: **sonne** → 0 (kanglish, kn)
 - [ ] number: **ಸೊನ್ನೆ** → 0 (kanglish, kn)
 - [ ] number: **ondhu** → 1 (kanglish, kn)
@@ -777,6 +781,10 @@ All items below are machine-authored and unverified. This checklist is generated
 - [ ] negativeWords: **ಋಣ** (kanglish, kn)
 - [ ] negativeWords: **ಮೈನಸ್** (kanglish, kn)
 - [ ] negativeWords: **runa** (kanglish, kn)
+- [ ] deliveryPhrases: **Naale beligge deliver maadi** → deliver tomorrow morning (kanglish)
+- [ ] deliveryPhrases: **Yavudadru available illa andre takshana tilisi** → inform me immediately if anything is unavailable (kanglish)
+- [ ] deliveryPhrases: **ನಾಳೆ ಬೆಳಿಗ್ಗೆ ತಲುಪಿಸಿ** → deliver tomorrow morning (kn)
+- [ ] deliveryPhrases: **ಯಾವುದಾದರೂ ಲಭ್ಯವಿಲ್ಲದಿದ್ದರೆ ತಕ್ಷಣ ತಿಳಿಸಿ** → inform me immediately if anything is unavailable (kn)
 - [ ] number: **poojyam** → 0 (manglish, ml, ta, tanglish)
 - [ ] number: **പൂജ്യം** → 0 (manglish, ml)
 - [ ] number: **onnu** → 1 (manglish, ml, ta, tanglish)
@@ -1016,6 +1024,10 @@ All items below are machine-authored and unverified. This checklist is generated
 - [ ] conjunctions: **oppam** (manglish, ml)
 - [ ] conjunctions: **ഒപ്പം** (manglish, ml)
 - [ ] negativeWords: **മൈനസ്** (manglish, ml)
+- [ ] deliveryPhrases: **Naale ravile deliver cheyyane** → deliver tomorrow morning (manglish)
+- [ ] deliveryPhrases: **Enthenkilum available allenkil udane ariyikkane** → inform me immediately if anything is unavailable (manglish)
+- [ ] deliveryPhrases: **നാളെ രാവിലെ എത്തിക്കുക** → deliver tomorrow morning (ml)
+- [ ] deliveryPhrases: **എന്തെങ്കിലും ലഭ്യമല്ലെങ്കിൽ ഉടൻ അറിയിക്കുക** → inform me immediately if anything is unavailable (ml)
 - [ ] number: **பூஜ்ஜியம்** → 0 (ta, tanglish)
 - [ ] number: **onru** → 1 (ta, tanglish)
 - [ ] number: **ஒன்று** → 1 (ta, tanglish)
@@ -1255,6 +1267,10 @@ All items below are machine-authored and unverified. This checklist is generated
 - [ ] conjunctions: **மற்றும்** (ta, tanglish)
 - [ ] negativeWords: **மைனஸ்** (ta, tanglish)
 - [ ] negativeWords: **எதிர்மறை** (ta, tanglish)
+- [ ] deliveryPhrases: **நாளை காலை வழங்கவும்** → deliver tomorrow morning (ta)
+- [ ] deliveryPhrases: **ஏதேனும் கிடைக்காவிட்டால் உடனே தெரிவிக்கவும்** → inform me immediately if anything is unavailable (ta)
+- [ ] deliveryPhrases: **Naalai kaalaila deliver pannunga** → deliver tomorrow morning (tanglish)
+- [ ] deliveryPhrases: **Edhaavadhu available illaina udane sollunga** → inform me immediately if anything is unavailable (tanglish)
 - [ ] number: **sunna** → 0 (te, tenglish)
 - [ ] number: **సున్నా** → 0 (te, tenglish)
 - [ ] number: **okati** → 1 (te, tenglish)
@@ -1495,6 +1511,10 @@ All items below are machine-authored and unverified. This checklist is generated
 - [ ] conjunctions: **మరియు** (te, tenglish)
 - [ ] negativeWords: **మైనస్** (te, tenglish)
 - [ ] negativeWords: **రుణ** (te, tenglish)
+- [ ] deliveryPhrases: **రేపు ఉదయం పంపించండి** → deliver tomorrow morning (te)
+- [ ] deliveryPhrases: **ఏదైనా అందుబాటులో లేకపోతే వెంటనే చెప్పండి** → inform me immediately if anything is unavailable (te)
+- [ ] deliveryPhrases: **Repu udayam deliver cheyandi** → deliver tomorrow morning (tenglish)
+- [ ] deliveryPhrases: **Edaina available lekapothe ventane cheppandi** → inform me immediately if anything is unavailable (tenglish)
 
 ## Catalog aliases
 
@@ -1642,6 +1662,20 @@ All items below are machine-authored and unverified. This checklist is generated
 - [ ] Electral · Tamil: **எலக்ட்ரால்**
 - [ ] Electral · Telugu: **ఎలక్ట్రాల్**
 - [ ] Electral · Romanized: **elektraal**
+
+## Full demo samples
+
+- [ ] en: I need twenty strips of Dolo 650, ten strips of Azithral 500, five bottles of Benadryl 100 ml, thirty strips of Cetirizine 10 mg and fifteen strips of Pantop 40. Deliver tomorrow morning. Inform me immediately if anything is unavailable.
+- [ ] hi: मुझे चाहिए बीस स्ट्रिप डोलो ६५०, दस स्ट्रिप एज़िथ्रल ५००, पाँच बोतल बेनाड्रिल १०० ml, तीस स्ट्रिप सेटिरिज़िन १० mg, पंद्रह स्ट्रिप पैंटॉप ४०. कल सुबह डिलीवरी करें. अगर कोई सामान उपलब्ध नहीं है तो तुरंत बताएं.
+- [ ] hinglish: Mujhe chahiye bees strips Dolo 650, das strips Azithral 500, paanch bottles Benadryl 100 ml, tees strips Cetirizine 10 mg, pandrah strips Pantop 40. Kal subah deliver karo. Agar koi item available nahi hai to turant batao.
+- [ ] kanglish: Nanage beku ippattu strips Dolo 650, hattu strips Azithral 500, aidu bottles Benadryl 100 ml, moovattu strips Cetirizine 10 mg, hadinaidu strips Pantop 40. Naale beligge deliver maadi. Yavudadru available illa andre takshana tilisi.
+- [ ] kn: ನನಗೆ ಬೇಕು ಇಪ್ಪತ್ತು ಸ್ಟ್ರಿಪ್ ಡೋಲೋ ೬೫೦, ಹತ್ತು ಸ್ಟ್ರಿಪ್ ಅಜಿತ್ರಾಲ್ ೫೦೦, ಐದು ಬಾಟಲಿ ಬೆನಡ್ರಿಲ್ ೧೦೦ ml, ಮೂವತ್ತು ಸ್ಟ್ರಿಪ್ ಸೆಟಿರಿಜಿನ್ ೧೦ mg, ಹದಿನೈದು ಸ್ಟ್ರಿಪ್ ಪ್ಯಾಂಟಾಪ್ ೪೦. ನಾಳೆ ಬೆಳಿಗ್ಗೆ ತಲುಪಿಸಿ. ಯಾವುದಾದರೂ ಲಭ್ಯವಿಲ್ಲದಿದ್ದರೆ ತಕ್ಷಣ ತಿಳಿಸಿ.
+- [ ] manglish: Enikku venam irupathu strips Dolo 650, pathu strips Azithral 500, anchu bottles Benadryl 100 ml, muppathu strips Cetirizine 10 mg, pathinanchu strips Pantop 40. Naale ravile deliver cheyyane. Enthenkilum available allenkil udane ariyikkane.
+- [ ] ml: എനിക്ക് വേണം ഇരുപത് സ്ട്രിപ്പ് ഡോളോ ൬൫൦, പത്ത് സ്ട്രിപ്പ് അസിത്രാൽ ൫൦൦, അഞ്ച് കുപ്പി ബെനാഡ്രിൽ ൧൦൦ ml, മുപ്പത് സ്ട്രിപ്പ് സെറ്റിരിസിൻ ൧൦ mg, പതിനഞ്ച് സ്ട്രിപ്പ് പാന്റോപ്പ് ൪൦. നാളെ രാവിലെ എത്തിക്കുക. എന്തെങ്കിലും ലഭ്യമല്ലെങ്കിൽ ഉടൻ അറിയിക്കുക.
+- [ ] ta: எனக்கு வேண்டும் இருபது ஸ்ட்ரிப் டோலோ ௬௫௦, பத்து ஸ்ட்ரிப் அசித்ரால் ௫௦௦, ஐந்து பாட்டில் பெனாட்ரில் ௧௦௦ ml, முப்பது ஸ்ட்ரிப் செடிரிசின் ௧௦ mg, பதினைந்து ஸ்ட்ரிப் பான்டாப் ௪௦. நாளை காலை வழங்கவும். ஏதேனும் கிடைக்காவிட்டால் உடனே தெரிவிக்கவும்.
+- [ ] tanglish: Enakku venum irubadhu strips Dolo 650, pathu strips Azithral 500, aindhu bottles Benadryl 100 ml, muppadhu strips Cetirizine 10 mg, pathinaindhu strips Pantop 40. Naalai kaalaila deliver pannunga. Edhaavadhu available illaina udane sollunga.
+- [ ] te: నాకు కావాలి ఇరవై స్ట్రిప్ డోలో ౬౫౦, పది స్ట్రిప్ అజిత్రాల్ ౫౦౦, ఐదు సీసా బెనడ్రిల్ ౧౦౦ ml, ముప్పై స్ట్రిప్ సెటిరిజిన్ ౧౦ mg, పదిహేను స్ట్రిప్ పాంటాప్ ౪౦. రేపు ఉదయం పంపించండి. ఏదైనా అందుబాటులో లేకపోతే వెంటనే చెప్పండి.
+- [ ] tenglish: Naaku kaavali iravai strips Dolo 650, padi strips Azithral 500, aidu bottles Benadryl 100 ml, muppai strips Cetirizine 10 mg, padihenu strips Pantop 40. Repu udayam deliver cheyandi. Edaina available lekapothe ventane cheppandi.
 
 ## Authored fixtures
 

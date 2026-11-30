@@ -2,7 +2,19 @@
 
 Use a freshly seeded local demonstration database. The source catalog and stock are illustrative. No real goods are purchased or reserved outside this app.
 
-1. Start the app as described in README; sign in as `retailer@dealproof.demo`. Choose **New voice order → Dictate with Wispr Flow** and hold your Flow shortcut while saying: “Send twenty strips of Dolo 650, ten strips of Azithral 500, five bottles of Benadryl 100 ml, thirty strips of Cetirizine 10 mg and fifteen strips of Pantop 40. Deliver tomorrow morning.” Release and review the transcript. With approved API access, you can also use **Record with Wispr Flow**. **Load English demo order** loads the fixed English sample and selects English. The transcript requests Dolo 650: 20 strips; Azithral 500: 10 strips; Benadryl 100 ml: 5 bottles; Cetirizine 10 mg: 30 strips; Pantop 40: 15 strips.
+## Primary Hinglish rehearsal — one order
+
+1. **Retailer:** Dictate “Dolo ke das strips bhejo… nahi, barah.” Select **Review my order**. It shows 12 strips with no SKU selected. Open **Transcript evidence** to see the correction.
+2. **Retailer:** Dictate “six fifty” in **Answer with a strength**, then apply the reply. The draft selects Dolo 650 mg. Read-aloud is hidden until that language’s browser voice is tested. Review, check availability, and confirm explicitly.
+3. **Packer:** With 12 strips reserved, dictate “Dolo 650, aath strips pack kiye, chaar short.” Preview the exception and apply the proposed eight to the checklist. Scan the exact batch and confirm packing. The other four are left outstanding. Finalize packing, generate the invoice, and dispatch.
+4. **Receiver:** On that dispatched order, dictate “Dolo 650, do strips missing.” Preview the spoken count, verify the exact SKU, then apply the count. The checklist shows six received out of eight packed. Review and confirm to record the discrepancy against the exact SKU.
+
+The separate five-product walkthrough below is a separate demo with the ₹4,000 requested, ₹2,760 billed and ₹1,240 excluded figures. The three-handoff example uses different quantities and therefore different totals. All values are demo data.
+
+
+## Separate five-product monetary demo
+
+1. Start the app as described in README; sign in as `retailer@dealproof.demo`. Choose **New voice order → Dictate with Wispr Flow** and hold your Flow shortcut while saying: “Send twenty strips of Dolo 650, ten strips of Azithral 500, five bottles of Benadryl 100 ml, thirty strips of Cetirizine 10 mg and fifteen strips of Pantop 40. Deliver tomorrow morning.” Release and review the transcript. With approved API access, you can also use **Record with Wispr Flow**. **Demo order language** loads the full five-item sample in any of the 11 transcript modes and sets the review language. These are authored text samples. The transcript requests Dolo 650: 20 strips; Azithral 500: 10 strips; Benadryl 100 ml: 5 bottles; Cetirizine 10 mg: 30 strips; Pantop 40: 15 strips.
 2. Select **Review my order**. Confirm the exact catalog variant where asked by choosing the strength or using the displayed **Yes** button. Stock is checked automatically. The requested items total **INR 4,000**, and Azithral has zero supply. Select **Confirm available items** to accept partial fulfilment and reserve stock. An address is optional. Add it once and select **Use this address for future orders** to prefill later orders. The persistent shortage notification is created in the same transaction.
 3. Sign out; sign in as `packer@dealproof.demo`. Open the order. Enter each physical barcode and batch, or use a supported camera barcode. Demonstration identifiers:
 
@@ -21,15 +33,6 @@ Use a freshly seeded local demonstration database. The source catalog and stock 
 9. Inspect notifications and analytics. Metrics reflect only records created in this illustrative database. For a separate partial-delivery scenario, confirm fewer received units and review the preserved dispute snapshot.
 
 Automated equivalent: `npm test` runs the full INR 4,000 / 2,760 / 1,240 scenario with isolated databases. The browser automation host was unavailable during implementation; camera hardware and live Wispr dictation must be checked manually.
-
-## Three spoken handoffs
-
-1. **Retailer:** Dictate “Dolo ke das strips bhejo… nahi, barah.” Select **Review my order**. It shows 12 strips with no SKU selected. Open **Transcript evidence** to see the correction.
-2. **Retailer:** Dictate “six fifty” in **Answer with a strength**, then apply the reply. The draft selects Dolo 650 mg. Read-aloud is hidden until that language’s browser voice is tested. Review, check availability, and confirm explicitly.
-3. **Packer:** With 12 strips reserved, dictate “Dolo 650, aath strips pack kiye, chaar short.” Preview the exception and apply the proposed eight to the checklist. Scan the exact batch and confirm packing. The other four are left outstanding. Finalize packing, generate the invoice, and dispatch.
-4. **Receiver:** On that dispatched order, dictate “Dolo 650, do strips missing.” Preview the spoken count, verify the exact SKU, then apply the count. The checklist shows six received out of eight packed. Review and confirm to record the discrepancy against the exact SKU.
-
-The seeded five-product walkthrough above is a separate demo with the ₹4,000 requested, ₹2,760 billed and ₹1,240 excluded figures. The three-handoff example uses different quantities and therefore different totals. All values are demo data.
 
 ## Rehearse the three new features
 

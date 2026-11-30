@@ -15,6 +15,7 @@ const fields = [
   "receiving",
   "conjunctions",
   "negativeWords",
+  "deliveryPhrases",
 ];
 const glossary = new Map();
 function add(pack, category, input, meaning = "") {
@@ -29,7 +30,7 @@ for (const pack of packs) {
     if (Array.isArray(pack[field]))
       for (const term of pack[field]) add(pack.id, field, term);
     else
-      for (const [term, value] of Object.entries(pack[field]))
+      for (const [term, value] of Object.entries(pack[field] ?? {}))
         add(pack.id, field, term, value);
   }
 }
@@ -64,6 +65,10 @@ const output = [
       aliases.map((alias) => `- [ ] ${brand} · ${script}: **${alias}**`),
     ),
   ),
+  "",
+  "## Full demo samples",
+  "",
+  ...packs.map((pack) => `- [ ] ${pack.id}: ${pack.demoTranscript}`),
   "",
   "## Authored fixtures",
   "",

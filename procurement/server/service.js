@@ -709,6 +709,10 @@ export async function invoice(db, actor, oid) {
         billed: packed,
       })),
     });
+    const [head] = await d.all(
+      "SELECT head_hash FROM voice_receipt_heads WHERE order_id=?", [oid],
+    );
+    await d.run("INSERT INTO invoice_chain_anchors VALUES (?,?)", [iid, head.head_hash]);
     await audit(
       d,
       actor,
@@ -828,7 +832,11 @@ export async function dispatch(db, actor, oid) {
       "Invoice totals differ from verified lines",
       409,
     );
+    const [head] = await d.all(
+      "SELECT head_hash FROM voice_receipt_heads WHERE order_id=?", [oid],
+    );
     const manifest = items.map((i) => ({
+      chain_head: head?.head_hash ?? null,
       item_id: i.id,
       product_id: i.product_id,
       quantity: i.packed,

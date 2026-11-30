@@ -2,19 +2,21 @@
 
 The selector chooses a transcript parser. It does not change the app's English interface or set Wispr's input language. Set the proposed language separately in the installed Wispr app. Use **Hinglish** for the primary demo. For mixed modes other than Hinglish, use the corresponding regional language setting and review the returned transcript. The setting names are suggestions and have not been live-tested.
 
-| Mode | What to select manually in Wispr | Readiness | Authored cases |
-| --- | --- | --- | ---: |
-| English | English | Experimental | 16 |
-| Hindi | Hindi | Experimental | 16 |
-| Hinglish | Hinglish | Experimental | 16 |
-| Kannada | Kannada | Experimental | 16 |
-| Kanglish | Kannada | Experimental | 16 |
-| Malayalam | Malayalam | Experimental | 16 |
-| Manglish | Malayalam | Experimental | 16 |
-| Tamil | Tamil | Experimental | 16 |
-| Tanglish | Tamil | Experimental | 16 |
-| Telugu | Telugu | Experimental | 16 |
-| Tenglish | Telugu | Experimental | 16 |
+<!-- language-readiness:start -->
+| Mode | Readiness | Fixtures | Authored |
+| --- | --- | ---: | --- |
+| English | Experimental | 16 | true |
+| Hindi | Experimental | 16 | true |
+| Hinglish | Experimental | 16 | true |
+| Kanglish | Experimental | 16 | true |
+| Kannada | Experimental | 16 | true |
+| Manglish | Experimental | 16 | true |
+| Malayalam | Experimental | 16 | true |
+| Tamil | Experimental | 16 | true |
+| Tanglish | Experimental | 16 | true |
+| Telugu | Experimental | 16 | true |
+| Tenglish | Experimental | 16 | true |
+<!-- language-readiness:end -->
 
 Each regional pack includes a starter dictionary with native and Romanized forms, Indian digit normalization, English units and brand names, and machine-drafted native aliases for the illustrative catalog. Vocabulary and templates are limited. The compiler uses longest full-word matches and preserves decimals and clause boundaries so punctuation cannot silently change a count. Unknown phrases require clarification. Reorder phrases refer only to a confirmed order from the selected wholesaler. If multiple eligible orders exist, select one before continuing.
 

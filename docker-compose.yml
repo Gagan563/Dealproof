@@ -36,6 +36,7 @@ services:
     volumes:
       - procurement-data:/var/lib/mysql
   dealproof:
+    profiles: ["legacy"]
     build: .
     ports:
       - "127.0.0.1:${LEGACY_PORT:-8000}:8000"

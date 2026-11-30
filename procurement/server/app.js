@@ -638,6 +638,10 @@ export function createApp(
         `inline; filename="${order.invoice.id}.pdf"`,
       );
       res.flushHeaders();
+      const [anchor] = await db.all(
+        "SELECT head_hash FROM invoice_chain_anchors WHERE invoice_id=?",
+        [order.invoice.id],
+      );
       const doc = new PDFDocument({ margin: 45 });
       doc.pipe(res);
       doc.fontSize(22).text("DealProof | Verified invoice");
@@ -661,6 +665,11 @@ export function createApp(
         .moveDown()
         .fontSize(15)
         .text(`Total INR ${(order.invoice.total_paise / 100).toFixed(2)}`);
+      doc.moveDown().fontSize(10).text(
+        anchor ? `SHA-256 hash chain at issue: ${anchor.head_hash.slice(0, 12)}` :
+          "SHA-256 hash chain at issue: unavailable for this earlier invoice",
+      );
+      if (anchor) doc.fontSize(7).text(anchor.head_hash);
       doc.end();
     }),
   );

@@ -95,7 +95,7 @@ function LanguageMode({ packs, value, onChange, disabled }) {
           {packs.length ? (
             packs.map((entry) => (
               <option key={entry.id} value={entry.id}>
-                {entry.displayName}
+                {entry.displayName} · {entry.readiness} · {entry.fixtureCount} fixtures · {entry.authored ? "Authored" : "Unauthored"}
               </option>
             ))
           ) : (
@@ -960,7 +960,9 @@ function App() {
                   {retailer && (
                     <button
                       className="secondary"
-                      disabled={!languagePacks.some(({ id, demoTranscript }) => id === "en" && demoTranscript)}
+                      disabled={!languagePacks.some(
+                        ({ id, demoTranscript }) => id === "en" && demoTranscript,
+                      )}
                       onClick={() => loadDemoOrder("en")}
                     >
                       Try the pharmacy demo
@@ -1039,10 +1041,16 @@ function App() {
                     value=""
                     onChange={(e) => loadDemoOrder(e.target.value, supplier)}
                   >
-                    <option value="" disabled>Choose a sample order</option>
-                    {languagePacks.filter(({ demoTranscript }) => demoTranscript).map((pack) => (
-                      <option value={pack.id} key={pack.id}>{pack.displayName}</option>
-                    ))}
+                    <option value="" disabled>
+                      Choose a sample order
+                    </option>
+                    {languagePacks
+                      .filter(({ demoTranscript }) => demoTranscript)
+                      .map(({ id, displayName }) => (
+                        <option value={id} key={id}>
+                          {displayName}
+                        </option>
+                      ))}
                   </select>
                 </label>
               </div>

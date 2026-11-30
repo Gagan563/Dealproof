@@ -207,7 +207,7 @@ test("demo chain prevents overbilling and creates exact verified invoice, outsta
     assert.equal(o.invoice.total_paise, 276000);
     assert.equal(
       o.items.reduce((s, i) => s + i.requested * i.price_paise, 0) -
-        o.invoice.total_paise,
+      o.invoice.total_paise,
       124000,
     );
     const inv = (await S.inventory(c.db, "w1")).find(

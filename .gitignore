@@ -4,3 +4,9 @@ __pycache__/
 .pytest_cache/
 node_modules/
 procurement/dist/
+
+.env.*
+!.env.example
+*.log
+*-wal
+*-shm

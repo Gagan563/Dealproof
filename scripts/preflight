@@ -1,0 +1,48 @@
+#!/usr/bin/env python3
+"""Local submission checks. Only prints secret-scan counts, never matching content."""
+import os, pathlib, re, subprocess, sys, time, urllib.request
+root = pathlib.Path(__file__).resolve().parent.parent
+os.chdir(root)
+failed = []
+def check(name, okay):
+    print(("PASS " if okay else "FAIL ") + name, flush=True)
+    if not okay: failed.append(name)
+def run(args):
+    return subprocess.run(args, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+check("Compose file", pathlib.Path("docker-compose.yml").exists())
+env = pathlib.Path(".env.example").read_text()
+names = set(re.findall(r"^(\w+)=", env, re.M))
+sources = "".join(p.read_text() for folder in ["procurement/server", "backend"] for p in pathlib.Path(folder).glob("*") if p.suffix in [".js", ".py"])
+used = set(re.findall(r"process\.env\.(\w+)|os\.getenv\(\"(\w+)\"", sources))
+check("environment variable coverage", {a or b for a,b in used} <= names)
+readme = pathlib.Path("README.md").read_text()
+check("README quickstart", all(x in readme for x in ["docker compose up --build -d", "docker compose ps", "docker compose logs", "localhost:3000"]))
+tracked = run(["git", "ls-files"]).stdout.splitlines()
+pattern = re.compile(r"sk-[A-Za-z0-9]{32,}|AIza[A-Za-z0-9_-]{35}|-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----|ghp_[A-Za-z0-9]{36}")
+current = "".join(pathlib.Path(p).read_text(errors="ignore") for p in tracked if pathlib.Path(p).is_file())
+history = run(["git", "log", "--all", "-p", "--format="])
+check("obvious secret patterns in tracked files and history (heuristic)", not pattern.search(current) and history.returncode == 0 and not pattern.search(history.stdout))
+config = run(["docker", "compose", "--env-file", "/dev/null", "config", "--services"])
+check("keyless default services", config.returncode == 0 and set(config.stdout.split()) == {"procurement", "procurement-db"})
+startup = run(["docker", "compose", "--env-file", "/dev/null", "up", "--build", "-d"])
+check("app startup without .env (Compose defaults)", startup.returncode == 0)
+url = os.environ.get("PREFLIGHT_URL", "http://localhost:3000")
+okay = False
+for attempt in range(45):
+    try:
+        with urllib.request.urlopen(url, timeout=2) as response:
+            okay = response.status == 200 and b"root" in response.read()
+        if okay: break
+    except Exception:
+        pass
+    time.sleep(1)
+check("running app main screen " + url, okay)
+for label, args in [
+    ("tests", ["npm", "--prefix", "procurement", "test"]),
+    ("authored text fixtures", ["npm", "--prefix", "procurement", "run", "voice:eval"]),
+    ("frontend build", ["npm", "--prefix", "procurement", "run", "build"]),
+]:
+    result = run(args)
+    check(label, result.returncode == 0)
+    print(result.stdout, flush=True)
+sys.exit(bool(failed))

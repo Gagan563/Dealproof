@@ -938,3 +938,12 @@ footer {
 .quick-order-line .extract-line { margin: 0.75rem 0 0; }
 .stock-summary { list-style: none; padding: 0; margin: 0; }
 .stock-summary li { padding: 0.55rem 0; border-bottom: 1px solid #dbe5e9; }
+
+/* Keep warehouse controls and long receipt hashes inside phone layouts. */
+.content, .panel, .two-col > *, .three-col > * { min-width: 0; }
+.panel { overflow-wrap: anywhere; }
+@media (max-width: 420px) {
+  button, select, summary { min-height: 44px; }
+  video, canvas, img { max-width: 100%; }
+  .prototype { flex-wrap: wrap; }
+}
