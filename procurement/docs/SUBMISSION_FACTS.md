@@ -55,3 +55,9 @@ PASS frontend build
 ```
 
 The secret scan checks obvious key patterns. A manual credential review remains necessary. Exact phone widths and physical camera operation have no recorded run. No language readiness flags were upgraded.
+
+## Read-only Ledger
+
+The order Ledger reports requested, current reserved, packed, billed and received quantities in the original SKU unit and illustrative amounts. Original reservation events attribute unavailable-at-order and finalized packing shortages. Pending stages and unavailable historical evidence remain explicit. Receipt discrepancies include missing and damaged units, with excess received listed separately. Admins see only their wholesaler's orders and per-SKU organization totals. Ledger reads add no events or stock changes.
+
+Verified with `npm --prefix procurement test` (25 passed, one optional MySQL skip), `npm --prefix procurement run voice:eval` (216 fixtures and eleven samples passed), and `npm --prefix procurement run build`.

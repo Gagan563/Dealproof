@@ -1,3 +1,4 @@
+import Ledger from "./Ledger.jsx";
 import React, { useState, useEffect, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import { io } from "socket.io-client";
@@ -793,6 +794,7 @@ function App() {
             ["overview", "Overview"],
             ...(retailer ? [["new", "New voice order"]] : []),
             ["orders", "Orders"],
+            ...(user.role === "admin" ? [["ledger", "Ledger"]] : []),
             ...(warehouse ? [["inventory", "Inventory"]] : []),
             ...(retailer ? [["outstanding", "Outstanding items"]] : []),
             ["notifications", "Notifications"],
@@ -1596,6 +1598,11 @@ function App() {
               </section>
             </>
           )}
+          {view === "ledger" && <Ledger api={api} />}
+          {view === "order-ledger" && selected && <>
+            <button onClick={() => setView("detail")}>Back to order</button>
+            <Ledger api={api} orderId={selected.id} />
+          </>}
           {view === "voice-receipt" && selected && voiceReceipt && (
             <section className="panel">
               <h1>Voice receipt · {short(selected.id)}</h1>
@@ -1682,6 +1689,7 @@ function App() {
                   >
                     Voice receipt
                   </button>
+                  <button className="secondary" onClick={() => setView("order-ledger")}>Ledger</button>
                 </div>
                 <button
                   className="secondary"

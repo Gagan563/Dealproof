@@ -947,3 +947,7 @@ footer {
   video, canvas, img { max-width: 100%; }
   .prototype { flex-wrap: wrap; }
 }
+
+.ledger-line { border-top: 1px solid #cbd5df; padding: 1rem 0; }
+.ledger-line th { text-transform: capitalize; }
+.ledger-line dd { margin: 0 0 0.75rem; }

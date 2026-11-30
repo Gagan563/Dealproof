@@ -1,3 +1,4 @@
+import { orderLedger, organizationLedger } from "./ledger.js";
 import express from "express";
 import rateLimit from "express-rate-limit";
 import jwt from "jsonwebtoken";
@@ -165,6 +166,9 @@ export function createApp(
       next(e);
     }
   });
+  app.get("/api/orders/:id/ledger", route(req =>
+    orderLedger(db, req.actor, req.params.id)));
+  app.get("/api/ledger", route(req => organizationLedger(db, req.actor)));
   app.get(
     "/api/voice",
     route(async () => ({ wispr_available: Boolean(wisprKey) })),

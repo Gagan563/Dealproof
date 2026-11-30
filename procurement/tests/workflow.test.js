@@ -1,3 +1,4 @@
+import { orderLedger, organizationLedger } from "../server/ledger.js";
 import { inflateSync } from "node:zlib";
 import { appendVoiceEvent } from "../server/voice-receipts.js";
 import { test, before, after } from "node:test";
@@ -205,6 +206,15 @@ test("demo chain prevents overbilling and creates exact verified invoice, outsta
     await S.invoice(c.db, c.admin, oid);
     o = await S.detail(c.db, c.admin, oid);
     assert.equal(o.invoice.total_paise, 276000);
+    const ledger = await orderLedger(c.db, c.retailer, oid);
+    const total = field => ledger.lines.reduce((sum, row) => sum + row.amounts[field], 0);
+    assert.equal(total("requested"), 400000);
+    assert.equal(total("packed"), 276000);
+    assert.equal(total("billed"), 276000);
+    assert.equal(ledger.lines.reduce((sum, row) => sum + row.excluded_paise, 0), 124000);
+    assert.equal(ledger.lines.find(row => row.product_id === "p2").gaps.unavailable_at_order, 10);
+    assert.equal(ledger.lines.find(row => row.product_id === "p3").gaps.short_at_packing, 2);
+
     assert.equal(
       o.items.reduce((s, i) => s + i.requested * i.price_paise, 0) -
       o.invoice.total_paise,
@@ -1106,6 +1116,15 @@ test("receipt chain records all voice handoffs atomically and detects changed or
         "dispute",
       ],
     );
+    const ledger = await orderLedger(c.db, c.receiver, orderId);
+    assert.equal(ledger.lines[0].requested, 12);
+    assert.equal(ledger.lines[0].packed, 8);
+    assert.equal(ledger.lines[0].billed, 8);
+    assert.equal(ledger.lines[0].received, 6);
+    assert.deepEqual(ledger.lines[0].gaps, {
+      unavailable_at_order: 0, short_at_packing: 4,
+      receipt_discrepancy: 2, excess_received: 0,
+    });
     assert.equal(receipt.events[0].payload.raw_text, raw);
     assert.equal(receipt.events[2].payload.after, 12);
     assert.equal(receipt.events[3].payload.product_id, "p1");
@@ -1239,4 +1258,33 @@ test("retailer can remember a delivery address without rewriting previous orders
   } finally {
     await c.db.close();
   }
+});
+
+test("read-only ledger enforces organization boundaries and admin summary permissions", async () => {
+  const c = await setup();
+  try {
+    const oid = await S.confirm(c.db, c.retailer, input());
+    await assert.rejects(() => orderLedger(c.db, c.other, oid), /Access denied/);
+    await assert.rejects(() => organizationLedger(c.db, c.retailer), /Administrator/);
+    const foreign = (await c.db.all("SELECT id,org_id,role FROM users WHERE id='u6'"))[0];
+    await assert.rejects(() => orderLedger(c.db, foreign, oid), /Access denied/);
+    assert.equal((await organizationLedger(c.db, foreign)).lines.length, 0);
+    const before = await S.voiceReceipt(c.db, c.retailer, oid);
+    assert.equal((await organizationLedger(c.db, c.admin)).summary[0].quantities.requested, 20);
+    const after = await S.voiceReceipt(c.db, c.retailer, oid);
+    assert.deepEqual(after, before);
+    const client = request(c.app);
+    await client.get("/api/ledger").expect(401);
+    for (const [email, orderStatus, summaryStatus] of [
+      ["retailer", 200, 403], ["retailer2", 403, 403],
+      ["admin", 200, 200], ["admin2", 403, 200],
+      ["receiver", 200, 403], ["packer", 200, 403],
+    ]) {
+      const login = await client.post("/api/login").send({
+        email: email + "@dealproof.demo", password: "DealProof-demo-2026!",
+      });
+      await client.get(`/api/orders/${oid}/ledger`).auth(login.body.token, {type:"bearer"}).expect(orderStatus);
+      await client.get("/api/ledger").auth(login.body.token, {type:"bearer"}).expect(summaryStatus);
+    }
+  } finally { await c.db.close(); }
 });

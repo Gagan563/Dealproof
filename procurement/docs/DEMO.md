@@ -55,3 +55,7 @@ All phrases below are authored, unverified rehearsal inputs. No live output is i
 - **Tanglish · unverified:** “Dolo 650, pathu strip”
 - **Telugu · unverified:** “డోలో ౬౫౦, పది స్ట్రిప్”
 - **Tenglish · unverified:** “Dolo 650, padi strip”
+
+## Ledger — unrehearsed
+
+Open an order and select **Ledger**. For the five-product example, show requested INR 4,000, packed and billed INR 2,760, and INR 1,240 excluded. Azithral is unavailable at order and two Benadryl bottles are short at packing. For the primary Hinglish order, show 12 requested, eight packed/billed, six received, four short at packing and two missing at receipt. Administrators can select **Ledger** in navigation for their organization summary. Amounts are illustrative.
