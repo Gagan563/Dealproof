@@ -429,7 +429,41 @@ function App() {
             {t("signout")}
           </button>
         </header>
+        {demo.enabled && session && (
+          <div className="demo-role-bar" style={{
+            display: "flex", gap: "0.5rem", alignItems: "center",
+            padding: "0.5rem 1rem", background: "linear-gradient(90deg, #f0f9ff, #e0f2fe)",
+            borderBottom: "1px solid #bae6fd", fontSize: "0.85rem", flexWrap: "wrap"
+          }}>
+            <span style={{ fontWeight: 600, color: "#0369a1" }}>🎭 Demo Quick-Switch:</span>
+            {demo.accounts?.map((acc) => (
+              <button
+                key={acc.email}
+                className={session.user.email === acc.email ? "primary" : "secondary"}
+                style={{ padding: "0.25rem 0.75rem", fontSize: "0.8rem", borderRadius: "1rem" }}
+                disabled={busy || session.user.email === acc.email}
+                onClick={() => task(() => login(acc.email, acc.password || "demo"))}
+              >
+                {acc.role === "retailer" ? "🏪" : "🏭"} {acc.name || acc.email}
+                {session.user.email === acc.email && " ✓"}
+              </button>
+            ))}
+          </div>
+        )}
         <main className="content">
+          <div className="voice-status-info" style={{
+            padding: "0.5rem 1rem", margin: "0 0 0.5rem 0", borderRadius: "0.5rem",
+            background: "linear-gradient(135deg, #ecfdf5, #f0fdf4)",
+            border: "1px solid #86efac", fontSize: "0.82rem", color: "#166534"
+          }}>
+            🎤 <strong>Voice-First:</strong> Dictate orders in English, Hindi, Hinglish, or Kannada using{" "}
+            <strong>Wispr Flow</strong>, browser mic, or typing. All trades settle in one canonical English ledger.
+            {!window.isSecureContext && (
+              <span style={{ color: "#b91c1c", marginLeft: "0.5rem" }}>
+                ⚠️ Browser mic needs HTTPS. Use Wispr Flow desktop or type.
+              </span>
+            )}
+          </div>
           <p className="prototype">
             {demo.enabled
               ? t("keyless")
@@ -1190,6 +1224,23 @@ function OrderDetail({
           </div>
         ))}
       </div>
+      {order.parties.length >= 2 && (
+        <div style={{
+          padding: "0.5rem 1rem", margin: "0.5rem 0", borderRadius: "0.5rem",
+          background: "linear-gradient(135deg, #fef3c7, #fde68a, #fef3c7)",
+          border: "1px solid #f59e0b", fontSize: "0.8rem", color: "#78350f",
+          display: "flex", alignItems: "center", gap: "0.5rem", flexWrap: "wrap"
+        }}>
+          <span>🌐</span>
+          <strong>Cross-Language Trade:</strong>
+          <span>
+            {order.parties.map((p) => p.name).join(" ↔ ")}
+          </span>
+          <span style={{ marginLeft: "auto", fontStyle: "italic" }}>
+            Canonical ledger: English · No silent substitutions
+          </span>
+        </div>
+      )}
       {availabilityError && (
         <p role="alert">
           {t("stock_load_error")} {availabilityError}

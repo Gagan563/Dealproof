@@ -50,6 +50,20 @@ const words = {
   mooru: 3,
   aidu: 5,
   hattu: 10,
+  pacchees: 25,
+  tees: 30,
+  paintees: 35,
+  chaalees: 40,
+  pachaas: 50,
+  saath: 60,
+  sattar: 70,
+  assi: 80,
+  nabbe: 90,
+  sau: 100,
+  ippatthu: 20,
+  muppathu: 30,
+  nalavathu: 40,
+  aimbathu: 50,
 };
 export function number(v) {
   const normalized = v.toLowerCase().trim();
@@ -83,6 +97,15 @@ export const units = {
   unit: "unit",
   pieces: "unit",
   piece: "unit",
+  goli: "tablet",
+  goliyan: "tablet",
+  goliya: "tablet",
+  patta: "strip",
+  patti: "strip",
+  shishi: "bottle",
+  dabba: "box",
+  packet: "box",
+  packets: "box",
 };
 const unitPattern = Object.keys(units).join("|");
 const itemSchema = z
