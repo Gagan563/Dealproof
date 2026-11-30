@@ -1,63 +1,55 @@
-# DealProof — pharmacy procurement
+# DealProof — Speak. Verify. Fulfil.
 
-DealProof turns spoken pharmacy orders into reviewed catalog drafts, then tracks reservations, physical packing, packed-only invoices and delivery discrepancies through a SHA-256 hash chain. Retailers, packers and receivers explicitly confirm their work. The submission is the React/Express/MySQL application in procurement/.
+B2B pharmacy procurement using React, Node/Express, MySQL and deterministic language packs. Speak or type a supported procurement request, review exact medicines, and trade across language barriers through structured localized messages. One authoritative English commercial ledger records agreed quantities and integer-paise amounts.
 
-## Quickstart
-
-Run from this repository with Docker Desktop running. No .env or API keys are required.
+## Run the local demo
 
 ```sh
 docker compose up --build -d
 docker compose ps
-docker compose logs --tail=30 procurement
+docker compose logs procurement
 ```
 
-Open http://localhost:3000 (published on all interfaces via `PROCUREMENT_PORT`, default `3000`). Sign in as retailer@dealproof.demo, packer@dealproof.demo, receiver@dealproof.demo or admin@dealproof.demo. The shared demonstration password is `DealProof-demo-2026!`.
+Open **http://localhost:3000**. No `.env`, external application API keys, inference services or model downloads are required. The default Compose services are procurement and MySQL. Initial catalog, prices, stock and accounts are illustrative. Migrations are additive; seeding skips populated databases. Never delete an existing volume to upgrade.
 
-Read [the procurement guide](procurement/README.md) and [the rehearsal](procurement/docs/DEMO.md).
+For foreground startup, use `docker compose up --build`. If port 3000 is already occupied, preserve that instance and use `PROCUREMENT_PORT=3020 docker compose -p dealproof-review up --build -d` for a separate review environment.
 
-To erase this Compose project's demo records and reseed, run `docker compose down -v && docker compose up --build -d`.
+Demo access is collapsible on the sign-in screen and shown only when `DEMO_MODE=true`:
 
-## Limitations and language readiness
+| Role | Email | Default demo password |
+| --- | --- | --- |
+| Retailer | retailer@dealproof.demo | DealProof-demo-2026! |
+| Distributor | admin@dealproof.demo | DealProof-demo-2026! |
 
-All prices, stock and monetary amounts are illustrative demo data. Live Wispr capture, real audio extraction and fluent-speaker verification remain untested. Optional provider calls require keys and approved access. The authored text harness contains 40 general fixtures, 176 language fixtures and 11 full-order sample checks. These counts describe authored text fixtures.
+The distributor email retains its historical spelling; its current user-facing role is Distributor, with organization-scoped permissions and no administrator/reset endpoint. Existing packer/admin accounts map to Distributor; receiver accounts map to Retailer without rewriting historical actor records. `admin2@dealproof.demo` is the second illustrative distributor.
 
-<!-- language-readiness:start -->
-| Mode | Readiness | Fixtures | Authored |
-| --- | --- | ---: | --- |
-| English | Experimental | 16 | true |
-| Hindi | Experimental | 16 | true |
-| Hinglish | Experimental | 16 | true |
-| Kanglish | Experimental | 16 | true |
-| Kannada | Experimental | 16 | true |
-| Manglish | Experimental | 16 | true |
-| Malayalam | Experimental | 16 | true |
-| Tamil | Experimental | 16 | true |
-| Tanglish | Experimental | 16 | true |
-| Telugu | Experimental | 16 | true |
-| Tenglish | Experimental | 16 | true |
-<!-- language-readiness:end -->
+First sign-in asks for English, हिन्दी, Hinglish, ಕನ್ನಡ or Kanglish. The header changes the saved interface preference; each transcript has a separate language selector. Experimental templates require fluent-speaker review. Other packs remain in the authored fixture harness, outside the current five-mode product UI.
 
-This table is generated from pack metadata using `node procurement/scripts/language-docs.js`. See [language details](procurement/docs/LANGUAGES.md) and [human verification](procurement/docs/LANGUAGE_VERIFICATION.md). Only a human may approve a language.
+## Workflow
 
-## Verification
+Retailer review/submission → Awaiting Distributor Confirmation → distributor proposal and reservation → Awaiting Retailer Acceptance when terms change → Confirmed → Dispatched → Delivered.
+
+An exact initial confirmation can complete the retailer's reviewed original agreement. Every subsequent proposal requires acceptance of its exact version. Dispatch consumes reserved stock once. Rejection/cancellation releases reservations. Requested quantities remain unchanged; unavailable quantities are excluded from payable amounts. Payable does not mean paid.
+
+Unavailable Items links exact-SKU shortages to separately reviewed alternative orders and distinguishes pending from accepted coverage. Notifications have persistent per-user read state. Both roles can open the English ledger and download an English confirmed order summary. This is not a GST tax invoice or proof of payment.
+
+Wispr Flow desktop inserts text through the user's configured shortcut. Browser SpeechRecognition is a secondary input; browser SpeechSynthesis provides explicit read-back when an appropriate voice is available. Neither is claimed to be offline. No developer API is invoked. Typed input and clearly labelled authored samples work without speech services.
+
+## Local Node development
+
+Node 24+ is required. From `procurement/`, run `npm ci`, copy `.env.example` to `.env`, supply a local JWT signing secret and configure `DATABASE_URL`, then run `npm run build` and `npm run dev`. SQLite is an optional local testing adapter; MySQL is the intended Compose database. Use `DEMO_MODE=false` and `SEED_DEMO=false` outside demonstrations. Production account provisioning, TLS and independently retained audits remain deployment responsibilities.
+
+## Checks and handoff
 
 ```sh
-scripts/preflight
+npm --prefix procurement test
+npm --prefix procurement run voice:eval
+npm --prefix procurement run build
+COMPOSE_PROJECT_NAME=dealproof-review PROCUREMENT_PORT=3020 PREFLIGHT_URL=http://localhost:3020 scripts/preflight
 ```
 
-The MySQL integration test requires a disposable database supplied through TEST_MYSQL_URL. A downloaded invoice anchors the history at invoice issuance. Retain it outside the database to compare against a later rewritten history. This is tamper-evident record-keeping inside the app, not legal proof or identity verification.
+Use a disposable empty MySQL schema for `TEST_MYSQL_URL` (historical reconciliation test) and a different empty schema for `TEST_COMMERCIAL_MYSQL_URL` (current commercial workflow). Never point these tests at application records.
 
-## Ledger and guided demonstration
+See [implementation status](procurement/docs/IMPLEMENTATION_STATUS.md), [verified facts](procurement/docs/SUBMISSION_FACTS.md), [architecture](procurement/docs/ARCHITECTURE.md) and [three-minute demo](procurement/docs/DEMO.md). Historical packing/receipt tests are retained as regression coverage, with their HTTP fixture under `tests/historical/`; those routes and developer transcription code are excluded from the runtime image. The earlier Python prototype is archived source and is not launched by Compose.
 
-Open an order's **Ledger** to inspect recorded quantities, illustrative amounts and attributed gaps. Supplier admins also have an organization summary scoped to their own wholesaler.
-
-Compose enables DEMO_MODE by default. Role cards use normal sign-in and the guide loads source-labeled sample phrases for review. An admin can reset all local demo data after explicit confirmation. Set DEMO_MODE=false to hide those controls and disable reset. Use demo mode only with illustrative local records.
-
-Future lifecycle work is listed as not implemented in [the Round 3 plan](docs/ROUND3_PLAN.md).
-
-## Earlier prototype
-
-The older FastAPI/vanilla JavaScript idea lives in backend/ and frontend/. Start it explicitly with `docker compose --profile legacy up -d dealproof` and open http://localhost:8000. It is independent of the procurement submission. Its optional Groq extraction uses GROQ_API_KEY and falls back to rules.
-
-Legacy regression commands are `python3 -m pytest -q backend` and `node frontend/test_ui.cjs`.
+No deployment, submission, push or repository-visibility change is performed by these checks.

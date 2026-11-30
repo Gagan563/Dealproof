@@ -7,3 +7,7 @@ The procurement frontend lives in `web/src/main.jsx`, with dictation in `VoiceFi
 `tests/workflow.test.js` exercises service and HTTP paths against SQLite; `tests/mysql.test.js` optionally exercises a disposable MySQL database. `tests/voice-eval.js` runs 40 fixed authored transcript cases, with optional separately supplied actual transcripts. The two existing demos have different totals and should stay separate.
 
 The language extension adds an explicit pack selection and canonicalization before the existing deterministic extractors. Language metadata describes authorship and fixture coverage independently of human or Wispr verification. The original transcript remains available for review.
+
+## Current runtime supersedes earlier provider design
+
+The master-spec implementation removes developer transcription/inference clients from runtime. See ARCHITECTURE.md, API.md and LANGUAGE_VERIFICATION.md for the current two-role workflow, five product modes and browser controller. Earlier optional-provider and packing-specific descriptions in this file are historical.

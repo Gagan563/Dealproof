@@ -12,7 +12,7 @@ def run(args):
 check("Compose file", pathlib.Path("docker-compose.yml").exists())
 env = pathlib.Path(".env.example").read_text()
 names = set(re.findall(r"^(\w+)=", env, re.M))
-sources = "".join(p.read_text() for folder in ["procurement/server", "backend"] for p in pathlib.Path(folder).glob("*") if p.suffix in [".js", ".py"])
+sources = "".join(p.read_text() for folder in ["procurement/server"] for p in pathlib.Path(folder).glob("*") if p.suffix in [".js", ".py"])
 used = set(re.findall(r"process\.env\.(\w+)|os\.getenv\(\"(\w+)\"", sources))
 check("environment variable coverage", {a or b for a,b in used} <= names)
 readme = pathlib.Path("README.md").read_text()
@@ -48,6 +48,6 @@ for label, args in [
 for mode in ["true", "false"]:
     result = run(["node", "--test", "--test-name-pattern=DEMO_MODE=" + mode,
                   "procurement/tests/workflow.test.js"])
-    check("DEMO_MODE=" + mode + " controls and reset permissions", result.returncode == 0)
+    check("DEMO_MODE=" + mode + " historical regression controls", result.returncode == 0)
     print(result.stdout, flush=True)
 sys.exit(bool(failed))

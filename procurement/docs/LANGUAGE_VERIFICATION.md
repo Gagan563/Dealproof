@@ -9,6 +9,14 @@ All items below are machine-authored and unverified. This checklist is generated
 5. Rerun the fixture harness and review the UI status for the changed pack.
 6. Fluent speakers: please specifically review `"pack kiye"` in the `ta`, `te`, `ml`, and `kn` packing lists (currently copied from Hinglish) and replace or remove it if unnatural.
 
+## Current keyless workflow review protocol
+
+The product UI exposes en, hi, hinglish, kn and kanglish. Other authored packs remain in the fixture harness and are not a promise of equal product coverage. No flags were changed by this implementation.
+
+Use the two-role workflow in DEMO.md. Select the user's interface language independently from the utterance parser language. Review actual retailer and distributor transcripts separately from authored sample text. Record the platform, configured Wispr Flow shortcut/language, browser locale, raw transcript, intended SKU/strength/pack/unit/quantity and observed extraction. Check the Kannada retailer → Hindi distributor → Kannada shortage path and ensure both parties see identical commercial numbers. Check localized validation/clarification, proposal/acceptance, dispatch/delivery and read-back text. Unsupported notes remain untranslated; identify English fallback labels explicitly.
+
+Use user-side Wispr Flow only; no developer API is available. Mock microphone tests are not live recognition tests. Collect reference audio/transcripts with permission before measuring recognition accuracy. Prefer recording Pass/Fail/Unclear with the actual transcript and correction notes; do not convert fixture success or tester judgments into Verified flags. Templates and pronunciations need fluent-speaker sign-off.
+
 ## Settings
 
 - [ ] English: select English in Wispr

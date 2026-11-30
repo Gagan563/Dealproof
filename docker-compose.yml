@@ -16,12 +16,6 @@ services:
       DEMO_MODE: ${DEMO_MODE:-true}
       SEED_DEMO: ${SEED_DEMO:-true}
       DEMO_PASSWORD: ${DEMO_PASSWORD:-DealProof-demo-2026!}
-      WISPR_API_KEY: ${WISPR_API_KEY:-}
-      AI_PROVIDER: ${AI_PROVIDER:-fallback}
-      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
-      OPENAI_MODEL: ${OPENAI_MODEL:-gpt-4o-mini}
-      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
-      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-2.0-flash}
   procurement-db:
     image: mysql:8.4
     environment:
@@ -36,16 +30,6 @@ services:
       retries: 30
     volumes:
       - procurement-data:/var/lib/mysql
-  dealproof:
-    profiles: ["legacy"]
-    build: .
-    ports:
-      - "127.0.0.1:${LEGACY_PORT:-8000}:8000"
-    environment:
-      - GROQ_API_KEY=${GROQ_API_KEY:-}
-      - GROQ_MODEL=${GROQ_MODEL:-llama-3.3-70b-versatile}
-    volumes:
-      - dealproof-data:/data
+
 volumes:
-  dealproof-data:
   procurement-data:
