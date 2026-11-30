@@ -951,3 +951,9 @@ footer {
 .ledger-line { border-top: 1px solid #cbd5df; padding: 1rem 0; }
 .ledger-line th { text-transform: capitalize; }
 .ledger-line dd { margin: 0 0 0.75rem; }
+
+.demo-cards { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 1rem 0; }
+.demo-cards button, .demo-guide button { min-height: 44px; }
+.demo-guide { margin: 1rem 0; }
+.demo-guide li { margin: 1rem 0; }
+.demo-banner { border: 1px solid #ceddd5; padding: 1rem; margin-bottom: 1rem; }

@@ -1,3 +1,4 @@
+import { resetDemo } from "./demo.js";
 import { orderLedger, organizationLedger } from "./ledger.js";
 import express from "express";
 import rateLimit from "express-rate-limit";
@@ -42,7 +43,7 @@ const line = z
 const voiceCapture = z
   .object({
     language_mode: language,
-    source: z.enum(["wispr-desktop", "wispr-api", "browser-mic", "pasted"]),
+    source: z.enum(["wispr-desktop", "wispr-api", "browser-mic", "pasted", "sample-phrase"]),
   })
   .strict();
 const confirmSchema = z
@@ -77,7 +78,11 @@ const confirmSchema = z
   );
 export function createApp(
   db,
-  { secret, io, wisprKey = process.env.WISPR_API_KEY?.trim(), wisprFetch } = {},
+  {
+    secret, io, wisprKey = process.env.WISPR_API_KEY?.trim(), wisprFetch,
+    demoMode = process.env.DEMO_MODE === "true",
+    demoPassword = process.env.DEMO_PASSWORD || "DealProof-demo-2026!",
+  } = {},
 ) {
   if (!secret || secret.length < 32)
     throw Error("JWT_SECRET must have at least 32 characters");
@@ -116,6 +121,12 @@ export function createApp(
       prototype: true,
     })),
   );
+  app.get("/api/demo-config", route(() => demoMode ? {
+    enabled: true,
+    accounts: ["retailer", "packer", "admin", "receiver"].map(role => ({
+      role, email: role + "@dealproof.demo", password: demoPassword,
+    })),
+  } : { enabled: false }));
   app.post(
     "/api/login",
     rateLimit({ windowMs: 15 * 60000, limit: 30 }),
@@ -166,6 +177,14 @@ export function createApp(
       next(e);
     }
   });
+  app.post("/api/demo/reset", route(async req => {
+    S.ensure(demoMode, "Demo mode is disabled", 404);
+    S.ensure(req.actor.role === "admin", "Administrator role required", 403);
+    parse(z.object({ confirmed: z.literal(true) }).strict(), req);
+    await resetDemo(db, req.actor);
+    await refresh();
+    return { ok: true };
+  }));
   app.get("/api/orders/:id/ledger", route(req =>
     orderLedger(db, req.actor, req.params.id)));
   app.get("/api/ledger", route(req => organizationLedger(db, req.actor)));

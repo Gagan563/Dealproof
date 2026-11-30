@@ -1,3 +1,4 @@
+import DemoGuide from "./DemoGuide.jsx";
 import Ledger from "./Ledger.jsx";
 import React, { useState, useEffect, useRef } from "react";
 import { createRoot } from "react-dom/client";
@@ -14,8 +15,9 @@ const short = (id) =>
     ? "DP-" + id.slice(3, 11).toUpperCase()
     : id?.slice(0, 8);
 const date = (v) => new Date(v).toLocaleString("en-IN");
-function StrengthAnswer({ voiceConfig, busy, onAnswer }) {
+function StrengthAnswer({ voiceConfig, busy, onAnswer, sample }) {
   const [answer, setAnswer] = useState("");
+  useEffect(() => { if (sample) setAnswer(sample.text); }, [sample]);
   return (
     <div>
       <VoiceField
@@ -27,6 +29,7 @@ function StrengthAnswer({ voiceConfig, busy, onAnswer }) {
         maxLength={150}
         placeholder="650 mg"
       />
+      {sample && <small>Source · sample phrase</small>}
       <button
         type="button"
         className="secondary"
@@ -128,6 +131,11 @@ function App() {
   });
   const [wisprAvailable, setWisprAvailable] = useState(false);
   const [confusables, setConfusables] = useState([]);
+  const [demoConfig, setDemoConfig] = useState({ enabled: false });
+  const [demoStrength, setDemoStrength] = useState(null);
+  useEffect(() => {
+    fetch("/api/demo-config").then(r => r.json()).then(setDemoConfig).catch(() => {});
+  }, []);
   const [languagePacks, setLanguagePacks] = useState([]);
   const [languageMode, setLanguageMode] = useState("hinglish");
   const [orderSource, setOrderSource] = useState("pasted");
@@ -205,6 +213,43 @@ function App() {
       });
     return data;
   }
+  async function demoSignIn(account) {
+    const s = await api("/login", { email: account.email, password: account.password });
+    sessionStorage.setItem("dealproof-session", JSON.stringify(s));
+    setSession(s);
+    setSelected(null);
+    setView("overview");
+  }
+  function loadSample(step) {
+    setLanguageMode("hinglish");
+    if (step.kind === "order") {
+      newOrder(step.phrase);
+      setOrderSource("sample-phrase");
+    } else if (step.kind === "strength") {
+      setDemoStrength({ text: step.phrase });
+      setView("new");
+    } else if (selected && step.kind === "packing") {
+      setVoice(step.phrase);
+      setPackSource("sample-phrase");
+      setProposal(null);
+      setView("detail");
+    } else if (selected && step.kind === "receipt") {
+      setNotes(step.phrase);
+      setReceiptSource("sample-phrase");
+      setReceiptProposal(null);
+      setView("detail");
+    } else {
+      setError("Open the same demo order before loading this sample phrase.");
+    }
+  }
+  const demoCards = demoConfig.enabled && (
+    <div className="demo-cards" aria-label="Demo role sign-in">
+      {demoConfig.accounts?.map(account => <button className="secondary" key={account.role}
+        disabled={working} onClick={() => task(() => demoSignIn(account))}>
+        Sign in as {account.role}
+      </button>)}
+    </div>
+  );
   const [voiceInProgress, setVoiceInProgress] = useState(false);
   const busy = working || voiceInProgress;
   const voiceConfig = {
@@ -418,6 +463,7 @@ function App() {
     setRequestKey(crypto.randomUUID());
   }
   function newOrder(text = "", wid = "w1") {
+    setDemoStrength(null);
     setTranscript(text);
     setOrderSource("pasted");
     setSupplier(wid);
@@ -721,6 +767,8 @@ function App() {
           <p className="muted">
             Sign in to review, verify and fulfil with confidence.
           </p>
+          {demoConfig.enabled && <p>Illustrative demo data</p>}
+          {demoCards}
           <form
             onSubmit={(e) => {
               e.preventDefault();
@@ -741,7 +789,7 @@ function App() {
                 name="email"
                 type="email"
                 required
-                defaultValue="retailer@dealproof.demo"
+                defaultValue={demoConfig.enabled ? "retailer@dealproof.demo" : ""}
                 autoComplete="username"
               />
             </label>
@@ -761,14 +809,14 @@ function App() {
               {error}
             </div>
           )}
-          <details>
+          {demoConfig.enabled && <details>
             <summary>Demo accounts</summary>
             <p>retailer, admin, packer or receiver @dealproof.demo</p>
             <p>
               Password: DealProof-demo-2026! (unless changed in your
               environment)
             </p>
-          </details>
+          </details>}
           <p className="footnote">
             Dictate orders with Wispr Flow after signing in.
           </p>
@@ -850,6 +898,23 @@ function App() {
           </div>
         </header>
         <main className="content">
+          {demoConfig.enabled && <section className="demo-banner">
+            <p><strong>Illustrative demo data</strong> · Guided mode</p>
+            {demoCards}
+            <DemoGuide role={user.role} busy={busy} onLoad={loadSample} />
+            {admin && <button className="secondary" disabled={busy} onClick={() => {
+              if (window.confirm("Erase all local demo orders, stock changes and documents, then reseed demo data?")) {
+                task(async () => {
+                  await api("/demo/reset", { confirmed: true });
+                  setSelected(null);
+                  setView("overview");
+                  await refresh();
+                  setNotice("Demo data reset.");
+                });
+              }
+            }}>Reset demo data</button>}
+          </section>}
+
           <div className="prototype">
             B2B procurement prototype{" "}
             <span>
@@ -959,7 +1024,7 @@ function App() {
                     Focus an editable field and dictate with Wispr Flow. You can
                     also type. Dictation never submits an order automatically.
                   </p>
-                  {retailer && (
+                  {retailer && demoConfig.enabled && (
                     <button
                       className="secondary"
                       disabled={!languagePacks.some(
@@ -1036,7 +1101,7 @@ function App() {
                     DealProof heard before confirming.
                   </p>
                 </div>
-                <label className="demo-order-picker">
+                {demoConfig.enabled && <label className="demo-order-picker">
                   Demo order language
                   <select
                     disabled={busy || !languagePacks.length}
@@ -1054,7 +1119,7 @@ function App() {
                         </option>
                       ))}
                   </select>
-                </label>
+                </label>}
               </div>
               <section className="panel">
                 <VoiceField
@@ -1071,6 +1136,7 @@ function App() {
                     setLines([]);
                   }}
                 />
+                {orderSource === "sample-phrase" && <p>Source · sample phrase</p>}
                 {!transcript.trim() && lastSupplierOrder && (
                   <button
                     type="button"
@@ -1124,7 +1190,7 @@ function App() {
                   </button>
                 </div>
               </section>
-              {!transcript.trim() && (
+              {demoConfig.enabled && !transcript.trim() && (
                 <section className="correction-demo">
                   <div>
                     <h2>Try changing a quantity mid-order</h2>
@@ -1297,6 +1363,7 @@ function App() {
                             <details>
                               <summary>Answer by voice</summary>
                               <StrengthAnswer
+                                sample={demoConfig.enabled ? demoStrength : null}
                                 voiceConfig={voiceConfig}
                                 busy={busy}
                                 onAnswer={(answer) =>
@@ -1814,6 +1881,7 @@ function App() {
                       physical product. Quantities are absolute totals for each
                       reservation.
                     </p>
+                    {receiptSource === "sample-phrase" && <p>Source · sample phrase</p>}
                     {languageControl}
                     <VoiceField
                       {...voiceConfig}
@@ -1842,6 +1910,7 @@ function App() {
                     >
                       Preview exception
                     </button>
+                    {packSource === "sample-phrase" && <p>Source · sample phrase</p>}
                     {proposal && (
                       <div className="alert">
                         <p>

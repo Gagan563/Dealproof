@@ -45,4 +45,9 @@ for label, args in [
     result = run(args)
     check(label, result.returncode == 0)
     print(result.stdout, flush=True)
+for mode in ["true", "false"]:
+    result = run(["node", "--test", "--test-name-pattern=DEMO_MODE=" + mode,
+                  "procurement/tests/workflow.test.js"])
+    check("DEMO_MODE=" + mode + " controls and reset permissions", result.returncode == 0)
+    print(result.stdout, flush=True)
 sys.exit(bool(failed))

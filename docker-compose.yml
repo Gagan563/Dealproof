@@ -13,6 +13,7 @@ services:
       JWT_SECRET: ${JWT_SECRET:-}
       GENERATE_DEMO_JWT_SECRET: "true"
       DATABASE_URL: ${DATABASE_URL:-mysql://dealproof:dealproof-local@procurement-db:3306/dealproof}
+      DEMO_MODE: ${DEMO_MODE:-true}
       SEED_DEMO: ${SEED_DEMO:-true}
       DEMO_PASSWORD: ${DEMO_PASSWORD:-DealProof-demo-2026!}
       WISPR_API_KEY: ${WISPR_API_KEY:-}

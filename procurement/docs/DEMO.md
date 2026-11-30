@@ -59,3 +59,11 @@ All phrases below are authored, unverified rehearsal inputs. No live output is i
 ## Ledger — unrehearsed
 
 Open an order and select **Ledger**. For the five-product example, show requested INR 4,000, packed and billed INR 2,760, and INR 1,240 excluded. Azithral is unavailable at order and two Benadryl bottles are short at packing. For the primary Hinglish order, show 12 requested, eight packed/billed, six received, four short at packing and two missing at receipt. Administrators can select **Ledger** in navigation for their organization summary. Amounts are illustrative.
+
+## Guided demo controls — unrehearsed
+
+With DEMO_MODE=true (the Compose default), the illustrative-data banner and role cards appear. Each role card signs in using the normal login endpoint and the seeded demo credentials. Switch roles while keeping the same order reference.
+
+Open **Guided Hinglish demo**. Use **Load sample phrase** for the retailer correction, then review the draft. Load the strength reply and apply it explicitly. After opening that same order as packer, load the packing phrase, preview and confirm the physical count. As admin, issue the invoice and dispatch. As receiver, open the same dispatched order, load the receipt phrase, preview and confirm the discrepancy. Loaded text shows **Source · sample phrase**. Loading text performs no stock or billing action.
+
+An administrator can select **Reset demo data**, then confirm erasing all local demo records. This resets all demo organizations atomically. Use only the illustrative local database. DEMO_MODE=false hides guided controls and credentials, leaves normal sign-in available, and disables the reset endpoint.

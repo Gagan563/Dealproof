@@ -1288,3 +1288,54 @@ test("read-only ledger enforces organization boundaries and admin summary permis
     }
   } finally { await c.db.close(); }
 });
+
+for (const demoMode of [true, false]) {
+  test(`DEMO_MODE=${demoMode}: normal authentication, role controls and confirmed reset`, async () => {
+    const c = await setup();
+    try {
+      const app = createApp(c.db, { secret, demoMode });
+      const client = request(app);
+      const config = await client.get("/api/demo-config").expect(200);
+      assert.equal(config.body.enabled, demoMode);
+      assert.equal(Boolean(config.body.accounts), demoMode);
+      await client.post("/api/demo/reset").send({ confirmed: true }).expect(401);
+      const oid = await S.confirm(c.db, c.retailer, input());
+      for (const role of ["retailer", "receiver", "packer", "admin"]) {
+        const login = await client.post("/api/login").send({
+          email: role + "@dealproof.demo", password: "DealProof-demo-2026!",
+        }).expect(200);
+        const token = login.body.token;
+        if (demoMode && role === "admin") {
+          await client.post("/api/demo/reset").auth(token, { type: "bearer" }).send({ confirmed: false }).expect(422);
+          assert.equal((await S.detail(c.db, c.retailer, oid)).id, oid);
+          for (let attempt = 0; attempt < 2; attempt++) {
+            await client.post("/api/demo/reset").auth(token, { type: "bearer" }).send({ confirmed: true }).expect(200);
+            assert.equal((await c.db.all("SELECT * FROM orders")).length, 0);
+            assert.equal((await c.db.all("SELECT * FROM users")).length, 9);
+            assert.equal((await c.db.all("SELECT * FROM inventory WHERE id='w1-p1'"))[0].on_hand, 50);
+          }
+          await client.post("/api/login").send(config.body.accounts[0]).expect(200);
+        } else {
+          await client.post("/api/demo/reset").auth(token, { type: "bearer" }).send({ confirmed: true }).expect(demoMode ? 403 : 404);
+        }
+      }
+      if (!demoMode) assert.equal((await S.detail(c.db, c.retailer, oid)).id, oid);
+    } finally { await c.db.close(); }
+  });
+}
+test("sample phrase source is preserved without automatic confirmation", async () => {
+  const c = await setup();
+  try {
+    const client = request(c.app);
+    const login = await client.post("/api/login").send({
+      email: "retailer@dealproof.demo", password: "DealProof-demo-2026!",
+    });
+    const body = input(undefined, { voice: { source: "sample-phrase", language_mode: "hinglish" } });
+    await client.post("/api/orders").auth(login.body.token, {type:"bearer"})
+      .send({...body, confirmed: false}).expect(422);
+    assert.equal((await c.db.all("SELECT * FROM orders")).length, 0);
+    const result = await client.post("/api/orders").auth(login.body.token, {type:"bearer"}).send(body).expect(200);
+    const captured = (await S.voiceReceipt(c.db, c.retailer, result.body.id)).events[0];
+    assert.equal(captured.payload.source, "sample-phrase");
+  } finally { await c.db.close(); }
+});
