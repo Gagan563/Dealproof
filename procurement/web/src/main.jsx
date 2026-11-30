@@ -29,7 +29,7 @@ function StrengthAnswer({ voiceConfig, busy, onAnswer, sample }) {
         maxLength={150}
         placeholder="650 mg"
       />
-      {sample && <small>Source · sample phrase</small>}
+      {sample && answer === sample.text && <small>Source · sample phrase</small>}
       <button
         type="button"
         className="secondary"

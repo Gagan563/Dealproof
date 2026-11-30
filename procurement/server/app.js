@@ -186,7 +186,7 @@ export function createApp(
     return { ok: true };
   }));
   app.get("/api/orders/:id/ledger", route(req =>
-    orderLedger(db, req.actor, req.params.id)));
+    orderLedger(db, req.actor, key.parse(req.params.id))));
   app.get("/api/ledger", route(req => organizationLedger(db, req.actor)));
   app.get(
     "/api/voice",

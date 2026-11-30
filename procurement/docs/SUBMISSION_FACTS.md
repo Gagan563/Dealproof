@@ -67,3 +67,37 @@ Verified with `npm --prefix procurement test` (25 passed, one optional MySQL ski
 DEMO_MODE is ON by default in Compose. The UI provides an illustrative-data banner, normal-authentication role cards, a collapsed Hinglish guide and source-labeled sample loading. Reset requires an authenticated administrator and confirmed=true. Reset deletes all local demo organizations' records and reseeds them in one transaction. Mode OFF hides guided controls and credentials, and the authenticated reset endpoint returns 404.
 
 The ON/OFF API tests cover unauthorized and non-admin reset, missing confirmation, repeatable reseeding and normal sign-in. Sample loading does not bypass order confirmation. New source metadata is sample-phrase. This label is supplied by the client and does not authenticate a speaker.
+
+## Completion pass on complete-e2e
+
+Preservation checkpoint 87af30d is retained independently by hardening-final-review and the local tag known-good-hardened. The working tree was clean immediately after this checkpoint. Ledger checkpoint 802751f and guided-mode checkpoint 314a1b7 follow it. The plan-only checkpoint 91596f0 marks every deferred capability not implemented.
+
+Final executed command, after Ledger and demo mode:
+
+```sh
+COMPOSE_PROJECT_NAME=dealproof-final-default scripts/preflight
+```
+
+It passed Compose presence, environment coverage, README quickstart, heuristic secret scan, keyless services, no-.env startup, port-3000 main HTML, tests, authored fixtures, frontend build and both DEMO_MODE permission/reset checks. The main suite reported 29 tests: 28 passed, zero failures and one optional MySQL skip. The two mode-specific preflight runs each passed one test.
+
+Separate MySQL checks passed at every step using newly created disposable Compose projects. For the final check, the test file was copied into /app/tests of dealproof-demo-off-check-procurement-1, then this command passed one test:
+
+```sh
+docker exec -e TEST_MYSQL_URL=mysql://dealproof:dealproof-local@procurement-db:3306/dealproof dealproof-demo-off-check-procurement-1 node --test tests/mysql.test.js
+```
+
+For the required default-port cold start, the older dealproof-voice-demo-procurement-1 container was stopped with its volume retained. This command created a new volume and waited for MySQL readiness before starting the application:
+
+```sh
+env -u PROCUREMENT_PORT -u PUBLIC_URL -u DATABASE_URL -u DEMO_MODE -u WISPR_API_KEY -u OPENAI_API_KEY -u GEMINI_API_KEY -u JWT_SECRET docker compose --env-file /dev/null -p dealproof-final-default up --build -d
+```
+
+The root HTML returned successfully at http://localhost:3000 and /api/health returned ok=true, database=mysql. Safari showed the login screen, role-card sign-in, sample loading with its source label and the admin Ledger. MySQL integration tests subsequently created records in this disposable database.
+
+Mode-OFF was also started separately with `DEMO_MODE=false PROCUREMENT_PORT=3018 docker compose --env-file /dev/null -p dealproof-demo-off-check up --build -d`. A request to http://localhost:3018/api/demo-config returned only enabled=false.
+
+Safari responsive controls were set to 360 × 800 and 390 × 800. The guided controls and Ledger wrappers were inspected visually. Browser zoom changed during native accessibility interactions, so these observations do not establish measured scroll widths or touch-target dimensions. Complete packer/receiver phone-width and physical camera checks remain unverified. CSS sets 44px minimum controls at phone widths and tables use scroll wrappers.
+
+Automatic approval review rejected a requested live reset of the default-port database because it would erase its records. It was not executed. Reset tests ran in isolated test databases, and remaining MySQL checks used fresh projects.
+
+A source diff against known-good-hardened confirmed no changes to service.js, voice-receipts.js or migrations. Invoice, reservation, packing, receipt/dispute and hash-chain business logic remains at the preserved checkpoint. DEMO_MODE reset is a separate, explicitly confirmed demonstration-only operation.

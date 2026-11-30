@@ -112,3 +112,11 @@ Scaler’s 29 November update gives the deadline as **30 November 2026 at 11:59 
 Run `npm --prefix procurement run voice:eval` from the root. The current run passed **40 general and 176 language authored text fixtures**, plus 11 full-order samples. These exercise the parser, strength clarification, packing and receipt proposals. No live audio was scored in that run, so it does not measure microphone or Wispr transcription accuracy.
 
 To include live transcripts, dictate the numbered fixtures in [voice-cases.js](tests/voice-cases.js). Save the exact Wispr output as a JSON object keyed by the one-based fixture number, then run `npm --prefix procurement run voice:eval -- /path/to/transcripts.json`. The harness reports transcript wording differences and resulting extraction errors separately. Missing recordings are counted as untested.
+
+## Read-only Ledger and guided demo mode
+
+Each order has a **Ledger** view. Supplier admins have a navigation entry for their organization summary. Quantities keep their original SKU units. Amounts are illustrative. Gaps distinguish unavailable-at-order, finalized packing shortages and receipt discrepancies. Null evidence or unfinished stages are labeled. Cancelled history is retained, and recorded reservation counts are historical order-line values.
+
+DEMO_MODE=true is the Compose default. Role cards sign in through /api/login, and the Hinglish guide loads sample phrases without confirming an action. DEMO_MODE=false hides guidance, sample controls and credentials. Administrator-only **Reset demo data** asks for confirmation, then deletes and reseeds every local demo organization atomically. It is intended only for the illustrative local database.
+
+See [the deferred plan](../docs/ROUND3_PLAN.md), [rehearsal steps](docs/DEMO.md) and [executed checks](docs/SUBMISSION_FACTS.md).

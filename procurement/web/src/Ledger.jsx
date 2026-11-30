@@ -14,7 +14,7 @@ export default function Ledger({ api, orderId }) {
   }, [orderId]);
   return <section className="panel">
     <h1>Gap ledger</h1>
-    <p>Illustrative amounts. Pending stages show no attributed gap. Reserved shows the current recorded quantity. Packing gaps use the original reservation event.</p>
+    <p>Illustrative amounts. Pending stages show no attributed gap. Reserved shows the recorded order-line count, including cancelled history. Packing gaps use the original reservation event.</p>
     {error && <p role="alert">{error}</p>}
     {!data && !error && <p>Loading ledger…</p>}
     {data?.summary && <>

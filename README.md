@@ -48,6 +48,14 @@ scripts/preflight
 
 The MySQL integration test requires a disposable database supplied through TEST_MYSQL_URL. A downloaded invoice anchors the history at invoice issuance. Retain it outside the database to compare against a later rewritten history. This is tamper-evident record-keeping inside the app, not legal proof or identity verification.
 
+## Ledger and guided demonstration
+
+Open an order's **Ledger** to inspect recorded quantities, illustrative amounts and attributed gaps. Supplier admins also have an organization summary scoped to their own wholesaler.
+
+Compose enables DEMO_MODE by default. Role cards use normal sign-in and the guide loads source-labeled sample phrases for review. An admin can reset all local demo data after explicit confirmation. Set DEMO_MODE=false to hide those controls and disable reset. Use demo mode only with illustrative local records.
+
+Future lifecycle work is listed as not implemented in [the Round 3 plan](docs/ROUND3_PLAN.md).
+
 ## Earlier prototype
 
 The older FastAPI/vanilla JavaScript idea lives in backend/ and frontend/. Start it explicitly with `docker compose --profile legacy up -d dealproof` and open http://localhost:8000. It is independent of the procurement submission. Its optional Groq extraction uses GROQ_API_KEY and falls back to rules.
