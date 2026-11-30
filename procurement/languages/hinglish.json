@@ -1,0 +1,749 @@
+{
+  "id": "hinglish",
+  "displayName": "Hinglish",
+  "scriptsHandled": [
+    "Devanagari",
+    "Latin"
+  ],
+  "wisprSetting": "Hinglish",
+  "wisprSettingVerified": false,
+  "fixtureCount": 16,
+  "authored": true,
+  "nativeSpeakerVerified": false,
+  "readAloudTested": false,
+  "numberWords": {
+    "0": [
+      "shunya",
+      "zero",
+      "शून्य"
+    ],
+    "1": [
+      "ek",
+      "one",
+      "एक"
+    ],
+    "2": [
+      "do",
+      "two",
+      "दो"
+    ],
+    "3": [
+      "teen",
+      "three",
+      "तीन"
+    ],
+    "4": [
+      "chaar",
+      "char",
+      "four",
+      "चार"
+    ],
+    "5": [
+      "five",
+      "paanch",
+      "panch",
+      "पाँच",
+      "पांच"
+    ],
+    "6": [
+      "chhe",
+      "six",
+      "छः",
+      "छह"
+    ],
+    "7": [
+      "saat",
+      "seven",
+      "सात"
+    ],
+    "8": [
+      "aath",
+      "eight",
+      "आठ"
+    ],
+    "9": [
+      "nau",
+      "nine",
+      "नौ"
+    ],
+    "10": [
+      "das",
+      "dus",
+      "ten",
+      "दस"
+    ],
+    "11": [
+      "eleven",
+      "gyarah",
+      "ग्यारह"
+    ],
+    "12": [
+      "baarah",
+      "bara",
+      "barah",
+      "darjan",
+      "dozen",
+      "twelve",
+      "दर्जन",
+      "बारह",
+      "one dozen",
+      "एक दर्जन",
+      "ek darjan"
+    ],
+    "13": [
+      "terah",
+      "thirteen",
+      "तेरह"
+    ],
+    "14": [
+      "chaudah",
+      "fourteen",
+      "चौदह"
+    ],
+    "15": [
+      "fifteen",
+      "pandrah",
+      "पंद्रह"
+    ],
+    "16": [
+      "sixteen",
+      "solah",
+      "सोलह"
+    ],
+    "17": [
+      "satrah",
+      "seventeen",
+      "सत्रह"
+    ],
+    "18": [
+      "atharah",
+      "eighteen",
+      "अठारह"
+    ],
+    "19": [
+      "nineteen",
+      "unnees",
+      "उन्नीस"
+    ],
+    "20": [
+      "bees",
+      "twenty",
+      "बीस"
+    ],
+    "21": [
+      "ikkees",
+      "twenty one",
+      "twenty-one",
+      "इक्कीस"
+    ],
+    "22": [
+      "bais",
+      "twenty two",
+      "twenty-two",
+      "बाईस"
+    ],
+    "23": [
+      "teis",
+      "twenty three",
+      "twenty-three",
+      "तेईस"
+    ],
+    "24": [
+      "chaubees",
+      "twenty four",
+      "twenty-four",
+      "चौबीस"
+    ],
+    "25": [
+      "pachchees",
+      "twenty five",
+      "twenty-five",
+      "पच्चीस"
+    ],
+    "26": [
+      "chhabbees",
+      "twenty six",
+      "twenty-six",
+      "छब्बीस"
+    ],
+    "27": [
+      "sattais",
+      "twenty seven",
+      "twenty-seven",
+      "सत्ताईस"
+    ],
+    "28": [
+      "atthais",
+      "twenty eight",
+      "twenty-eight",
+      "अट्ठाईस"
+    ],
+    "29": [
+      "twenty nine",
+      "twenty-nine",
+      "untees",
+      "उनतीस"
+    ],
+    "30": [
+      "tees",
+      "thirty",
+      "तीस"
+    ],
+    "31": [
+      "iktees",
+      "thirty one",
+      "thirty-one",
+      "इकतीस"
+    ],
+    "32": [
+      "battees",
+      "thirty two",
+      "thirty-two",
+      "बत्तीस"
+    ],
+    "33": [
+      "taintees",
+      "thirty three",
+      "thirty-three",
+      "तैंतीस"
+    ],
+    "34": [
+      "chauntees",
+      "thirty four",
+      "thirty-four",
+      "चौंतीस"
+    ],
+    "35": [
+      "paintees",
+      "thirty five",
+      "thirty-five",
+      "पैंतीस"
+    ],
+    "36": [
+      "chhattees",
+      "thirty six",
+      "thirty-six",
+      "छत्तीस"
+    ],
+    "37": [
+      "saintees",
+      "thirty seven",
+      "thirty-seven",
+      "सैंतीस"
+    ],
+    "38": [
+      "adtees",
+      "thirty eight",
+      "thirty-eight",
+      "अड़तीस"
+    ],
+    "39": [
+      "thirty nine",
+      "thirty-nine",
+      "untalees",
+      "उनतालीस"
+    ],
+    "40": [
+      "chalees",
+      "forty",
+      "चालीस"
+    ],
+    "41": [
+      "forty one",
+      "forty-one",
+      "iktalees",
+      "इकतालीस"
+    ],
+    "42": [
+      "bayalees",
+      "forty two",
+      "forty-two",
+      "बयालीस"
+    ],
+    "43": [
+      "forty three",
+      "forty-three",
+      "taintalees",
+      "तैंतालीस"
+    ],
+    "44": [
+      "chawalees",
+      "forty four",
+      "forty-four",
+      "चवालीस"
+    ],
+    "45": [
+      "forty five",
+      "forty-five",
+      "paintalees",
+      "पैंतालीस"
+    ],
+    "46": [
+      "chhiyalees",
+      "forty six",
+      "forty-six",
+      "छियालीस"
+    ],
+    "47": [
+      "forty seven",
+      "forty-seven",
+      "saintalees",
+      "सैंतालीस"
+    ],
+    "48": [
+      "adtalees",
+      "forty eight",
+      "forty-eight",
+      "अड़तालीस"
+    ],
+    "49": [
+      "forty nine",
+      "forty-nine",
+      "unchaas",
+      "उनचास"
+    ],
+    "50": [
+      "fifty",
+      "pachaas",
+      "pachas",
+      "पचास"
+    ],
+    "51": [
+      "fifty one",
+      "fifty-one",
+      "ikyavan",
+      "इक्यावन"
+    ],
+    "52": [
+      "bavan",
+      "fifty two",
+      "fifty-two",
+      "बावन"
+    ],
+    "53": [
+      "fifty three",
+      "fifty-three",
+      "tirpan",
+      "तिरपन"
+    ],
+    "54": [
+      "chauvan",
+      "fifty four",
+      "fifty-four",
+      "चौवन"
+    ],
+    "55": [
+      "fifty five",
+      "fifty-five",
+      "pachpan",
+      "पचपन"
+    ],
+    "56": [
+      "chhappan",
+      "fifty six",
+      "fifty-six",
+      "छप्पन"
+    ],
+    "57": [
+      "fifty seven",
+      "fifty-seven",
+      "sattavan",
+      "सत्तावन"
+    ],
+    "58": [
+      "atthavan",
+      "fifty eight",
+      "fifty-eight",
+      "अट्ठावन"
+    ],
+    "59": [
+      "fifty nine",
+      "fifty-nine",
+      "unsath",
+      "उनसठ"
+    ],
+    "60": [
+      "saath",
+      "sixty",
+      "साठ"
+    ],
+    "61": [
+      "iksath",
+      "sixty one",
+      "sixty-one",
+      "इकसठ"
+    ],
+    "62": [
+      "baasath",
+      "sixty two",
+      "sixty-two",
+      "बासठ"
+    ],
+    "63": [
+      "sixty three",
+      "sixty-three",
+      "tirsath",
+      "तिरसठ"
+    ],
+    "64": [
+      "chaunsath",
+      "sixty four",
+      "sixty-four",
+      "चौंसठ"
+    ],
+    "65": [
+      "painsath",
+      "sixty five",
+      "sixty-five",
+      "पैंसठ"
+    ],
+    "66": [
+      "chhiyasath",
+      "sixty six",
+      "sixty-six",
+      "छियासठ"
+    ],
+    "67": [
+      "sadsath",
+      "sixty seven",
+      "sixty-seven",
+      "सड़सठ"
+    ],
+    "68": [
+      "adsath",
+      "sixty eight",
+      "sixty-eight",
+      "अड़सठ"
+    ],
+    "69": [
+      "sixty nine",
+      "sixty-nine",
+      "unhattar",
+      "उनहत्तर"
+    ],
+    "70": [
+      "sattar",
+      "seventy",
+      "सत्तर"
+    ],
+    "71": [
+      "ikhattar",
+      "seventy one",
+      "seventy-one",
+      "इकहत्तर"
+    ],
+    "72": [
+      "bahattar",
+      "seventy two",
+      "seventy-two",
+      "बहत्तर"
+    ],
+    "73": [
+      "seventy three",
+      "seventy-three",
+      "tihattar",
+      "तिहत्तर"
+    ],
+    "74": [
+      "chauhattar",
+      "seventy four",
+      "seventy-four",
+      "चौहत्तर"
+    ],
+    "75": [
+      "pachhattar",
+      "seventy five",
+      "seventy-five",
+      "पचहत्तर"
+    ],
+    "76": [
+      "chhihattar",
+      "seventy six",
+      "seventy-six",
+      "छिहत्तर"
+    ],
+    "77": [
+      "satahattar",
+      "seventy seven",
+      "seventy-seven",
+      "सतहत्तर"
+    ],
+    "78": [
+      "athhattar",
+      "seventy eight",
+      "seventy-eight",
+      "अठहत्तर"
+    ],
+    "79": [
+      "seventy nine",
+      "seventy-nine",
+      "unaasi",
+      "उनासी"
+    ],
+    "80": [
+      "assi",
+      "eighty",
+      "अस्सी"
+    ],
+    "81": [
+      "eighty one",
+      "eighty-one",
+      "ikyaasi",
+      "इक्यासी"
+    ],
+    "82": [
+      "bayaasi",
+      "eighty two",
+      "eighty-two",
+      "बयासी"
+    ],
+    "83": [
+      "eighty three",
+      "eighty-three",
+      "tiraasi",
+      "तिरासी"
+    ],
+    "84": [
+      "chauraasi",
+      "eighty four",
+      "eighty-four",
+      "चौरासी"
+    ],
+    "85": [
+      "eighty five",
+      "eighty-five",
+      "pachaasi",
+      "पचासी"
+    ],
+    "86": [
+      "chhiyaasi",
+      "eighty six",
+      "eighty-six",
+      "छियासी"
+    ],
+    "87": [
+      "eighty seven",
+      "eighty-seven",
+      "sattaasi",
+      "सत्तासी"
+    ],
+    "88": [
+      "atthaasi",
+      "eighty eight",
+      "eighty-eight",
+      "अट्ठासी"
+    ],
+    "89": [
+      "eighty nine",
+      "eighty-nine",
+      "navaasi",
+      "नवासी"
+    ],
+    "90": [
+      "nabbe",
+      "ninety",
+      "नब्बे"
+    ],
+    "91": [
+      "ikyanve",
+      "ninety one",
+      "ninety-one",
+      "इक्यानवे"
+    ],
+    "92": [
+      "baanve",
+      "ninety two",
+      "ninety-two",
+      "बानवे"
+    ],
+    "93": [
+      "ninety three",
+      "ninety-three",
+      "tiranve",
+      "तिरानवे"
+    ],
+    "94": [
+      "chauranve",
+      "ninety four",
+      "ninety-four",
+      "चौरानवे"
+    ],
+    "95": [
+      "ninety five",
+      "ninety-five",
+      "pachanve",
+      "पचानवे"
+    ],
+    "96": [
+      "chhiyanve",
+      "ninety six",
+      "ninety-six",
+      "छियानवे"
+    ],
+    "97": [
+      "ninety seven",
+      "ninety-seven",
+      "sattanve",
+      "सत्तानवे"
+    ],
+    "98": [
+      "atthanve",
+      "ninety eight",
+      "ninety-eight",
+      "अट्ठानवे"
+    ],
+    "99": [
+      "ninety nine",
+      "ninety-nine",
+      "ninyanve",
+      "निन्यानवे"
+    ],
+    "100": [
+      "hundred",
+      "one hundred",
+      "sau",
+      "सौ"
+    ]
+  },
+  "units": {
+    "strip": "strip",
+    "strips": "strip",
+    "bottle": "bottle",
+    "bottles": "bottle",
+    "box": "box",
+    "boxes": "box",
+    "tablet": "tablet",
+    "tablets": "tablet",
+    "unit": "unit",
+    "units": "unit",
+    "piece": "unit",
+    "pieces": "unit",
+    "स्ट्रिप": "strip",
+    "स्ट्रिप्स": "strip",
+    "पट्टी": "strip",
+    "पट्टियां": "strip",
+    "patti": "strip",
+    "pattiyan": "strip",
+    "बोतल": "bottle",
+    "बोतलें": "bottle",
+    "botl": "bottle",
+    "botal": "bottle",
+    "botlein": "bottle",
+    "बॉक्स": "box",
+    "डिब्बा": "box",
+    "डिब्बे": "box",
+    "dibba": "box",
+    "dibbe": "box",
+    "टैबलेट": "tablet",
+    "गोली": "tablet",
+    "goli": "tablet"
+  },
+  "corrections": [
+    "actually",
+    "sorry",
+    "make that",
+    "change it to",
+    "change that to",
+    "no wait",
+    "nahi",
+    "nahin",
+    "matlab",
+    "नहीं",
+    "नही",
+    "मतलब"
+  ],
+  "cancel": [
+    "remove",
+    "cancel",
+    "delete",
+    "do not include",
+    "nahi chahiye",
+    "nahin chahiye",
+    "hata do",
+    "नहीं चाहिए",
+    "हटा दो"
+  ],
+  "shortage": [
+    "short",
+    "missing",
+    "less",
+    "kam",
+    "कम",
+    "शॉर्ट"
+  ],
+  "didNotArrive": [
+    "did not arrive",
+    "didn't arrive",
+    "nahi aaye",
+    "nahi aayi",
+    "नहीं आए",
+    "नहीं आई",
+    "नहीं मिला",
+    "नहीं मिले"
+  ],
+  "packing": [
+    "packed",
+    "pack",
+    "pack kiye",
+    "pack kiye",
+    "पैक किए",
+    "पैक किया"
+  ],
+  "receiving": [
+    "received",
+    "mile",
+    "mili",
+    "mila",
+    "मिले",
+    "मिली",
+    "मिला"
+  ],
+  "reorder": [
+    "same as last time",
+    "same as last order",
+    "usual",
+    "pichli baar jaisa",
+    "पिछली बार जैसा"
+  ],
+  "conjunctions": [
+    "and",
+    "aur",
+    "और"
+  ],
+  "strengthSpeech": {
+    "six fifty": 650,
+    "six hundred fifty": 650,
+    "five hundred": 500,
+    "paanch sau": 500,
+    "पाँच सौ": 500,
+    "पांच सौ": 500,
+    "साढ़े छह सौ": 650,
+    "saadhe chhe sau": 650
+  },
+  "strengthUnits": {
+    "mg": "mg",
+    "milligram": "mg",
+    "milligrams": "mg",
+    "ml": "ml",
+    "millilitre": "ml",
+    "millilitres": "ml",
+    "g": "g",
+    "gram": "g",
+    "grams": "g",
+    "mcg": "mcg",
+    "microgram": "mcg",
+    "micrograms": "mcg",
+    "एमजी": "mg",
+    "मिलीग्राम": "mg",
+    "एमएल": "ml",
+    "मिलीलीटर": "ml"
+  },
+  "negativeWords": [
+    "minus",
+    "negative",
+    "ऋण",
+    "माइनस",
+    "ghata",
+    "rina"
+  ]
+}

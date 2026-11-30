@@ -74,11 +74,19 @@ Open **New voice order → Dictate with Wispr Flow**. This focuses the transcrip
 
 With approved developer access, set `WISPR_API_KEY` and restart DealProof. **Record with Wispr Flow** captures up to 44 seconds per clip and sends WAV audio through the authenticated server route to Wispr. DealProof keeps the API key on the server and does not store the audio. The browser needs microphone access on localhost or HTTPS. The API supports autodetection or English, Hindi and Kannada language selection. See the [Wispr API quickstart](https://api-docs.wisprflow.ai/quickstart) and [REST transcription docs](https://api-docs.wisprflow.ai/rest_api_transcribe).
 
-Without the API key, supported browsers offer **Use browser microphone** through their own speech service. All modes populate the editable transcript. Review and extract it before confirming any order. The same controls are available for inventory counts, packing exceptions, and delivery notes. The catalog parser supports demonstrated English commands and limited Hindi/Kannada transliteration. Native-script and complex mixed-language transcripts may need manual clarification.
+Without the API key, supported browsers offer **Use browser microphone** through their own speech service. All modes populate the editable transcript. Review and extract it before confirming any order. The same controls are available for inventory counts, packing exceptions, and delivery notes. Choose a transcript mode before extraction or a warehouse or receipt preview. Available packs include English, Hindi, Hinglish, Kannada, Kanglish, Malayalam, Manglish, Tamil, Tanglish, Telugu and Tenglish. Each is **Experimental** with 16 authored text cases and no live dictation or fluent-speaker sign-off. See the [readiness table and capture settings](docs/LANGUAGES.md).
 
 Choose `AI_PROVIDER=fallback` (default), `openai` or `gemini`; set that provider's key and optionally model in `.env`. Provider output is validated with Zod and must match independently extracted catalog evidence. Network failures, invalid responses and disagreements fall back with a visible warning. **Live provider calls have not been tested.** The intentionally strict evidence check means AI mode frequently falls back; it does not imply broad language understanding.
 
 Review exact SKU, brand, strength, formulation, pack size, quantity, unit and delivery instructions. Unmatched or ambiguous products have null IDs before manual resolution. Fuzzy suggestions never auto-select. Strips/tablets/bottles/boxes/units are never implicitly converted. Only an explicit retailer confirmation endpoint can reserve stock.
+
+## Spoken reorder and voice receipt
+
+Say “pichli baar jaisa, par Dolo barah, Azithral hata do” in Hinglish to preview a reorder. Pick one of the eligible prior orders if asked. Inspect the change list and explicitly accept or keep proposed removals. Availability and confirmation still happen separately.
+
+“Why we asked” explains when catalog names, phonetic keys, or shared product names require an exact-SKU choice. Administrators can inspect the computed pairs. These deterministic heuristics can overflag or miss a visually or phonetically similar brand.
+
+An order's **Voice receipt** shows transaction events and the captured transcript. **Verify record** verifies the SHA-256 chain against the persisted head. Changes and deletions can be detected against that head. An actor who can rewrite both the database history and its head could construct a new chain. Capture source is reported from the selected input method. This is tamper-evident record-keeping inside the app, not legal proof or proof of identity.
 
 ## Verification
 
@@ -98,3 +106,9 @@ Production deployment requires pharmaceutical, tax, licensing, privacy and invoi
 ## Round 2 submission
 
 Scaler’s 29 November update gives the deadline as **30 November 2026 at 11:59 p.m. IST**. Round 2 requires a public repository built on the organizer’s Docker Compose template, a public YouTube walkthrough of the working core flow, and an idea deck covering the problem, solution, addressable market, dependencies, and go-to-market plan. Public deployment is optional. Scaler also asks participants to use Wispr Flow when dictating requirements, prompts and documentation. Check the team’s assigned brief and template in the [Scaler hackathon portal](https://hackos.scaler.com/wispr/) before submitting. This repository includes a working Compose file for the demo. The organizer’s template and assigned brief still need to be compared against the team’s dashboard.
+
+### Speech and extraction checks
+
+Run `npm --prefix procurement run voice:eval` from the root. The current run passed all **40 authored transcript fixtures**. These exercise the parser, strength clarification, packing and receipt proposals. No live audio was scored in that run, so it does not measure microphone or Wispr transcription accuracy.
+
+To include live transcripts, dictate the numbered fixtures in [voice-cases.js](tests/voice-cases.js). Save the exact Wispr output as a JSON object keyed by the one-based fixture number, then run `npm --prefix procurement run voice:eval -- /path/to/transcripts.json`. The harness reports transcript wording differences and resulting extraction errors separately. Missing recordings are counted as untested.

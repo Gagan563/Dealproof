@@ -1,0 +1,486 @@
+{
+  "authored": true,
+  "nativeSpeakerVerified": false,
+  "products": {
+    "Dolo": {
+      "Devanagari": [
+        "डोलो"
+      ],
+      "Kannada": [
+        "ಡೋಲೋ"
+      ],
+      "Malayalam": [
+        "ഡോളോ"
+      ],
+      "Tamil": [
+        "டோலோ"
+      ],
+      "Telugu": [
+        "డోలో"
+      ],
+      "Romanized": [
+        "dolo"
+      ]
+    },
+    "Azithral": {
+      "Devanagari": [
+        "एज़िथ्रल"
+      ],
+      "Kannada": [
+        "ಅಜಿತ್ರಾಲ್"
+      ],
+      "Malayalam": [
+        "അസിത്രാൽ"
+      ],
+      "Tamil": [
+        "அசித்ரால்"
+      ],
+      "Telugu": [
+        "అజిత్రాల్"
+      ],
+      "Romanized": [
+        "azithraal"
+      ]
+    },
+    "Benadryl": {
+      "Devanagari": [
+        "बेनाड्रिल"
+      ],
+      "Kannada": [
+        "ಬೆನಡ್ರಿಲ್"
+      ],
+      "Malayalam": [
+        "ബെനാഡ്രിൽ"
+      ],
+      "Tamil": [
+        "பெனாட்ரில்"
+      ],
+      "Telugu": [
+        "బెనడ్రిల్"
+      ],
+      "Romanized": [
+        "benadryl"
+      ]
+    },
+    "Cetirizine": {
+      "Devanagari": [
+        "सेटिरिज़िन"
+      ],
+      "Kannada": [
+        "ಸೆಟಿರಿಜಿನ್"
+      ],
+      "Malayalam": [
+        "സെറ്റിരിസിൻ"
+      ],
+      "Tamil": [
+        "செடிரிசின்"
+      ],
+      "Telugu": [
+        "సెటిరిజిన్"
+      ],
+      "Romanized": [
+        "setirizin"
+      ]
+    },
+    "Pantop": {
+      "Devanagari": [
+        "पैंटॉप"
+      ],
+      "Kannada": [
+        "ಪ್ಯಾಂಟಾಪ್"
+      ],
+      "Malayalam": [
+        "പാന്റോപ്പ്"
+      ],
+      "Tamil": [
+        "பான்டாப்"
+      ],
+      "Telugu": [
+        "పాంటాప్"
+      ],
+      "Romanized": [
+        "paantop"
+      ]
+    },
+    "Amoxyl": {
+      "Devanagari": [
+        "एमॉक्सिल"
+      ],
+      "Kannada": [
+        "ಅಮಾಕ್ಸಿಲ್"
+      ],
+      "Malayalam": [
+        "അമോക്സിൽ"
+      ],
+      "Tamil": [
+        "அமாக்சில்"
+      ],
+      "Telugu": [
+        "అమాక్సిల్"
+      ],
+      "Romanized": [
+        "amoksil"
+      ]
+    },
+    "Calpol": {
+      "Devanagari": [
+        "कैलपोल"
+      ],
+      "Kannada": [
+        "ಕ್ಯಾಲ್ಪಾಲ್"
+      ],
+      "Malayalam": [
+        "കാൽപോൾ"
+      ],
+      "Tamil": [
+        "கால்பால்"
+      ],
+      "Telugu": [
+        "కాల్పాల్"
+      ],
+      "Romanized": [
+        "kalpol"
+      ]
+    },
+    "Allegra": {
+      "Devanagari": [
+        "एलेग्रा"
+      ],
+      "Kannada": [
+        "ಅಲ್ಲೆಗ್ರಾ"
+      ],
+      "Malayalam": [
+        "അലെഗ്രാ"
+      ],
+      "Tamil": [
+        "அலெக்ரா"
+      ],
+      "Telugu": [
+        "అలెగ్రా"
+      ],
+      "Romanized": [
+        "alegra"
+      ]
+    },
+    "Montair": {
+      "Devanagari": [
+        "मॉन्टेयर"
+      ],
+      "Kannada": [
+        "ಮಾಂಟೇರ್"
+      ],
+      "Malayalam": [
+        "മോണ്ടെയർ"
+      ],
+      "Tamil": [
+        "மான்டேர்"
+      ],
+      "Telugu": [
+        "మాంటేర్"
+      ],
+      "Romanized": [
+        "montaer"
+      ]
+    },
+    "Crocin": {
+      "Devanagari": [
+        "क्रोसिन"
+      ],
+      "Kannada": [
+        "ಕ್ರೋಸಿನ್"
+      ],
+      "Malayalam": [
+        "ക്രോസിൻ"
+      ],
+      "Tamil": [
+        "குரோசின்"
+      ],
+      "Telugu": [
+        "క్రోసిన్"
+      ],
+      "Romanized": [
+        "krosin"
+      ]
+    },
+    "Omez": {
+      "Devanagari": [
+        "ओमेज़"
+      ],
+      "Kannada": [
+        "ಒಮೆಜ್"
+      ],
+      "Malayalam": [
+        "ഒമെസ്"
+      ],
+      "Tamil": [
+        "ஓமெஸ்"
+      ],
+      "Telugu": [
+        "ఓమెజ్"
+      ],
+      "Romanized": [
+        "omej"
+      ]
+    },
+    "Telma": {
+      "Devanagari": [
+        "टेल्मा"
+      ],
+      "Kannada": [
+        "ಟೆಲ್ಮಾ"
+      ],
+      "Malayalam": [
+        "ടെൽമാ"
+      ],
+      "Tamil": [
+        "டெல்மா"
+      ],
+      "Telugu": [
+        "టెల్మా"
+      ],
+      "Romanized": [
+        "telma"
+      ]
+    },
+    "Glycomet": {
+      "Devanagari": [
+        "ग्लाइकोमेट"
+      ],
+      "Kannada": [
+        "ಗ್ಲೈಕೊಮೆಟ್"
+      ],
+      "Malayalam": [
+        "ഗ്ലൈക്കോമെറ്റ്"
+      ],
+      "Tamil": [
+        "கிளைகோமெட்"
+      ],
+      "Telugu": [
+        "గ్లైకోమెట్"
+      ],
+      "Romanized": [
+        "glykomet"
+      ]
+    },
+    "Amlong": {
+      "Devanagari": [
+        "एमलॉन्ग"
+      ],
+      "Kannada": [
+        "ಆಮ್ಲಾಂಗ್"
+      ],
+      "Malayalam": [
+        "ആംലോങ്"
+      ],
+      "Tamil": [
+        "ஆம்லாங்"
+      ],
+      "Telugu": [
+        "ఆమ్లాంగ్"
+      ],
+      "Romanized": [
+        "aamlong"
+      ]
+    },
+    "Atorva": {
+      "Devanagari": [
+        "एटॉर्वा"
+      ],
+      "Kannada": [
+        "ಅಟೋರ್ವಾ"
+      ],
+      "Malayalam": [
+        "അറ്റോർവാ"
+      ],
+      "Tamil": [
+        "அடோர்வா"
+      ],
+      "Telugu": [
+        "అటోర్వా"
+      ],
+      "Romanized": [
+        "atorva"
+      ]
+    },
+    "Shelcal": {
+      "Devanagari": [
+        "शेलकैल"
+      ],
+      "Kannada": [
+        "ಶೆಲ್ಕಾಲ್"
+      ],
+      "Malayalam": [
+        "ഷെൽകാൽ"
+      ],
+      "Tamil": [
+        "ஷெல்கால்"
+      ],
+      "Telugu": [
+        "షెల్కాల్"
+      ],
+      "Romanized": [
+        "shelkal"
+      ]
+    },
+    "Becosules": {
+      "Devanagari": [
+        "बेकोस्यूल्स"
+      ],
+      "Kannada": [
+        "ಬೇಕೋಸ್ಯೂಲ್ಸ್"
+      ],
+      "Malayalam": [
+        "ബെകോസ്യൂൾസ്"
+      ],
+      "Tamil": [
+        "பெகோசூல்ஸ்"
+      ],
+      "Telugu": [
+        "బెకోసూల్స్"
+      ],
+      "Romanized": [
+        "bekosyools"
+      ]
+    },
+    "ORS": {
+      "Devanagari": [
+        "ओआरएस"
+      ],
+      "Kannada": [
+        "ಒಆರ್ಎಸ್"
+      ],
+      "Malayalam": [
+        "ഒആർഎസ്"
+      ],
+      "Tamil": [
+        "ஓஆர்எஸ்"
+      ],
+      "Telugu": [
+        "ఓఆర్ఎస్"
+      ],
+      "Romanized": [
+        "or-ess"
+      ]
+    },
+    "Betadine": {
+      "Devanagari": [
+        "बीटाडीन"
+      ],
+      "Kannada": [
+        "ಬೆಟಾಡಿನ್"
+      ],
+      "Malayalam": [
+        "ബെറ്റാഡിൻ"
+      ],
+      "Tamil": [
+        "பெட்டாடின்"
+      ],
+      "Telugu": [
+        "బెటాడిన్"
+      ],
+      "Romanized": [
+        "betadin"
+      ]
+    },
+    "Digene": {
+      "Devanagari": [
+        "डाइजीन"
+      ],
+      "Kannada": [
+        "ಡೈಜೀನ್"
+      ],
+      "Malayalam": [
+        "ഡൈജീൻ"
+      ],
+      "Tamil": [
+        "டைஜீன்"
+      ],
+      "Telugu": [
+        "డైజీన్"
+      ],
+      "Romanized": [
+        "daijeen"
+      ]
+    },
+    "Volini": {
+      "Devanagari": [
+        "वोलिनी"
+      ],
+      "Kannada": [
+        "ವೊಲಿನಿ"
+      ],
+      "Malayalam": [
+        "വോളിനി"
+      ],
+      "Tamil": [
+        "வோலினி"
+      ],
+      "Telugu": [
+        "వోలిని"
+      ],
+      "Romanized": [
+        "volini"
+      ]
+    },
+    "Ascoril": {
+      "Devanagari": [
+        "एस्कोरिल"
+      ],
+      "Kannada": [
+        "ಅಸ್ಕೋರಿಲ್"
+      ],
+      "Malayalam": [
+        "അസ്കോറിൽ"
+      ],
+      "Tamil": [
+        "அஸ்கோரில்"
+      ],
+      "Telugu": [
+        "అస్కోరిల్"
+      ],
+      "Romanized": [
+        "askoril"
+      ]
+    },
+    "Zincovit": {
+      "Devanagari": [
+        "ज़िंकोविट"
+      ],
+      "Kannada": [
+        "ಜಿಂಕೋವಿಟ್"
+      ],
+      "Malayalam": [
+        "സിങ്കോവിറ്റ്"
+      ],
+      "Tamil": [
+        "ஜிங்கோவிட்"
+      ],
+      "Telugu": [
+        "జింకోవిట్"
+      ],
+      "Romanized": [
+        "zinkovit"
+      ]
+    },
+    "Electral": {
+      "Devanagari": [
+        "इलेक्ट्राल"
+      ],
+      "Kannada": [
+        "ಎಲೆಕ್ಟ್ರಾಲ್"
+      ],
+      "Malayalam": [
+        "ഇലക്ട്രാൽ"
+      ],
+      "Tamil": [
+        "எலக்ட்ரால்"
+      ],
+      "Telugu": [
+        "ఎలక్ట్రాల్"
+      ],
+      "Romanized": [
+        "elektraal"
+      ]
+    }
+  }
+}

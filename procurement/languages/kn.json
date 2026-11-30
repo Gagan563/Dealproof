@@ -1,0 +1,718 @@
+{
+  "id": "kn",
+  "displayName": "Kannada",
+  "scriptsHandled": [
+    "Kannada",
+    "Latin"
+  ],
+  "wisprSetting": "Kannada",
+  "wisprSettingVerified": false,
+  "fixtureCount": 16,
+  "authored": true,
+  "nativeSpeakerVerified": false,
+  "readAloudTested": false,
+  "numberWords": {
+    "0": [
+      "sonne",
+      "zero",
+      "ಸೊನ್ನೆ"
+    ],
+    "1": [
+      "ondhu",
+      "ondu",
+      "one",
+      "ಒಂದು"
+    ],
+    "2": [
+      "eradu",
+      "two",
+      "ಎರಡು"
+    ],
+    "3": [
+      "mooru",
+      "three",
+      "ಮೂರು"
+    ],
+    "4": [
+      "four",
+      "naalku",
+      "ನಾಲ್ಕು"
+    ],
+    "5": [
+      "aidu",
+      "five",
+      "ಐದು"
+    ],
+    "6": [
+      "aaru",
+      "six",
+      "ಆರು"
+    ],
+    "7": [
+      "elu",
+      "seven",
+      "ಏಳು"
+    ],
+    "8": [
+      "eight",
+      "entu",
+      "ಎಂಟು"
+    ],
+    "9": [
+      "nine",
+      "ombattu",
+      "ಒಂಬತ್ತು"
+    ],
+    "10": [
+      "hattu",
+      "ten",
+      "ಹತ್ತು"
+    ],
+    "11": [
+      "eleven",
+      "hannondu",
+      "ಹನ್ನೊಂದು"
+    ],
+    "12": [
+      "dazan",
+      "dozen",
+      "hanneradu",
+      "twelve",
+      "ಡಜನ್",
+      "ಹನ್ನೆರಡು",
+      "one dozen"
+    ],
+    "13": [
+      "hadimooru",
+      "thirteen",
+      "ಹದಿಮೂರು"
+    ],
+    "14": [
+      "fourteen",
+      "hadinaalku",
+      "ಹದಿನಾಲ್ಕು"
+    ],
+    "15": [
+      "fifteen",
+      "hadinaidu",
+      "ಹದಿನೈದು"
+    ],
+    "16": [
+      "hadinaaru",
+      "sixteen",
+      "ಹದಿನಾರು"
+    ],
+    "17": [
+      "hadinelu",
+      "seventeen",
+      "ಹದಿನೇಳು"
+    ],
+    "18": [
+      "eighteen",
+      "hadinentu",
+      "ಹದಿನೆಂಟು"
+    ],
+    "19": [
+      "hattombattu",
+      "nineteen",
+      "ಹತ್ತೊಂಬತ್ತು"
+    ],
+    "20": [
+      "ippattu",
+      "twenty",
+      "ಇಪ್ಪತ್ತು"
+    ],
+    "21": [
+      "ippatta ondu",
+      "twenty one",
+      "twenty-one",
+      "ಇಪ್ಪತ್ತೊಂದು"
+    ],
+    "22": [
+      "ippatta eradu",
+      "twenty two",
+      "twenty-two",
+      "ಇಪ್ಪತ್ತೆರಡು"
+    ],
+    "23": [
+      "ippatta mooru",
+      "twenty three",
+      "twenty-three",
+      "ಇಪ್ಪತ್ತುಮೂರು"
+    ],
+    "24": [
+      "ippatta naalku",
+      "twenty four",
+      "twenty-four",
+      "ಇಪ್ಪತ್ತುನಾಲ್ಕು"
+    ],
+    "25": [
+      "ippatta aidu",
+      "twenty five",
+      "twenty-five",
+      "ಇಪ್ಪತ್ತೈದು"
+    ],
+    "26": [
+      "ippatta aaru",
+      "twenty six",
+      "twenty-six",
+      "ಇಪ್ಪತ್ತಾರು"
+    ],
+    "27": [
+      "ippatta elu",
+      "twenty seven",
+      "twenty-seven",
+      "ಇಪ್ಪತ್ತೇಳು"
+    ],
+    "28": [
+      "ippatta entu",
+      "twenty eight",
+      "twenty-eight",
+      "ಇಪ್ಪತ್ತೆಂಟು"
+    ],
+    "29": [
+      "ippatta ombattu",
+      "twenty nine",
+      "twenty-nine",
+      "ಇಪ್ಪತ್ತೊಂಬತ್ತು"
+    ],
+    "30": [
+      "moovattu",
+      "thirty",
+      "ಮೂವತ್ತು"
+    ],
+    "31": [
+      "moovatta ondu",
+      "thirty one",
+      "thirty-one",
+      "ಮೂವತ್ತೊಂದು"
+    ],
+    "32": [
+      "moovatta eradu",
+      "thirty two",
+      "thirty-two",
+      "ಮೂವತ್ತೆರಡು"
+    ],
+    "33": [
+      "moovatta mooru",
+      "thirty three",
+      "thirty-three",
+      "ಮೂವತ್ತುಮೂರು"
+    ],
+    "34": [
+      "moovatta naalku",
+      "thirty four",
+      "thirty-four",
+      "ಮೂವತ್ತುನಾಲ್ಕು"
+    ],
+    "35": [
+      "moovatta aidu",
+      "thirty five",
+      "thirty-five",
+      "ಮೂವತ್ತೈದು"
+    ],
+    "36": [
+      "moovatta aaru",
+      "thirty six",
+      "thirty-six",
+      "ಮೂವತ್ತಾರು"
+    ],
+    "37": [
+      "moovatta elu",
+      "thirty seven",
+      "thirty-seven",
+      "ಮೂವತ್ತೇಳು"
+    ],
+    "38": [
+      "moovatta entu",
+      "thirty eight",
+      "thirty-eight",
+      "ಮೂವತ್ತೆಂಟು"
+    ],
+    "39": [
+      "moovatta ombattu",
+      "thirty nine",
+      "thirty-nine",
+      "ಮೂವತ್ತೊಂಬತ್ತು"
+    ],
+    "40": [
+      "forty",
+      "nalavattu",
+      "ನಲವತ್ತು"
+    ],
+    "41": [
+      "forty one",
+      "forty-one",
+      "nalavatta ondu",
+      "ನಲವತ್ತೊಂದು"
+    ],
+    "42": [
+      "forty two",
+      "forty-two",
+      "nalavatta eradu",
+      "ನಲವತ್ತೆರಡು"
+    ],
+    "43": [
+      "forty three",
+      "forty-three",
+      "nalavatta mooru",
+      "ನಲವತ್ತುಮೂರು"
+    ],
+    "44": [
+      "forty four",
+      "forty-four",
+      "nalavatta naalku",
+      "ನಲವತ್ತುನಾಲ್ಕು"
+    ],
+    "45": [
+      "forty five",
+      "forty-five",
+      "nalavatta aidu",
+      "ನಲವತ್ತೈದು"
+    ],
+    "46": [
+      "forty six",
+      "forty-six",
+      "nalavatta aaru",
+      "ನಲವತ್ತಾರು"
+    ],
+    "47": [
+      "forty seven",
+      "forty-seven",
+      "nalavatta elu",
+      "ನಲವತ್ತೇಳು"
+    ],
+    "48": [
+      "forty eight",
+      "forty-eight",
+      "nalavatta entu",
+      "ನಲವತ್ತೆಂಟು"
+    ],
+    "49": [
+      "forty nine",
+      "forty-nine",
+      "nalavatta ombattu",
+      "ನಲವತ್ತೊಂಬತ್ತು"
+    ],
+    "50": [
+      "aivattu",
+      "fifty",
+      "ಐವತ್ತು"
+    ],
+    "51": [
+      "aivatta ondu",
+      "fifty one",
+      "fifty-one",
+      "ಐವತ್ತೊಂದು"
+    ],
+    "52": [
+      "aivatta eradu",
+      "fifty two",
+      "fifty-two",
+      "ಐವತ್ತೆರಡು"
+    ],
+    "53": [
+      "aivatta mooru",
+      "fifty three",
+      "fifty-three",
+      "ಐವತ್ತುಮೂರು"
+    ],
+    "54": [
+      "aivatta naalku",
+      "fifty four",
+      "fifty-four",
+      "ಐವತ್ತುನಾಲ್ಕು"
+    ],
+    "55": [
+      "aivatta aidu",
+      "fifty five",
+      "fifty-five",
+      "ಐವತ್ತೈದು"
+    ],
+    "56": [
+      "aivatta aaru",
+      "fifty six",
+      "fifty-six",
+      "ಐವತ್ತಾರು"
+    ],
+    "57": [
+      "aivatta elu",
+      "fifty seven",
+      "fifty-seven",
+      "ಐವತ್ತೇಳು"
+    ],
+    "58": [
+      "aivatta entu",
+      "fifty eight",
+      "fifty-eight",
+      "ಐವತ್ತೆಂಟು"
+    ],
+    "59": [
+      "aivatta ombattu",
+      "fifty nine",
+      "fifty-nine",
+      "ಐವತ್ತೊಂಬತ್ತು"
+    ],
+    "60": [
+      "aravattu",
+      "sixty",
+      "ಅರವತ್ತು"
+    ],
+    "61": [
+      "aravatta ondu",
+      "sixty one",
+      "sixty-one",
+      "ಅರವತ್ತೊಂದು"
+    ],
+    "62": [
+      "aravatta eradu",
+      "sixty two",
+      "sixty-two",
+      "ಅರವತ್ತೆರಡು"
+    ],
+    "63": [
+      "aravatta mooru",
+      "sixty three",
+      "sixty-three",
+      "ಅರವತ್ತುಮೂರು"
+    ],
+    "64": [
+      "aravatta naalku",
+      "sixty four",
+      "sixty-four",
+      "ಅರವತ್ತುನಾಲ್ಕು"
+    ],
+    "65": [
+      "aravatta aidu",
+      "sixty five",
+      "sixty-five",
+      "ಅರವತ್ತೈದು"
+    ],
+    "66": [
+      "aravatta aaru",
+      "sixty six",
+      "sixty-six",
+      "ಅರವತ್ತಾರು"
+    ],
+    "67": [
+      "aravatta elu",
+      "sixty seven",
+      "sixty-seven",
+      "ಅರವತ್ತೇಳು"
+    ],
+    "68": [
+      "aravatta entu",
+      "sixty eight",
+      "sixty-eight",
+      "ಅರವತ್ತೆಂಟು"
+    ],
+    "69": [
+      "aravatta ombattu",
+      "sixty nine",
+      "sixty-nine",
+      "ಅರವತ್ತೊಂಬತ್ತು"
+    ],
+    "70": [
+      "eppattu",
+      "seventy",
+      "ಎಪ್ಪತ್ತು"
+    ],
+    "71": [
+      "eppatta ondu",
+      "seventy one",
+      "seventy-one",
+      "ಎಪ್ಪತ್ತೊಂದು"
+    ],
+    "72": [
+      "eppatta eradu",
+      "seventy two",
+      "seventy-two",
+      "ಎಪ್ಪತ್ತೆರಡು"
+    ],
+    "73": [
+      "eppatta mooru",
+      "seventy three",
+      "seventy-three",
+      "ಎಪ್ಪತ್ತುಮೂರು"
+    ],
+    "74": [
+      "eppatta naalku",
+      "seventy four",
+      "seventy-four",
+      "ಎಪ್ಪತ್ತುನಾಲ್ಕು"
+    ],
+    "75": [
+      "eppatta aidu",
+      "seventy five",
+      "seventy-five",
+      "ಎಪ್ಪತ್ತೈದು"
+    ],
+    "76": [
+      "eppatta aaru",
+      "seventy six",
+      "seventy-six",
+      "ಎಪ್ಪತ್ತಾರು"
+    ],
+    "77": [
+      "eppatta elu",
+      "seventy seven",
+      "seventy-seven",
+      "ಎಪ್ಪತ್ತೇಳು"
+    ],
+    "78": [
+      "eppatta entu",
+      "seventy eight",
+      "seventy-eight",
+      "ಎಪ್ಪತ್ತೆಂಟು"
+    ],
+    "79": [
+      "eppatta ombattu",
+      "seventy nine",
+      "seventy-nine",
+      "ಎಪ್ಪತ್ತೊಂಬತ್ತು"
+    ],
+    "80": [
+      "eighty",
+      "embattu",
+      "ಎಂಬತ್ತು"
+    ],
+    "81": [
+      "eighty one",
+      "eighty-one",
+      "embatta ondu",
+      "ಎಂಬತ್ತೊಂದು"
+    ],
+    "82": [
+      "eighty two",
+      "eighty-two",
+      "embatta eradu",
+      "ಎಂಬತ್ತೆರಡು"
+    ],
+    "83": [
+      "eighty three",
+      "eighty-three",
+      "embatta mooru",
+      "ಎಂಬತ್ತುಮೂರು"
+    ],
+    "84": [
+      "eighty four",
+      "eighty-four",
+      "embatta naalku",
+      "ಎಂಬತ್ತುನಾಲ್ಕು"
+    ],
+    "85": [
+      "eighty five",
+      "eighty-five",
+      "embatta aidu",
+      "ಎಂಬತ್ತೈದು"
+    ],
+    "86": [
+      "eighty six",
+      "eighty-six",
+      "embatta aaru",
+      "ಎಂಬತ್ತಾರು"
+    ],
+    "87": [
+      "eighty seven",
+      "eighty-seven",
+      "embatta elu",
+      "ಎಂಬತ್ತೇಳು"
+    ],
+    "88": [
+      "eighty eight",
+      "eighty-eight",
+      "embatta entu",
+      "ಎಂಬತ್ತೆಂಟು"
+    ],
+    "89": [
+      "eighty nine",
+      "eighty-nine",
+      "embatta ombattu",
+      "ಎಂಬತ್ತೊಂಬತ್ತು"
+    ],
+    "90": [
+      "ninety",
+      "tombattu",
+      "ತೊಂಬತ್ತು"
+    ],
+    "91": [
+      "ninety one",
+      "ninety-one",
+      "tombatta ondu",
+      "ತೊಂಬತ್ತೊಂದು"
+    ],
+    "92": [
+      "ninety two",
+      "ninety-two",
+      "tombatta eradu",
+      "ತೊಂಬತ್ತೆರಡು"
+    ],
+    "93": [
+      "ninety three",
+      "ninety-three",
+      "tombatta mooru",
+      "ತೊಂಬತ್ತುಮೂರು"
+    ],
+    "94": [
+      "ninety four",
+      "ninety-four",
+      "tombatta naalku",
+      "ತೊಂಬತ್ತುನಾಲ್ಕು"
+    ],
+    "95": [
+      "ninety five",
+      "ninety-five",
+      "tombatta aidu",
+      "ತೊಂಬತ್ತೈದು"
+    ],
+    "96": [
+      "ninety six",
+      "ninety-six",
+      "tombatta aaru",
+      "ತೊಂಬತ್ತಾರು"
+    ],
+    "97": [
+      "ninety seven",
+      "ninety-seven",
+      "tombatta elu",
+      "ತೊಂಬತ್ತೇಳು"
+    ],
+    "98": [
+      "ninety eight",
+      "ninety-eight",
+      "tombatta entu",
+      "ತೊಂಬತ್ತೆಂಟು"
+    ],
+    "99": [
+      "ninety nine",
+      "ninety-nine",
+      "tombatta ombattu",
+      "ತೊಂಬತ್ತೊಂಬತ್ತು"
+    ],
+    "100": [
+      "hundred",
+      "nooru",
+      "one hundred",
+      "ನೂರು"
+    ]
+  },
+  "units": {
+    "strip": "strip",
+    "strips": "strip",
+    "bottle": "bottle",
+    "bottles": "bottle",
+    "box": "box",
+    "boxes": "box",
+    "tablet": "tablet",
+    "tablets": "tablet",
+    "unit": "unit",
+    "units": "unit",
+    "piece": "unit",
+    "pieces": "unit",
+    "ಸ್ಟ್ರಿಪ್": "strip",
+    "ಸ್ಟ್ರಿಪ್ಸ್": "strip",
+    "ಪಟ್ಟಿ": "strip",
+    "patti": "strip",
+    "ಬಾಟಲ್": "bottle",
+    "ಬಾಟಲಿ": "bottle",
+    "baatali": "bottle",
+    "ಬಾಕ್ಸ್": "box",
+    "ಪೆಟ್ಟಿಗೆ": "box",
+    "pettige": "box",
+    "ಮಾತ್ರೆ": "tablet",
+    "maatre": "tablet"
+  },
+  "corrections": [
+    "actually",
+    "sorry",
+    "make that",
+    "change it to",
+    "change that to",
+    "no wait",
+    "alla",
+    "ಅಲ್ಲ"
+  ],
+  "cancel": [
+    "remove",
+    "cancel",
+    "delete",
+    "do not include",
+    "beda",
+    "ಬೇಡ",
+    "ತೆಗೆದುಹಾಕಿ",
+    "tegeduhaaki"
+  ],
+  "shortage": [
+    "short",
+    "missing",
+    "less",
+    "kadime",
+    "ಕಡಿಮೆ"
+  ],
+  "didNotArrive": [
+    "did not arrive",
+    "didn't arrive",
+    "bandilla",
+    "ಬಂದಿಲ್ಲ"
+  ],
+  "packing": [
+    "packed",
+    "pack",
+    "pack kiye",
+    "pack maadide",
+    "ಪ್ಯಾಕ್ ಮಾಡಿದೆ",
+    "ಪ್ಯಾಕ್ ಮಾಡಿದ್ದು"
+  ],
+  "receiving": [
+    "received",
+    "bandide",
+    "ಬಂದಿದೆ",
+    "sikkide",
+    "ಸಿಕ್ಕಿದೆ"
+  ],
+  "reorder": [
+    "same as last time",
+    "same as last order",
+    "usual",
+    "kone baari haage",
+    "ಹೋದ ಸಲದ ಹಾಗೆ"
+  ],
+  "conjunctions": [
+    "and",
+    "mattu",
+    "ಮತ್ತು"
+  ],
+  "strengthSpeech": {
+    "six fifty": 650,
+    "six hundred fifty": 650,
+    "five hundred": 500,
+    "aidu nooru": 500,
+    "ಐದು ನೂರು": 500,
+    "ಆರು ನೂರ ಐವತ್ತು": 650,
+    "aaru noora aivattu": 650
+  },
+  "strengthUnits": {
+    "mg": "mg",
+    "milligram": "mg",
+    "milligrams": "mg",
+    "ml": "ml",
+    "millilitre": "ml",
+    "millilitres": "ml",
+    "g": "g",
+    "gram": "g",
+    "grams": "g",
+    "mcg": "mcg",
+    "microgram": "mcg",
+    "micrograms": "mcg",
+    "ಎಂಜಿ": "mg",
+    "ಮಿಲಿಗ್ರಾಂ": "mg",
+    "ಎಂಎಲ್": "ml"
+  },
+  "negativeWords": [
+    "minus",
+    "negative",
+    "ಋಣ",
+    "ಮೈನಸ್",
+    "runa"
+  ]
+}

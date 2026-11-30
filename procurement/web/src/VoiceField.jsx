@@ -26,6 +26,7 @@ export default function VoiceField({
 }) {
   const fieldId = useId();
   const field = useRef(null);
+  const desktopSelected = useRef(false);
   const active = useRef(null);
   const [phase, setPhase] = useState("idle");
   const [message, setMessage] = useState("");
@@ -87,7 +88,8 @@ export default function VoiceField({
         );
         return;
       }
-      onChange(updated);
+      desktopSelected.current = false;
+      onChange(updated, wisprAvailable ? "wispr-api" : "browser-mic");
     }
     setMessage(status);
   }
@@ -215,6 +217,7 @@ export default function VoiceField({
           type="button"
           disabled={disabled || capturing}
           onClick={() => {
+            desktopSelected.current = true;
             field.current.focus();
             setMessage(desktop);
           }}
@@ -258,6 +261,7 @@ export default function VoiceField({
         {recordingSupported &&
           wisprAvailable &&
           "In-app recording sends audio to Wispr Flow for transcription."}
+        {!wisprAvailable && "In-app Wispr recording: key not set. "}
         {recordingSupported &&
           !wisprAvailable &&
           "Browser microphone uses your browser’s speech service."}
@@ -282,7 +286,14 @@ export default function VoiceField({
           aria-describedby={fieldId + "-help"}
           readOnly={disabled || capturing}
           placeholder={placeholder}
-          onChange={(event) => onChange(event.target.value)}
+          onChange={(event) => {
+            const source = desktopSelected.current ? "wispr-desktop" : "pasted";
+            desktopSelected.current = false;
+            onChange(event.target.value, source);
+          }}
+          onBlur={() => {
+            desktopSelected.current = false;
+          }}
         />
       </label>
     </div>
