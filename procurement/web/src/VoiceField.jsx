@@ -1,7 +1,7 @@
 import React, { useEffect, useId, useRef, useState } from "react";
 import { toWisprWav } from "./voiceAudio.js";
 
-const browserLanguages = { en: "en-IN", hi: "hi-IN", kn: "kn-IN" };
+import { voiceLocale } from "./voiceLocale.js";
 const recognitionErrors = {
   "not-allowed":
     "Allow microphone access in your browser, or use Wispr Flow desktop.",
@@ -18,6 +18,7 @@ export default function VoiceField({
   onChange,
   token,
   wisprAvailable,
+  languageMode,
   rows = 3,
   maxLength = 10000,
   placeholder,
@@ -30,7 +31,7 @@ export default function VoiceField({
   const active = useRef(null);
   const [phase, setPhase] = useState("idle");
   const [message, setMessage] = useState("");
-  const [language, setLanguage] = useState("en");
+  const locale = voiceLocale(languageMode);
   const Recognition =
     window.SpeechRecognition || window.webkitSpeechRecognition;
   const desktop = /Macintosh|MacIntel/.test(
@@ -129,7 +130,7 @@ export default function VoiceField({
               new Blob(chunks, { type: recorder.mimeType }),
             );
             if (active.current !== run) return;
-            const query = language ? `?language=${language}` : "";
+            const query = locale.wisprCode ? `?language=${locale.wisprCode}` : "";
             const res = await fetch("/api/voice/transcribe" + query, {
               method: "POST",
               headers: {
@@ -162,7 +163,7 @@ export default function VoiceField({
 
       const recognition = new Recognition();
       run.recognition = recognition;
-      recognition.lang = browserLanguages[language] || browserLanguages.en;
+      recognition.lang = locale.browserTag;
       recognition.interimResults = false;
       const results = [];
       recognition.onstart = () => {
@@ -226,19 +227,6 @@ export default function VoiceField({
         </button>
         {recordingSupported && (
           <>
-            <label className="voice-language">
-              Language
-              <select
-                value={language}
-                disabled={disabled || capturing}
-                onChange={(event) => setLanguage(event.target.value)}
-              >
-                {wisprAvailable && <option value="">Auto detect</option>}
-                <option value="en">English (India)</option>
-                <option value="hi">Hindi</option>
-                <option value="kn">Kannada</option>
-              </select>
-            </label>
             <button
               type="button"
               className="secondary"
@@ -260,11 +248,11 @@ export default function VoiceField({
         {desktop}{" "}
         {recordingSupported &&
           wisprAvailable &&
-          "In-app recording sends audio to Wispr Flow for transcription."}
+          (locale.wisprCode ? `In-app Wispr recording requests ${locale.label}.` : "In-app Wispr recording uses auto-detect for this mode.")}
         {!wisprAvailable && "In-app Wispr recording: key not set. "}
         {recordingSupported &&
           !wisprAvailable &&
-          "Browser microphone uses your browser’s speech service."}
+          `Browser microphone requests ${locale.label}. Recognition depends on your browser. For mixed speech, use Wispr Flow desktop or review the transcript before extracting.`}
       </p>
       <p className="voice-status" role="status">
         {phase === "starting"

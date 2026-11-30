@@ -23,6 +23,7 @@ export function languageMetadata() {
       authored,
       nativeSpeakerVerified,
       readAloudTested,
+      exampleTranscript,
     }) => ({
       id,
       displayName,
@@ -33,6 +34,7 @@ export function languageMetadata() {
       authored,
       nativeSpeakerVerified,
       readAloudTested,
+      exampleTranscript,
       readiness: nativeSpeakerVerified
         ? "Verified"
         : fixtureCount

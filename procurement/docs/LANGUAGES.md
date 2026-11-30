@@ -18,7 +18,7 @@ The selector chooses a transcript parser. It does not change the app's English i
 
 Each regional pack includes a starter dictionary with native and Romanized forms, Indian digit normalization, English units and brand names, and machine-drafted native aliases for the illustrative catalog. Vocabulary and templates are limited. The compiler uses longest full-word matches and preserves decimals and clause boundaries so punctuation cannot silently change a count. Unknown phrases require clarification. Reorder phrases refer only to a confirmed order from the selected wholesaler. If multiple eligible orders exist, select one before continuing.
 
-All 11 modes use the same order, strength, packing, and receipt preview endpoints. Capture support is separate: browser microphone support depends on the browser and the in-app Wispr API offers only the capture languages already exposed by the endpoint. The manual desktop or pasted path can use any transcript mode. Read-aloud remains hidden unless a pack is marked tested for it.
+All 11 modes use the same order, strength, packing, and receipt preview endpoints. The same selector requests the matching base speech locale from the browser microphone, including Malayalam, Tamil, and Telugu. Mixed modes use their regional base locale, and recognition depends on the browser. The optional in-app Wispr API requests English, Hindi, or Kannada when available and uses auto-detect for Malayalam, Tamil, and Telugu. The manual desktop or pasted path can use any transcript mode. Read-aloud remains hidden unless a pack is marked tested for it.
 
 Run the evaluation from the repository root:
 

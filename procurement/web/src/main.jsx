@@ -5,6 +5,7 @@ import "./style.css";
 import VoiceField from "./VoiceField.jsx";
 const demo =
   "I need twenty strips of Dolo 650, ten strips of Azithral 500, five bottles of Benadryl 100 ml, thirty strips of Cetirizine 10 mg and fifteen strips of Pantop 40. Deliver tomorrow morning. Inform me immediately if anything is unavailable.";
+const correctionExample = "Dolo ke das strips bhejo… nahi, barah.";
 const money = (n) =>
   new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR" }).format(
     (n || 0) / 100,
@@ -39,6 +40,49 @@ function StrengthAnswer({ voiceConfig, busy, onAnswer }) {
   );
 }
 
+function SpokenChanges({ lines, catalog }) {
+  const changes = lines.flatMap((line) =>
+    (line.corrections ?? []).map((change) => ({ line, change })),
+  );
+  if (!changes.length) return null;
+  return (
+    <section className="spoken-changes" aria-label="Changes heard in the order">
+      <h3>Changes heard in the order</h3>
+      {changes.map(({ line, change }, index) => {
+        const product = catalog.find((entry) => entry.id === line.product_id);
+        return (
+          <article className="spoken-change" key={index}>
+            <div>
+              <strong>
+                {product
+                  ? [product.name, product.strength].filter(Boolean).join(" ")
+                  : line.product_name}
+              </strong>
+              <blockquote>“{change.phrase}”</blockquote>
+            </div>
+            <dl>
+              <div>
+                <dt>First heard</dt>
+                <dd>{change.before ?? "Unclear"}</dd>
+              </div>
+              <div>
+                <dt>Corrected</dt>
+                <dd>
+                  {change.after} {change.unit}
+                  {change.after === 1 ? "" : "s"}
+                </dd>
+              </div>
+            </dl>
+            {line.strength_answer && (
+              <p>Strength answered by you: “{line.strength_answer}”</p>
+            )}
+          </article>
+        );
+      })}
+    </section>
+  );
+}
+
 function LanguageMode({ packs, value, onChange, disabled }) {
   const pack = packs.find((entry) => entry.id === value);
   return (
@@ -53,8 +97,7 @@ function LanguageMode({ packs, value, onChange, disabled }) {
           {packs.length ? (
             packs.map((entry) => (
               <option key={entry.id} value={entry.id}>
-                {entry.displayName} · {entry.readiness} · {entry.fixtureCount}{" "}
-                fixtures
+                {entry.displayName}
               </option>
             ))
           ) : (
@@ -129,6 +172,13 @@ function App() {
     [qr, setQr] = useState(""),
     [camera, setCamera] = useState(false),
     [scanTarget, setScanTarget] = useState("");
+  const reviewHeading = useRef(null);
+  const focusDemoReview = useRef(false);
+  useEffect(() => {
+    if (!extraction || !focusDemoReview.current) return;
+    focusDemoReview.current = false;
+    reviewHeading.current?.focus();
+  }, [extraction]);
   const video = useRef(null),
     scanner = useRef(null),
     qrRef = useRef("");
@@ -154,6 +204,7 @@ function App() {
   const voiceConfig = {
     token: session?.token,
     wisprAvailable,
+    languageMode,
     disabled: working,
     onRecordingChange: setVoiceInProgress,
   };
@@ -360,6 +411,10 @@ function App() {
     setRequestKey(crypto.randomUUID());
     setView("new");
   }
+  function loadEnglishDemo(wholesaler = "w1") {
+    setLanguageMode("en");
+    newOrder(demo, wholesaler);
+  }
   async function extractOrder(baseOrderId) {
     const result = await api("/extract", {
       transcript,
@@ -367,6 +422,9 @@ function App() {
       wholesaler_id: supplier,
       ...(baseOrderId ? { base_order_id: baseOrderId } : {}),
     });
+    applyExtractedDraft(result);
+  }
+  function applyExtractedDraft(result) {
     setExtraction(result);
     setLines(
       result.items.map((i, index) => ({
@@ -380,6 +438,17 @@ function App() {
     setAvailability(null);
     setReviewed(false);
     setRequestKey(crypto.randomUUID());
+  }
+  async function trySpokenCorrection() {
+    const result = await api("/extract", {
+      transcript: correctionExample,
+      language_mode: "hinglish",
+      wholesaler_id: supplier,
+    });
+    setLanguageMode("hinglish");
+    newOrder(correctionExample, supplier);
+    focusDemoReview.current = true;
+    applyExtractedDraft(result);
   }
   function resolveRemoval(index, remove) {
     if (remove)
@@ -832,7 +901,7 @@ function App() {
                   {retailer && (
                     <button
                       className="secondary"
-                      onClick={() => newOrder(demo)}
+                      onClick={() => loadEnglishDemo()}
                     >
                       Try the pharmacy demo
                     </button>
@@ -897,27 +966,36 @@ function App() {
             <>
               <div className="page-heading">
                 <div>
-                  <p className="eyebrow">SPEAK. REVIEW. CONFIRM.</p>
                   <h1>New voice order</h1>
                   <p className="muted">
-                    Your words become a draft. You decide what gets submitted.
+                    Speak naturally, even if you change your mind. Review what
+                    DealProof heard before confirming.
                   </p>
                 </div>
                 <button
                   className="secondary"
                   disabled={busy}
-                  onClick={() => {
-                    setTranscript(demo);
-                    setOrderSource("pasted");
-                    setExtraction(null);
-                    setLines([]);
-                    setAvailability(null);
-                    setReviewed(false);
-                  }}
+                  onClick={() => loadEnglishDemo(supplier)}
                 >
-                  Load demo transcript
+                  Load English demo order
                 </button>
               </div>
+              {!transcript.trim() && (
+                <section className="correction-demo">
+                  <div>
+                    <h2>Try changing a quantity mid-order</h2>
+                    <p>“{correctionExample}”</p>
+                  </div>
+                  <button
+                    type="button"
+                    className="secondary"
+                    disabled={busy || !languagePacks.length}
+                    onClick={() => task(trySpokenCorrection)}
+                  >
+                    Preview this example
+                  </button>
+                </section>
+              )}
               <section className="panel">
                 <label>
                   Wholesaler
@@ -950,7 +1028,10 @@ function App() {
                   label="Order transcript"
                   rows={5}
                   value={transcript}
-                  placeholder="I need twenty strips of Dolo 650…"
+                  placeholder={
+                    selectedLanguage?.exampleTranscript ??
+                    "Speak or enter an order"
+                  }
                   onChange={(value, source) => {
                     setOrderSource(source);
                     setTranscript(value);
@@ -961,6 +1042,19 @@ function App() {
                   }}
                 />
                 <div className="field-footer">
+                  {!transcript.trim() &&
+                    selectedLanguage?.exampleTranscript && (
+                      <button
+                        type="button"
+                        className="secondary"
+                        disabled={busy}
+                        onClick={() =>
+                          newOrder(selectedLanguage.exampleTranscript, supplier)
+                        }
+                      >
+                        Use {selectedLanguage.displayName} example
+                      </button>
+                    )}
                   <button
                     disabled={busy || !transcript.trim()}
                     onClick={() => task(extractOrder)}
@@ -972,9 +1066,10 @@ function App() {
               {extraction && (
                 <section className="panel">
                   <div className="panel-title">
-                    <h2>Review extracted items</h2>
+                    <h2 ref={reviewHeading} tabIndex={-1}>Review extracted items</h2>
                     <Badge value={extraction.mode} />
                   </div>
+                  <SpokenChanges lines={lines} catalog={catalog} />
                   {extraction.reorder_choices && (
                     <div className="alert">
                       <p>Which confirmed order should be repeated?</p>

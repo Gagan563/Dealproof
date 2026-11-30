@@ -74,6 +74,12 @@ try {
         : "No audio transcripts supplied. Extraction only.",
     }),
   );
+  for (const pack of packs) {
+    const example = languageCases.find(({ id }) => id === pack.id + "-1");
+    if (!example || example.reference !== pack.exampleTranscript)
+      throw Error(`Displayed sample is missing an authored fixture for ${pack.id}`);
+  }
+
   const rows = packs.map((pack) => ({
     language: pack.displayName,
     fixtures: 0,
