@@ -1,0 +1,117 @@
+.commercial-app {
+  min-width: 0;
+}
+.commercial-app .topbar {
+  min-height: 90px;
+  height: auto;
+  gap: 12px;
+  padding: 12px 24px;
+}
+.commercial-app .topbar label {
+  margin: 0;
+  max-width: 210px;
+}
+.commercial-app .topbar select {
+  min-width: 0;
+  width: 100%;
+}
+.commercial-app button,
+.commercial-app input,
+.commercial-app select,
+.commercial-app summary,
+.login button,
+.login input,
+.login summary {
+  min-height: 44px;
+}
+.commercial-app label {
+  display: block;
+  margin: 12px 0;
+}
+.commercial-app input,
+.commercial-app select,
+.commercial-app textarea {
+  max-width: 100%;
+  width: 100%;
+}
+.commercial-app .check-label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.commercial-app .check-label input {
+  width: 24px;
+  min-width: 24px;
+}
+.commercial-app .panel {
+  margin: 16px 0;
+}
+.commercial-app .draft-line {
+  padding: 16px 0;
+  border-bottom: 1px solid #dfe7eb;
+}
+.commercial-app .table-wrap {
+  overflow-x: auto;
+  max-width: 100%;
+}
+.commercial-app pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: inherit;
+}
+.commercial-app .order-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.commercial-app .order-card strong {
+  overflow-wrap: anywhere;
+}
+.commercial-app .notification.unread {
+  border-left: 5px solid #087f63;
+  background: #effaf5;
+}
+.commercial-app .notification.read {
+  background: #f0f2f3;
+  color: #546773;
+}
+.commercial-app .alternative {
+  padding: 12px 0;
+}
+.mobile-menu {
+  display: none;
+}
+@media (max-width: 900px) {
+  .commercial-app .sidebar {
+    display: none;
+    width: min(300px, 90vw);
+    height: 100dvh;
+    z-index: 20;
+    overflow-y: auto;
+  }
+  .commercial-app .sidebar.mobile-open {
+    display: flex;
+  }
+  .commercial-app .main-shell {
+    margin-left: 0;
+  }
+  .mobile-menu {
+    display: block;
+  }
+  .commercial-app .content {
+    padding: 16px;
+  }
+  .commercial-app .topbar {
+    flex-wrap: wrap;
+    padding: 12px 16px;
+  }
+  .commercial-app .order-card {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+.commercial-app .workspace strong {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}

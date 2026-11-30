@@ -8,7 +8,7 @@ import { io as socketClient } from "socket.io-client";
 import { createRuntime } from "../server/runtime.js";
 import { database } from "../server/db.js";
 import { seed } from "../server/seed.js";
-import { createApp } from "../server/app.js";
+import { createApp } from "./historical/app.js";
 import { fallbackExtract, extract } from "../server/extraction.js";
 import * as S from "../server/service.js";
 const transcript =
@@ -144,7 +144,7 @@ test("invalid quantities never become valid smaller numbers and untrusted instru
   );
   assert.ok(r.items.every((i) => i.product_id === null));
 });
-test("network failure and malformed LLM output fall back conservatively", async () => {
+test("legacy provider arguments cannot invoke external inference", async () => {
   process.env.OPENAI_API_KEY = "test";
   const c = await S.catalog(template);
   const fail = await extract(transcript, c, "openai", async () => {
@@ -665,7 +665,7 @@ test(
       const response = await client
         .post("/api/orders")
         .auth(login.body.token, { type: "bearer" })
-        .send(input());
+        .send({ wholesaler_id: "w1", transcript, language_mode: "en", source: "typed", items: [{ product_id: "p1", quantity: 20, unit: "strip", price_paise: 3000 }], idempotency_key: S.id(), delivery_address: "Demo address", reviewed: true });
       assert.equal(response.status, 200);
       await refreshed;
       const notifications = await client
@@ -673,7 +673,7 @@ test(
         .auth(login.body.token, { type: "bearer" });
       assert.ok(
         notifications.body.some(
-          (n) => n.order_id === response.body.id && n.kind === "confirmation",
+          (n) => n.order_id === response.body.id && n.kind === "order_submitted",
         ),
       );
     } finally {

@@ -1,4 +1,4 @@
-import { Fault } from "./service.js";
+import { Fault } from "../../server/service.js";
 
 export const maxRecordingSeconds = 45;
 const sampleRate = 16000;
