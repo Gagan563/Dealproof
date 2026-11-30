@@ -5,7 +5,7 @@ services:
       procurement-db:
         condition: service_healthy
     ports:
-      - "127.0.0.1:${PROCUREMENT_PORT:-3000}:3000"
+      - "${PROCUREMENT_PORT:-3000}:3000"
     environment:
       BIND_HOST: 0.0.0.0
       PORT: 3000

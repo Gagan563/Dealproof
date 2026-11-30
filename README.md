@@ -12,7 +12,7 @@ docker compose ps
 docker compose logs --tail=30 procurement
 ```
 
-Open http://localhost:3000. Sign in as retailer@dealproof.demo, packer@dealproof.demo, receiver@dealproof.demo or admin@dealproof.demo. The shared demonstration password is `DealProof-demo-2026!`.
+Open http://localhost:3000 (published on all interfaces via `PROCUREMENT_PORT`, default `3000`). Sign in as retailer@dealproof.demo, packer@dealproof.demo, receiver@dealproof.demo or admin@dealproof.demo. The shared demonstration password is `DealProof-demo-2026!`.
 
 Read [the procurement guide](procurement/README.md) and [the rehearsal](procurement/docs/DEMO.md).
 

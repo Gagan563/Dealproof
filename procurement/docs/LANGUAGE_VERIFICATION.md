@@ -7,6 +7,7 @@ All items below are machine-authored and unverified. This checklist is generated
 3. Test read-aloud separately in the intended browser and voice. Only set `readAloudTested` after checking that the spoken SKU and quantities are correct.
 4. Document reviewer, platform, date, and results. Only after a fluent reviewer signs off on the pack may a human set `nativeSpeakerVerified: true`. Independently set `wisprSettingVerified: true` only after a human checks that setting in Wispr. The authored fixture count does not substitute for either sign-off.
 5. Rerun the fixture harness and review the UI status for the changed pack.
+6. Fluent speakers: please specifically review `"pack kiye"` in the `ta`, `te`, `ml`, and `kn` packing lists (currently copied from Hinglish) and replace or remove it if unnatural.
 
 ## Settings
 

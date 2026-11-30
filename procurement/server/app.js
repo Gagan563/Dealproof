@@ -129,7 +129,7 @@ export function createApp(
   } : { enabled: false }));
   app.post(
     "/api/login",
-    rateLimit({ windowMs: 15 * 60000, limit: 30 }),
+    rateLimit({ windowMs: 15 * 60000, limit: 30, skipSuccessfulRequests: true }),
     route(async (req) => {
       const { email, password } = parse(
         z.object({ email: z.email(), password: z.string().min(1).max(200) }),

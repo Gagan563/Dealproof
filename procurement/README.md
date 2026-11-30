@@ -105,7 +105,7 @@ Production deployment requires pharmaceutical, tax, licensing, privacy and invoi
 
 ## Round 2 submission
 
-Scaler’s 29 November update gives the deadline as **30 November 2026 at 11:59 p.m. IST**. Round 2 requires a public repository built on the organizer’s Docker Compose template, a public YouTube walkthrough of the working core flow, and an idea deck covering the problem, solution, addressable market, dependencies, and go-to-market plan. Public deployment is optional. Scaler also asks participants to use Wispr Flow when dictating requirements, prompts and documentation. Check the team’s assigned brief and template in the [Scaler hackathon portal](https://hackos.scaler.com/wispr/) before submitting. This repository includes a working Compose file for the demo. The organizer’s template and assigned brief still need to be compared against the team’s dashboard.
+Scaler’s 29 November update gives the deadline as **30 November 2026 at 11:59 p.m. IST**. Round 2 requires a public repository built on the organizer’s Docker Compose template, a public YouTube walkthrough of the working core flow, and an idea deck covering the problem, solution, addressable market, dependencies, and go-to-market plan. Public deployment is optional. Scaler also asks participants to use Wispr Flow when dictating requirements, prompts and documentation. This repository includes a working Compose file for the demo.
 
 ### Speech and extraction checks
 

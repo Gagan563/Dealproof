@@ -1339,3 +1339,26 @@ test("sample phrase source is preserved without automatic confirmation", async (
     assert.equal(captured.payload.source, "sample-phrase");
   } finally { await c.db.close(); }
 });
+test("login rate limit skips successful logins and still blocks repeated failures", async () => {
+  const c = await setup();
+  try {
+    const client = request(c.app);
+    for (let i = 0; i < 40; i++) {
+      const res = await client.post("/api/login").send({
+        email: "retailer@dealproof.demo",
+        password: "DealProof-demo-2026!",
+      }).expect(200);
+      assert.ok(res.body.token);
+    }
+    for (let i = 0; i < 30; i++) {
+      await client.post("/api/login").send({
+        email: "retailer@dealproof.demo",
+        password: "wrong-password",
+      }).expect(401);
+    }
+    await client.post("/api/login").send({
+      email: "retailer@dealproof.demo",
+      password: "wrong-password",
+    }).expect(429);
+  } finally { await c.db.close(); }
+});

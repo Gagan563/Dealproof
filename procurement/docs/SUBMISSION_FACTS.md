@@ -25,7 +25,7 @@ Exact viewport automation was unavailable. In browser responsive tools, set 360 
 
 ## Human completion
 
-Rehearse live Wispr speech and record actual outputs. Have fluent speakers complete LANGUAGE_VERIFICATION.md. Ask another person to run a clean clone. Produce the video and deck, compare the assigned organizer template and brief, then submit.
+Rehearse live Wispr speech and record actual outputs. Have fluent speakers complete LANGUAGE_VERIFICATION.md. Ask another person to run a clean clone. Produce the video and deck, then submit.
 
 Repository inspection counted 9,396 tracked JavaScript, JSX and Python source lines including tests. This is a source count, not an authorship certification. No tracked build output, database files, logs or node_modules were found.
 
