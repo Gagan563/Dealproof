@@ -1,5 +1,7 @@
 # Verified facts — keyless commercial workflow
 
+For the newer voice/ledger patch, see [VOICE_LEDGER_FIX.md](VOICE_LEDGER_FIX.md). Its automated tests/build pass, but live voice retesting and fresh Docker/MySQL verification remain pending/blocked. Earlier completed Docker/MySQL evidence below belongs to the preceding implementation.
+
 Evidence below was actually run on the local feature branch. Authored transcripts are not live speech recognition evidence. No language is marked Verified.
 
 ## Commands and results
